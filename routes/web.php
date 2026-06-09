@@ -4,7 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\FeaturedProductsController;
-use App\Http\Controllers\CollaborationController; 
+use App\Http\Controllers\CollaborationController;
+use App\Http\Controllers\AccessoriesController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome');
@@ -14,17 +15,13 @@ Route::get('/', function () {
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
 
+// Accessories route - This should return Inertia view
+Route::get('/accessories', [AccessoriesController::class, 'index'])->name('accessories');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('Dashboard');
     })->name('dashboard');
-});
-
-// API routes (prefix with /api for clarity)
-Route::prefix('api')->group(function () {
-    Route::get('/featured-products', [FeaturedProductsController::class, 'getFeaturedProducts']);
-    Route::get('/collaborations', [CollaborationController::class, 'getCollaborations']);
-    Route::get('/products', [ProductController::class, 'index']); // Add this for search
 });
 
 require __DIR__.'/settings.php';

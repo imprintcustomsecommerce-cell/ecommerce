@@ -1191,19 +1191,20 @@ body {
                     <a href="#">All Items</a>
                 </div>
             </div>
-            <div class="dropdown">
-                <a href="#">Accessories</a>
-                <div class="dropdown-menu">
-                    <div class="dropdown-title">ACCESSORIES</div>
-                    <a href="#">Bags</a>
-                    <a href="#">Caps</a>
-                    <a href="#">Gadgets</a>
-                    <a href="#">Headwear</a>
-                    <a href="#">Helmet</a>
-                    <a href="#">Lighting</a>
-                    <a href="#">Others</a>
-                </div>
-            </div>
+            <!-- Change this part in the desktop navigation -->
+<div class="dropdown">
+    <a href="#">Accessories</a> 
+    <div class="dropdown-menu">
+        <div class="dropdown-title">ACCESSORIES</div>
+        <a href="{{ url('/accessories?category=Bags') }}">Bags</a>
+        <a href="{{ url('/accessories?category=Caps') }}">Caps</a>
+        <a href="{{ url('/accessories?category=Gadgets') }}">Gadgets</a>
+        <a href="{{ url('/accessories?category=Headwear') }}">Headwear</a>
+        <a href="{{ url('/accessories?category=Helmet') }}">Helmet</a>
+        <a href="{{ url('/accessories?category=Lighting') }}">Lighting</a>
+        <a href="{{ url('/accessories?category=Others') }}">Others</a>
+    </div>
+</div>
             <a href="#">Customized Merch</a>
             <div class="dropdown">
                 <a href="#">Collaboration</a>
@@ -1244,13 +1245,13 @@ body {
                 <span>MENU</span>
                 <span class="close-drawer-x" id="closeDrawerBtn">✕</span>
             </div>
-            <nav class="drawer-nav" id="mainDrawerNav">
-                <a href="#" data-submenu="apparelSub">Apparel <span class="sub-link">›</span></a>
-                <a href="#" data-submenu="accessoriesSub">Accessories <span class="sub-link">›</span></a>
-                <a href="#" data-submenu="none">Customized Merch</a>
-                <a href="#" data-submenu="collabSub">Collaboration <span class="sub-link">›</span></a>
-                <a href="#" data-submenu="moreSub">More <span class="sub-link">›</span></a>
-            </nav>
+           <nav class="drawer-nav" id="mainDrawerNav">
+    <a href="#" data-submenu="apparelSub">Apparel <span class="sub-link">›</span></a>
+    <a href="{{ url('/accessories') }}" data-submenu="none">Accessories</a>  <!-- Change this -->
+    <a href="#" data-submenu="none">Customized Merch</a>
+    <a href="#" data-submenu="collabSub">Collaboration <span class="sub-link">›</span></a>
+    <a href="#" data-submenu="moreSub">More <span class="sub-link">›</span></a>
+</nav>
         </div>
         <div class="drawer-view" id="apparelSub" data-view="sub">
             <div class="drawer-header">
@@ -1269,20 +1270,20 @@ body {
             </div>
         </div>
         <div class="drawer-view" id="accessoriesSub" data-view="sub">
-            <div class="drawer-header">
-                <span class="back-btn" data-back="mainMenuView">← Back</span>
-                <span class="close-drawer-x close-sub-x">✕</span>
-            </div>
-            <div class="submenu-items">
-                <a href="#">Bags</a>
-                <a href="#">Caps</a>
-                <a href="#">Gadgets</a>
-                <a href="#">Headwear</a>
-                <a href="#">Helmet</a>
-                <a href="#">Lighting</a>
-                <a href="#">Others</a>
-            </div>
-        </div>
+    <div class="drawer-header">
+        <span class="back-btn" data-back="mainMenuView">← Back</span>
+        <span class="close-drawer-x close-sub-x">✕</span>
+    </div>
+    <div class="submenu-items">
+        <a href="{{ url('/accessories?category=Bags') }}">Bags</a>
+        <a href="{{ url('/accessories?category=Caps') }}">Caps</a>
+        <a href="{{ url('/accessories?category=Gadgets') }}">Gadgets</a>
+        <a href="{{ url('/accessories?category=Headwear') }}">Headwear</a>
+        <a href="{{ url('/accessories?category=Helmet') }}">Helmet</a>
+        <a href="{{ url('/accessories?category=Lighting') }}">Lighting</a>
+        <a href="{{ url('/accessories?category=Others') }}">Others</a>
+    </div>
+</div>
         <div class="drawer-view" id="collabSub" data-view="sub">
             <div class="drawer-header">
                 <span class="back-btn" data-back="mainMenuView">← Back</span>
@@ -1753,19 +1754,30 @@ document.addEventListener("DOMContentLoaded", () => {
         const mainMenu = document.getElementById("mainMenuView");
         if (mainMenu) mainMenu.classList.add("active");
     }
-
-    const mainNavLinks = document.querySelectorAll('#mainDrawerNav a');
-    mainNavLinks.forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            const submenuAttr = link.getAttribute('data-submenu');
-            if (submenuAttr && submenuAttr !== 'none') {
-                showSubMenu(submenuAttr);
-            } else if (submenuAttr === 'none') {
-                closeDrawer();
+const mainNavLinks = document.querySelectorAll('#mainDrawerNav a');
+mainNavLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href');
+        
+        // If it's a real link (starts with / or http), navigate there
+        if (href && href !== '#' && !href.startsWith('javascript')) {
+            // Let the browser handle the navigation
+            return;
+        }
+        
+        e.preventDefault();
+        const submenuAttr = link.getAttribute('data-submenu');
+        if (submenuAttr && submenuAttr !== 'none') {
+            showSubMenu(submenuAttr);
+        } else if (submenuAttr === 'none') {
+            closeDrawer();
+            // If there's a real href, navigate after closing drawer
+            if (href && href !== '#') {
+                window.location.href = href;
             }
-        });
+        }
     });
+});
 
     document.querySelectorAll('.back-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -1793,10 +1805,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (e.key === 'Escape' && drawer.classList.contains('active')) closeDrawer();
     });
 
-    const submenuItemLinks = document.querySelectorAll('.submenu-items a');
-    submenuItemLinks.forEach(link => {
-        link.addEventListener('click', () => closeDrawer());
+   const submenuItemLinks = document.querySelectorAll('.submenu-items a');
+submenuItemLinks.forEach(link => {
+    link.addEventListener('click', () => {
+        closeDrawer();
+        // Navigation will happen naturally because it's a real link
     });
+});
 
     const customizedLink = document.querySelector('#mainDrawerNav a[data-submenu="none"]');
     if (customizedLink) {
