@@ -9,67 +9,73 @@ use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
 {
+    // This method handles the WEB route - should return HTML view
     public function index(Request $request)
     {
-        try {
-            if ($request->wantsJson() || $request->is('api/*')) {
-                // Join products with product_image_pairs to get images
-                $products = DB::table('products')
-                    ->leftJoin('product_image_pairs', 'products.id', '=', 'product_image_pairs.product_id')
-                    ->select(
-                        'products.*',
-                        'product_image_pairs.image_url_default',
-                        'product_image_pairs.image_url_hover',
-                        'product_image_pairs.alt_text'
-                    )
-                    ->get();
-                
-                return response()->json($products->map(function($product) {
-                    // Add leading slash to image paths if needed
-                    $defaultImage = $product->image_url_default;
-                    $hoverImage = $product->image_url_hover;
-                    
-                    if ($defaultImage && !str_starts_with($defaultImage, 'http') && !str_starts_with($defaultImage, '/')) {
-                        $defaultImage = '/' . $defaultImage;
-                    }
-                    if ($hoverImage && !str_starts_with($hoverImage, 'http') && !str_starts_with($hoverImage, '/')) {
-                        $hoverImage = '/' . $hoverImage;
-                    }
-                    
-                    return [
-                        'id' => $product->id,
-                        'title' => $product->title ?? 'Untitled',
-                        'price' => $product->price,
-                        'description' => $product->description ?? '',
-                        'default_image' => $defaultImage,
-                        'hover_image' => $hoverImage,
-                        'alt_text' => $product->alt_text ?? '',
-                        'category_name' => null,
-                        'category' => null,
-                    ];
-                }));
-            }
-            
-            // For regular requests
+        // Log for debugging
+        Log::info('ProductController@index called', [
+            'url' => $request->fullUrl(),
+            'wants_json' => $request->wantsJson(),
+            'is_api' => $request->is('api/*')
+        ]);
+        
+        // Check if this is an API request
+        if ($request->wantsJson() || $request->is('api/*')) {
+            // Return JSON for API requests
             $products = DB::table('products')
                 ->leftJoin('product_image_pairs', 'products.id', '=', 'product_image_pairs.product_id')
-                ->select('products.*', 'product_image_pairs.image_url_default', 'product_image_pairs.image_url_hover')
+                ->select(
+                    'products.*',
+                    'product_image_pairs.image_url_default',
+                    'product_image_pairs.image_url_hover',
+                    'product_image_pairs.alt_text'
+                )
                 ->get();
+            
+            return response()->json($products->map(function($product) {
+                $defaultImage = $product->image_url_default;
+                $hoverImage = $product->image_url_hover;
                 
-            return response()->json($products);
-            
-        } catch (\Exception $e) {
-            Log::error('Product index error: ' . $e->getMessage());
-            
-            if ($request->wantsJson() || $request->is('api/*')) {
-                return response()->json([
-                    'error' => 'Failed to load products',
-                    'message' => $e->getMessage()
-                ], 500);
-            }
-            
-            throw $e;
+                if ($defaultImage && !str_starts_with($defaultImage, 'http') && !str_starts_with($defaultImage, '/')) {
+                    $defaultImage = '/' . $defaultImage;
+                }
+                if ($hoverImage && !str_starts_with($hoverImage, 'http') && !str_starts_with($hoverImage, '/')) {
+                    $hoverImage = '/' . $hoverImage;
+                }
+                
+                return [
+                    'id' => $product->id,
+                    'title' => $product->title ?? 'Untitled',
+                    'price' => $product->price,
+                    'description' => $product->description ?? '',
+                    'default_image' => $defaultImage,
+                    'hover_image' => $hoverImage,
+                    'alt_text' => $product->alt_text ?? '',
+                    'category_name' => null,
+                    'category' => $product->category ?? null,
+                ];
+            }));
         }
+        
+        // For WEB requests - return the Blade view
+        $category = $request->get('category');
+        
+        // Fetch products for the view (optional - or let JS fetch via API)
+        $products = DB::table('products')
+            ->leftJoin('product_image_pairs', 'products.id', '=', 'product_image_pairs.product_id')
+            ->select('products.*', 'product_image_pairs.image_url_default', 'product_image_pairs.image_url_hover');
+        
+        if ($category && $category !== 'All Items') {
+            $products->where('products.category', $category);
+        }
+        
+        $products = $products->get();
+        
+        // Return the products Blade view
+        return view('products', [
+            'products' => $products,
+            'currentCategory' => $category
+        ]);
     }
     
     public function show($id)
@@ -82,10 +88,13 @@ class ProductController extends Controller
                 ->first();
             
             if (!$product) {
-                return response()->json(['error' => 'Product not found'], 404);
+                if (request()->wantsJson()) {
+                    return response()->json(['error' => 'Product not found'], 404);
+                }
+                abort(404, 'Product not found');
             }
             
-            if (request()->wantsJson()) {
+            if (request()->wantsJson() || request()->is('api/*')) {
                 return response()->json([
                     'id' => $product->id,
                     'title' => $product->title,
@@ -97,11 +106,15 @@ class ProductController extends Controller
                 ]);
             }
             
-            return response()->json($product);
+            // Return product detail view
+            return view('product-detail', ['product' => $product]);
             
         } catch (\Exception $e) {
             Log::error('Product show error: ' . $e->getMessage());
-            return response()->json(['error' => 'Product not found'], 404);
+            if (request()->wantsJson()) {
+                return response()->json(['error' => 'Product not found'], 404);
+            }
+            abort(404, 'Product not found');
         }
     }
 }

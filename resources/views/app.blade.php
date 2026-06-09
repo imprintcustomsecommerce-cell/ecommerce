@@ -1181,14 +1181,14 @@ body {
     <a href="#">Apparel</a>
     <div class="dropdown-menu">
         <div class="dropdown-title">APPAREL COLLECTION</div>
-        <a href="{{ url('/products?category=Long Sleeves') }}">Long Sleeves</a>
-        <a href="{{ url('/products?category=Shirts') }}">Shirts</a>
-        <a href="{{ url('/products?category=Polo Shirts') }}">Polo Shirts</a>
-        <a href="{{ url('/products?category=Hoodies & Jackets') }}">Hoodies & Jackets</a>
-        <a href="{{ url('/products?category=Bottoms') }}">Bottoms</a>
-        <a href="{{ url('/products?category=Tank Tops') }}">Tank Tops</a>
-        <a href="{{ url('/products?category=Activewear') }}">Activewear</a>
-        <a href="{{ url('/products?category=All Items') }}">All Items</a>
+        <a href="{{ url('/apparel?category=Long Sleeves') }}">Long Sleeves</a>
+        <a href="{{ url('/apparel?category=Shirts') }}">Shirts</a>
+        <a href="{{ url('/apparel?category=Polo Shirts') }}">Polo Shirts</a>
+        <a href="{{ url('/apparel?category=Hoodies & Jackets') }}">Hoodies & Jackets</a>
+        <a href="{{ url('/apparel?category=Bottoms') }}">Bottoms</a>
+        <a href="{{ url('/apparel?category=Tank Tops') }}">Tank Tops</a>
+        <a href="{{ url('/apparel?category=Activewear') }}">Activewear</a>
+        <a href="{{ url('/apparel?category=All Items') }}">All Items</a>
     </div>
 </div>
             <!-- Change this part in the desktop navigation -->
