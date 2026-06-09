@@ -1177,20 +1177,20 @@ body {
             <img src="{{ asset('IMPRINT CUSTOMS LOGO\'S 2.png') }}" alt="Imprint Customs" onerror="this.onerror=null; this.src='https://placehold.co/200x60/111/fff?text=IMPRINT+CUSTOMS';">
         </div>
         <nav class="nav">
-            <div class="dropdown">
-                <a href="#">Apparel</a>
-                <div class="dropdown-menu">
-                    <div class="dropdown-title">APPAREL COLLECTION</div>
-                    <a href="#">Long Sleeves</a>
-                    <a href="#">Shirts</a>
-                    <a href="#">Polo Shirts</a>
-                    <a href="#">Hoodies & Jackets</a>
-                    <a href="#">Bottoms</a>
-                    <a href="#">Tank Tops</a>
-                    <a href="#">Activewear</a>
-                    <a href="#">All Items</a>
-                </div>
-            </div>
+<div class="dropdown">
+    <a href="#">Apparel</a>
+    <div class="dropdown-menu">
+        <div class="dropdown-title">APPAREL COLLECTION</div>
+        <a href="{{ url('/products?category=Long Sleeves') }}">Long Sleeves</a>
+        <a href="{{ url('/products?category=Shirts') }}">Shirts</a>
+        <a href="{{ url('/products?category=Polo Shirts') }}">Polo Shirts</a>
+        <a href="{{ url('/products?category=Hoodies & Jackets') }}">Hoodies & Jackets</a>
+        <a href="{{ url('/products?category=Bottoms') }}">Bottoms</a>
+        <a href="{{ url('/products?category=Tank Tops') }}">Tank Tops</a>
+        <a href="{{ url('/products?category=Activewear') }}">Activewear</a>
+        <a href="{{ url('/products?category=All Items') }}">All Items</a>
+    </div>
+</div>
             <!-- Change this part in the desktop navigation -->
 <div class="dropdown">
     <a href="#">Accessories</a> 
@@ -1245,30 +1245,32 @@ body {
                 <span>MENU</span>
                 <span class="close-drawer-x" id="closeDrawerBtn">✕</span>
             </div>
-           <nav class="drawer-nav" id="mainDrawerNav">
+          <!-- In the drawer, update the main navigation -->
+<nav class="drawer-nav" id="mainDrawerNav">
     <a href="#" data-submenu="apparelSub">Apparel <span class="sub-link">›</span></a>
-    <a href="{{ url('/accessories') }}" data-submenu="none">Accessories</a>  <!-- Change this -->
+    <a href="{{ url('/accessories') }}">Accessories</a>
     <a href="#" data-submenu="none">Customized Merch</a>
     <a href="#" data-submenu="collabSub">Collaboration <span class="sub-link">›</span></a>
     <a href="#" data-submenu="moreSub">More <span class="sub-link">›</span></a>
 </nav>
         </div>
-        <div class="drawer-view" id="apparelSub" data-view="sub">
-            <div class="drawer-header">
-                <span class="back-btn" data-back="mainMenuView">← Back</span>
-                <span class="close-drawer-x close-sub-x">✕</span>
-            </div>
-            <div class="submenu-items">
-                <a href="#">Long Sleeves</a>
-                <a href="#">Shirts</a>
-                <a href="#">Polo Shirts</a>
-                <a href="#">Hoodies & Jackets</a>
-                <a href="#">Bottoms</a>
-                <a href="#">Tank Tops</a>
-                <a href="#">Activewear</a>
-                <a href="#">All Items</a>
-            </div>
-        </div>
+        <!-- Update the Apparel submenu with proper links -->
+<div class="drawer-view" id="apparelSub" data-view="sub">
+    <div class="drawer-header">
+        <span class="back-btn" data-back="mainMenuView">← Back</span>
+        <span class="close-drawer-x close-sub-x">✕</span>
+    </div>
+    <div class="submenu-items">
+        <a href="{{ url('/products?category=Long Sleeves') }}">Long Sleeves</a>
+        <a href="{{ url('/products?category=Shirts') }}">Shirts</a>
+        <a href="{{ url('/products?category=Polo Shirts') }}">Polo Shirts</a>
+        <a href="{{ url('/products?category=Hoodies & Jackets') }}">Hoodies & Jackets</a>
+        <a href="{{ url('/products?category=Bottoms') }}">Bottoms</a>
+        <a href="{{ url('/products?category=Tank Tops') }}">Tank Tops</a>
+        <a href="{{ url('/products?category=Activewear') }}">Activewear</a>
+        <a href="{{ url('/products?category=All Items') }}">All Items</a>
+    </div>
+</div>
         <div class="drawer-view" id="accessoriesSub" data-view="sub">
     <div class="drawer-header">
         <span class="back-btn" data-back="mainMenuView">← Back</span>
