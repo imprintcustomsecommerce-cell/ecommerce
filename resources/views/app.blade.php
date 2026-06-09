@@ -892,6 +892,7 @@ body {
 }
 .featured img {
     width: 100%;
+    max-height: 900px;
     max-width: 100%;
     height: auto;
     display: block;
@@ -909,6 +910,123 @@ body {
 }
 body {
     overflow-x: hidden;
+}
+
+/* ================= WHAT WE OFFER SECTION ================= */
+.offer-section {
+    max-width: 1440px;
+    margin: 70px auto;
+    padding: 0 40px;
+}
+
+.offer-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 60px;
+    background: #f8f8f8;
+    border-radius: 48px;
+    overflow: hidden;
+    padding: 60px;
+}
+
+.offer-content {
+    flex: 1;
+}
+
+.offer-badge {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #a57c4c;
+    margin-bottom: 16px;
+}
+
+.offer-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    color: #111;
+}
+
+.offer-description {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #444;
+    margin-bottom: 28px;
+}
+
+.services-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 24px;
+    margin-top: 24px;
+}
+
+.service-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: #333;
+    padding: 8px 0;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.service-item span:first-child {
+    font-size: 18px;
+}
+
+.offer-media {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.offer-media img {
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.offer-media img:hover {
+    transform: scale(1.02);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .services-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .offer-container {
+        flex-direction: column;
+        text-align: center;
+        padding: 40px 30px;
+    }
+    .offer-content {
+        text-align: center;
+    }
+    .services-list {
+        text-align: left;
+    }
+}
+
+@media (max-width: 480px) {
+    .offer-title {
+        font-size: 1.8rem;
+    }
+    .offer-section {
+        padding: 0 24px;
+    }
 }
 </style>
 </head>
@@ -1057,7 +1175,7 @@ body {
 <section class="hero-split">
     <div class="hero-container">
         <div class="hero-content">
-            <div class="hero-badge">Limited Release • FW24</div>
+            <div class="hero-badge">Limited Release • Since 2013</div>
             <h1 class="hero-title">
                 Define Your <span>Edge</span><br>Custom Culture.
             </h1>
@@ -1116,6 +1234,31 @@ body {
 <!-- featured.png section -->
 <section class="featured">
     <img src="{{ asset('featured.png') }}" alt="Featured Collection" onerror="this.src='https://placehold.co/1200x400/eee/111?text=Featured+Collection';">
+</section>
+
+<!-- ================= WHAT WE OFFER SECTION ================= -->
+<section class="offer-section">
+    <div class="offer-container">
+        <div class="offer-content">
+            <div class="offer-badge">WHAT WE OFFER</div>
+            <h2 class="offer-title">Custom Apparel & <br>Premium Printing Services</h2>
+            <p class="offer-description">
+                We design, print and sell our own brand of apparel. We also specialize in different transfer types to provide our customers with a wide variety of options.
+            </p>
+            <div class="services-list">
+                <div class="service-item"><span>👕</span> Full Sublimation</div>
+                <div class="service-item"><span>🎨</span> Spot Sublimation</div>
+                <div class="service-item"><span>🪡</span> Embroidery</div>
+                <div class="service-item"><span>🖨️</span> Screen Print</div>
+                <div class="service-item"><span>📀</span> DTF (Direct-to-Film)</div>
+                <div class="service-item"><span>🚗</span> Decal Wrap</div>
+                <div class="service-item"><span>✂️</span> Custom Tailoring</div>
+            </div>
+        </div>
+        <div class="offer-media">
+            <img src="{{ asset('RTC01447.jpg') }}" alt="Custom Apparel Printing Services" onerror="this.src='https://placehold.co/600x500/eee/111?text=Custom+Printing';">
+        </div>
+    </div>
 </section>
 
 <script>
