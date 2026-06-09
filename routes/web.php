@@ -20,13 +20,12 @@ Route::middleware(['auth'])->group(function () {
     })->name('dashboard');
 });
 
-// API route for featured products
-Route::get('/api/featured-products', [FeaturedProductsController::class, 'getFeaturedProducts']);
-
-
-
-// API route for collaborations
-Route::get('/api/collaborations', [CollaborationController::class, 'getCollaborations']);
+// API routes (prefix with /api for clarity)
+Route::prefix('api')->group(function () {
+    Route::get('/featured-products', [FeaturedProductsController::class, 'getFeaturedProducts']);
+    Route::get('/collaborations', [CollaborationController::class, 'getCollaborations']);
+    Route::get('/products', [ProductController::class, 'index']); // Add this for search
+});
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

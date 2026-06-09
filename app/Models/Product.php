@@ -1,27 +1,27 @@
 <?php
+
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Product extends Model
 {
+    use HasFactory;
+    
     protected $fillable = [
-        'product_code', 'title', 'price', 'category', 
-        'description', 'is_featured'
+        'title',
+        'description',
+        'price',
+        'default_image',
+        'hover_image',
+        'alt_text',
+        'category_id'
     ];
     
-    protected $casts = [
-        'is_featured' => 'boolean',
-        'price' => 'decimal:2'
-    ];
-    
-    public function imagePair()
+    // Add this relationship
+    public function category()
     {
-        return $this->hasOne(ProductImagePair::class);
-    }
-    
-    public function scopeFeatured($query)
-    {
-        return $query->where('is_featured', true);
+        return $this->belongsTo(Category::class);
     }
 }

@@ -166,6 +166,7 @@ body {
 }
 .icons span {
     transition: opacity 0.2s;
+    cursor: pointer;
 }
 .icons span:hover {
     opacity: 0.7;
@@ -349,6 +350,141 @@ body {
 .overlay.active {
     opacity: 1;
     visibility: visible;
+}
+
+/* ================= SEARCH MODAL ================= */
+.search-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 3000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.search-modal.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.search-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 100px 20px;
+    background: #fff;
+    border-radius: 32px;
+    overflow: hidden;
+    transform: translateY(-30px);
+    transition: transform 0.3s ease;
+}
+
+.search-modal.active .search-container {
+    transform: translateY(0);
+}
+
+.search-header {
+    padding: 24px 30px;
+    background: #f8f8f8;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.search-header h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #111;
+}
+
+.close-search {
+    font-size: 28px;
+    cursor: pointer;
+    color: #666;
+    transition: color 0.2s;
+    line-height: 1;
+}
+
+.close-search:hover {
+    color: #000;
+}
+
+.search-input-wrapper {
+    padding: 30px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.search-input-wrapper input {
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 18px;
+    border: 2px solid #e0e0e0;
+    border-radius: 60px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.search-input-wrapper input:focus {
+    border-color: #a57c4c;
+}
+
+.search-results {
+    max-height: 500px;
+    overflow-y: auto;
+    padding: 20px 30px;
+}
+
+.search-result-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 15px;
+    border-bottom: 1px solid #f0f0f0;
+    text-decoration: none;
+    color: #111;
+    transition: background 0.2s;
+    cursor: pointer;
+}
+
+.search-result-item:hover {
+    background: #f8f8f8;
+}
+
+.search-result-image {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.search-result-info h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.search-result-info p {
+    font-size: 14px;
+    color: #666;
+}
+
+.search-result-price {
+    margin-left: auto;
+    font-weight: 600;
+    color: #a57c4c;
+}
+
+.no-results {
+    text-align: center;
+    padding: 40px;
+    color: #999;
 }
 
 /* ================= NEW HERO SECTION: TWO COLUMN LAYOUT ================= */
@@ -883,6 +1019,9 @@ body {
     .product-title {
         font-size: 0.95rem;
     }
+    .search-container {
+        margin: 60px 15px;
+    }
 }
 
 .featured {
@@ -1089,7 +1228,7 @@ body {
         </nav>
         <div class="burger" id="burger">☰</div>
         <div class="icons">
-            <span>🔍</span>
+            <span id="searchIcon">🔍</span>
             <span>👤</span>
             <span>🛒</span>
         </div>
@@ -1170,6 +1309,22 @@ body {
         </div>
     </div>
 </aside>
+
+<!-- ================= SEARCH MODAL ================= -->
+<div class="search-modal" id="searchModal">
+    <div class="search-container">
+        <div class="search-header">
+            <h3>Search Products</h3>
+            <span class="close-search" id="closeSearchBtn">✕</span>
+        </div>
+        <div class="search-input-wrapper">
+            <input type="text" id="searchInput" placeholder="Search for hoodies, shirts, accessories..." autocomplete="off">
+        </div>
+        <div id="searchResults" class="search-results">
+            <!-- Results will appear here -->
+        </div>
+    </div>
+</div>
 
 <!-- Hero Section: two columns -->
 <section class="hero-split">
@@ -1262,6 +1417,9 @@ body {
 </section>
 
 <script>
+// Global products array for search
+let allProducts = [];
+
 // ========== FETCH FEATURED PRODUCTS FROM LARAVEL API ==========
 async function fetchFeaturedProducts() {
     const container = document.getElementById('featuredProductsContainer');
@@ -1397,6 +1555,112 @@ function renderCollaborationCards(collaborations, container) {
     container.innerHTML = html;
 }
 
+// ========== FETCH ALL PRODUCTS FOR SEARCH ==========
+async function fetchAllProductsForSearch() {
+    try {
+        const response = await fetch('/api/products');
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const products = await response.json();
+        allProducts = products || [];
+        
+    } catch (error) {
+        console.error('Error fetching products for search:', error);
+        allProducts = [];
+    }
+}
+
+// ========== SEARCH FUNCTIONALITY ==========
+function performSearch(query) {
+    if (!query.trim()) {
+        document.getElementById('searchResults').innerHTML = '<div class="no-results">🔍 Start typing to search products...</div>';
+        return;
+    }
+    
+    const searchTerm = query.toLowerCase().trim();
+    const filteredProducts = allProducts.filter(product => {
+        return product.title.toLowerCase().includes(searchTerm) ||
+               (product.category_name && product.category_name.toLowerCase().includes(searchTerm)) ||
+               (product.category && product.category.toLowerCase().includes(searchTerm)) ||
+               (product.description && product.description.toLowerCase().includes(searchTerm));
+    });
+    
+    if (filteredProducts.length === 0) {
+        document.getElementById('searchResults').innerHTML = `
+            <div class="no-results">
+                😞 No products found for "${escapeHtml(query)}"<br>
+                <small>Try searching for "hoodie", "shirt", or "accessories"</small>
+            </div>
+        `;
+        return;
+    }
+    
+    let resultsHtml = '';
+    filteredProducts.slice(0, 10).forEach(product => {
+        // FIX: Handle image path correctly
+        let imageUrl = product.default_image || product.image || 'https://placehold.co/60x60/eee/aaa?text=No+Image';
+        
+        // Add leading slash if it's a relative path from public folder
+        if (imageUrl && !imageUrl.startsWith('http') && !imageUrl.startsWith('https') && !imageUrl.startsWith('/') && imageUrl !== 'https://placehold.co/60x60/eee/aaa?text=No+Image') {
+            imageUrl = '/' + imageUrl;
+        }
+        
+        let priceFormatted = '';
+        if (product.price) {
+            priceFormatted = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'PHP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(product.price);
+        } else {
+            priceFormatted = 'Price upon request';
+        }
+        
+        resultsHtml += `
+            <a href="/product/${product.id}" class="search-result-item">
+                <img class="search-result-image" src="${imageUrl}" alt="${escapeHtml(product.title)}" onerror="this.onerror=null; this.src='https://via.placeholder.com/60x60/eee/aaa?text=Image+Not+Found';">
+                <div class="search-result-info">
+                    <h4>${escapeHtml(product.title)}</h4>
+                    <p>${escapeHtml(product.category_name || product.category || 'Collection')}</p>
+                </div>
+                <div class="search-result-price">${priceFormatted}</div>
+            </a>
+        `;
+    });
+    
+    if (filteredProducts.length > 10) {
+        resultsHtml += `<div class="no-results" style="text-align:center; padding:15px;">+ ${filteredProducts.length - 10} more results</div>`;
+    }
+    
+    document.getElementById('searchResults').innerHTML = resultsHtml;
+}
+
+// ========== SEARCH MODAL CONTROLS ==========
+let searchDebounceTimer;
+
+function openSearchModal() {
+    const modal = document.getElementById('searchModal');
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('searchInput').focus();
+    // Preload products when search is opened
+    if (allProducts.length === 0) {
+        fetchAllProductsForSearch();
+    }
+}
+
+function closeSearchModal() {
+    const modal = document.getElementById('searchModal');
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('searchResults').innerHTML = '<div class="no-results">🔍 Start typing to search products...</div>';
+}
+
 // Simple XSS protection
 function escapeHtml(str) {
     if (!str) return '';
@@ -1413,6 +1677,42 @@ document.addEventListener("DOMContentLoaded", () => {
     // Load featured products and collaborations
     fetchFeaturedProducts();
     fetchCollaborations();
+    fetchAllProductsForSearch(); // Load products for search
+    
+    // Search Modal Elements
+    const searchIcon = document.getElementById('searchIcon');
+    const searchModal = document.getElementById('searchModal');
+    const closeSearchBtn = document.getElementById('closeSearchBtn');
+    const searchInput = document.getElementById('searchInput');
+    
+    // Open search modal
+    searchIcon.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSearchModal();
+    });
+    
+    // Close search modal
+    closeSearchBtn.addEventListener('click', closeSearchModal);
+    searchModal.addEventListener('click', (e) => {
+        if (e.target === searchModal) {
+            closeSearchModal();
+        }
+    });
+    
+    // Search on input with debounce
+    searchInput.addEventListener('input', (e) => {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+            performSearch(e.target.value);
+        }, 300);
+    });
+    
+    // Close on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && searchModal.classList.contains('active')) {
+            closeSearchModal();
+        }
+    });
     
     const burger = document.getElementById("burger");
     const drawer = document.getElementById("drawer");
