@@ -329,9 +329,9 @@
 
 <header class="header">
     <div class="header-inner">
-        <div class="logo">
+        <a class="logo" href="{{ url('/') }}" style="flex-shrink:0; text-decoration:none;">
             <img src="{{ asset('IMPRINT CUSTOMS LOGO\'S 2.png') }}" alt="Imprint Customs">
-        </div>
+        </a>
         <nav class="nav">
             <div class="dropdown">
                 <a href="{{ url('/apparel') }}" style="border-bottom: 2px solid #fff;">Apparel</a>
@@ -360,25 +360,25 @@
                     <a href="{{ url('/accessories?category=Others') }}">Others</a>
                 </div>
             </div>
-            <a href="#">Customized Merch</a>
+            <a href="{{ url('/customized') }}">Customized Merch</a>
             <div class="dropdown">
                 <a href="#">Collaboration</a>
                 <div class="dropdown-menu">
                     <div class="dropdown-title">COLLABORATION</div>
-                    <a href="#">Makina</a>
-                    <a href="#">Secret Fresh</a>
-                    <a href="#">JMAC</a>
+                    <a href="{{ url('/collaboration?brand=Makina') }}">Makina</a>
+                    <a href="{{ url('/collaboration?brand=Secret Fresh') }}">Secret Fresh</a>
+                    <a href="{{ url('/collaboration?brand=JMAC') }}">JMAC</a>
                 </div>
             </div>
             <div class="dropdown">
                 <a href="#">More</a>
                 <div class="dropdown-menu">
                     <div class="dropdown-title">MORE</div>
-                    <a href="#">FAQs</a>
-                    <a href="#">Size Chart</a>
-                    <a href="#">Locations</a>
-                    <a href="#">Sale</a>
-                    <a href="#">Imprint Café</a>
+                    <a href="{{ url('/faqs') }}">FAQs</a>
+                    <a href="{{ url('/sizechart') }}">Size Chart</a>
+                    <a href="{{ url('/locations') }}">Locations</a>
+                    <a href="{{ url('/sale') }}">Sale</a>
+                    <a href="https://www.facebook.com/imprintcafeph" target="_blank">Imprint Café</a>
                 </div>
             </div>
         </nav>
@@ -425,7 +425,7 @@
             <nav class="drawer-nav" id="mainDrawerNav">
                 <a href="#" data-submenu="apparelSub">Apparel <span class="sub-link">›</span></a>
                 <a href="{{ url('/accessories') }}" data-submenu="none">Accessories</a>
-                <a href="#" data-submenu="none">Customized Merch</a>
+                <a href="{{ url('/customized') }}">Customized Merch</a>
                 <a href="#" data-submenu="collabSub">Collaboration <span class="sub-link">›</span></a>
                 <a href="#" data-submenu="moreSub">More <span class="sub-link">›</span></a>
             </nav>
@@ -454,9 +454,9 @@
                 <span class="close-drawer-x close-sub-x">✕</span>
             </div>
             <div class="submenu-items">
-                <a href="#">Makina</a>
-                <a href="#">Secret Fresh</a>
-                <a href="#">JMAC</a>
+                <a href="{{ url('/collaboration?brand=Makina') }}">Makina</a>
+                <a href="{{ url('/collaboration?brand=Secret Fresh') }}">Secret Fresh</a>
+                <a href="{{ url('/collaboration?brand=JMAC') }}">JMAC</a>
             </div>
         </div>
         
@@ -466,11 +466,11 @@
                 <span class="close-drawer-x close-sub-x">✕</span>
             </div>
             <div class="submenu-items">
-                <a href="#">FAQs</a>
-                <a href="#">Size Chart</a>
-                <a href="#">Locations</a>
-                <a href="#">Sale</a>
-                <a href="#">Imprint Café</a>
+                <a href="{{ url('/faqs') }}">FAQs</a>
+                <a href="{{ url('/sizechart') }}">Size Chart</a>
+                <a href="{{ url('/locations') }}">Locations</a>
+                <a href="{{ url('/sale') }}">Sale</a>
+                <a href="https://www.facebook.com/imprintcafeph" target="_blank">Imprint Café</a>
             </div>
         </div>
     </div>
@@ -795,5 +795,63 @@ async function loadProducts(category) {
         fetchAllProductsForSearch();
     });
 </script>
+
+<style>
+.footer { background: #0a0a0a; color: #fff; padding: 64px 40px 32px; margin-top: 80px; }
+.footer-inner { max-width: 1400px; margin: 0 auto; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.footer-brand p { color: #aaa; font-size: 0.9rem; line-height: 1.7; margin-top: 16px; max-width: 300px; }
+.footer-brand img { height: 40px; filter: brightness(0) invert(1); }
+.footer-col h4 { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; color: #a57c4c; margin-bottom: 20px; }
+.footer-col a { display: block; color: #bbb; text-decoration: none; font-size: 0.9rem; margin-bottom: 12px; transition: color 0.2s; }
+.footer-col a:hover { color: #fff; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 28px; flex-wrap: wrap; gap: 12px; }
+.footer-bottom p { font-size: 0.8rem; color: #666; }
+.footer-socials { display: flex; gap: 16px; }
+.footer-socials a { color: #666; text-decoration: none; font-size: 18px; transition: color 0.2s; }
+.footer-socials a:hover { color: #fff; }
+@media (max-width: 900px) { .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; } .footer { padding: 48px 24px 28px; } }
+@media (max-width: 550px) { .footer-top { grid-template-columns: 1fr; } .footer-bottom { flex-direction: column; text-align: center; } }
+</style>
+
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <img src="{{ asset('logoic.png') }}" alt="Imprint Customs" style="height:48px;width:auto;" onerror="this.style.display='none'">
+                <p>Motorcycle and lifestyle apparel company based in Antipolo, Philippines. Classic designs, quality print, top-of-line fabric — since 2013.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Shop</h4>
+                <a href="{{ url('/apparel') }}">Apparel</a>
+                <a href="{{ url('/accessories') }}">Accessories</a>
+                <a href="{{ url('/customized') }}">Customized Merch</a>
+                <a href="{{ url('/sale') }}">Sale</a>
+            </div>
+            <div class="footer-col">
+                <h4>Info</h4>
+                <a href="{{ url('/faqs') }}">FAQs</a>
+                <a href="{{ url('/sizechart') }}">Size Chart</a>
+                <a href="{{ url('/locations') }}">Locations</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <a href="mailto:imprint.customs@gmail.com">imprint.customs@gmail.com</a>
+                <a href="tel:+639171336688">0917-133-6688</a>
+                <a href="tel:+639178821288">0917-882-1288</a>
+                <span style="color:#888;font-size:0.85rem;display:block;margin-top:4px;">322-B Marcos Highway, Brgy. Mayamot, Antipolo City</span>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© {{ date('Y') }} Imprint Customs. All rights reserved.</p>
+            <div class="footer-socials">
+                <a href="https://www.facebook.com/imprintcustomsph" target="_blank" title="Facebook">📘</a>
+                <a href="https://www.instagram.com/imprintcustomsph" target="_blank" title="Instagram">📷</a>
+                <a href="https://www.youtube.com/@imprintcustomsph" target="_blank" title="YouTube">▶️</a>
+                <a href="https://www.tiktok.com/@imprintcustomsph" target="_blank" title="TikTok">🎵</a>
+            </div>
+        </div>
+    </div>
+</footer>
 </body>
 </html>

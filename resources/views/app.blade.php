@@ -89,70 +89,109 @@ body {
     width: 100%;
 }
 
-/* DROPDOWN (DESKTOP) - DARK THEME MATCHING DRAWER */
+/* DROPDOWN (DESKTOP) - SLEEK ANCHORED MENU */
 .dropdown {
     position: relative;
 }
 
 .dropdown-menu {
-    position: fixed;
-    top: 80px;
+    position: absolute;
+    top: 100%;
     left: 50%;
-    transform: translateX(-50%) translateY(12px);
-    width: min(1050px, 92vw);
-    background: #0a0a0a;
-    backdrop-filter: none;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 24px;
-    padding: 32px 40px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px 48px;
-    box-shadow: 0 35px 70px rgba(0, 0, 0, 0.5);
+    transform: translateX(-50%) translateY(14px);
+    min-width: 250px;
+    background: #0b0b0b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.55);
     opacity: 0;
     visibility: hidden;
-    transition: all 0.25s ease;
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.4, 1.05), visibility 0.22s;
     z-index: 1200;
     pointer-events: none;
+}
+
+/* invisible bridge so the menu doesn't close when crossing the gap */
+.dropdown-menu::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    height: 16px;
+}
+
+/* connecting caret */
+.dropdown-menu::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 7px solid transparent;
+    border-bottom-color: #0b0b0b;
 }
 
 .dropdown.active .dropdown-menu {
     opacity: 1;
     visibility: visible;
-    transform: translateX(-50%) translateY(0);
+    transform: translateX(-50%) translateY(8px);
     pointer-events: auto;
 }
 
 .dropdown-title {
-    grid-column: 1 / -1;
-    font-size: 12px;
+    font-size: 10.5px;
     letter-spacing: 2px;
-    font-weight: 600;
-    color: #aaa;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
+    font-weight: 700;
+    color: #888;
+    padding: 6px 14px 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     text-transform: uppercase;
 }
 
 .dropdown-menu a {
-    color: #fff;
+    color: #e6e6e6;
     text-transform: none;
     letter-spacing: normal;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 450;
-    padding: 8px 0;
-    border-bottom: none;
-    display: inline-block;
-    transition: color 0.2s;
+    padding: 11px 16px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
 }
 
 .dropdown-menu a:hover {
-    color: #ccc;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    padding-left: 22px;
 }
 
+/* reuse the inherited ::after as a reveal chevron instead of an underline */
 .dropdown-menu a::after {
-    background: #fff;
+    content: "›";
+    position: static;
+    width: auto;
+    height: auto;
+    background: none;
+    font-size: 18px;
+    font-weight: 400;
+    color: #a57c4c;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.dropdown-menu a:hover::after {
+    opacity: 1;
+    transform: translateX(0);
 }
 
 /* Icons */
@@ -1173,9 +1212,9 @@ body {
 
 <header class="header">
     <div class="header-inner">
-        <div class="logo">
+        <a class="logo" href="{{ url('/') }}">
             <img src="{{ asset('IMPRINT CUSTOMS LOGO\'S 2.png') }}" alt="Imprint Customs" onerror="this.onerror=null; this.src='https://placehold.co/200x60/111/fff?text=IMPRINT+CUSTOMS';">
-        </div>
+        </a>
         <nav class="nav">
 <div class="dropdown">
     <a href="#">Apparel</a>
@@ -1205,25 +1244,25 @@ body {
         <a href="{{ url('/accessories?category=Others') }}">Others</a>
     </div>
 </div>
-            <a href="#">Customized Merch</a>
+            <a href="{{ url('/customized') }}">Customized Merch</a>
             <div class="dropdown">
-                <a href="#">Collaboration</a>
+                <a href="{{ url('/collaboration') }}">Collaboration</a>
                 <div class="dropdown-menu">
                     <div class="dropdown-title">COLLABORATION</div>
-                    <a href="#">Makina</a>
-                    <a href="#">Secret Fresh</a>
-                    <a href="#">JMAC</a>
+                    <a href="{{ url('/collaboration?brand=Makina') }}">Makina</a>
+                    <a href="{{ url('/collaboration?brand=Secret Fresh') }}">Secret Fresh</a>
+                    <a href="{{ url('/collaboration?brand=JMAC') }}">JMAC</a>
                 </div>
             </div>
             <div class="dropdown">
                 <a href="#">More</a>
                 <div class="dropdown-menu">
                     <div class="dropdown-title">MORE</div>
-                    <a href="#">FAQs</a>
-                    <a href="#">Size Chart</a>
-                    <a href="#">Locations</a>
-                    <a href="#">Sale</a>
-                    <a href="#">Imprint Café</a>
+                    <a href="{{ url('/faqs') }}">FAQs</a>
+                    <a href="{{ url('/sizechart') }}">Size Chart</a>
+                    <a href="{{ url('/locations') }}">Locations</a>
+                    <a href="{{ url('/sale') }}">Sale</a>
+                    <a href="https://www.facebook.com/imprintcafeph" target="_blank">Imprint Café</a>
                 </div>
             </div>
         </nav>
@@ -1248,8 +1287,8 @@ body {
           <!-- In the drawer, update the main navigation -->
 <nav class="drawer-nav" id="mainDrawerNav">
     <a href="#" data-submenu="apparelSub">Apparel <span class="sub-link">›</span></a>
-    <a href="{{ url('/accessories') }}">Accessories</a>
-    <a href="#" data-submenu="none">Customized Merch</a>
+    <a href="#" data-submenu="accessoriesSub">Accessories <span class="sub-link">›</span></a>
+    <a href="{{ url('/customized') }}">Customized Merch</a>
     <a href="#" data-submenu="collabSub">Collaboration <span class="sub-link">›</span></a>
     <a href="#" data-submenu="moreSub">More <span class="sub-link">›</span></a>
 </nav>
@@ -1261,14 +1300,14 @@ body {
         <span class="close-drawer-x close-sub-x">✕</span>
     </div>
     <div class="submenu-items">
-        <a href="{{ url('/products?category=Long Sleeves') }}">Long Sleeves</a>
-        <a href="{{ url('/products?category=Shirts') }}">Shirts</a>
-        <a href="{{ url('/products?category=Polo Shirts') }}">Polo Shirts</a>
-        <a href="{{ url('/products?category=Hoodies & Jackets') }}">Hoodies & Jackets</a>
-        <a href="{{ url('/products?category=Bottoms') }}">Bottoms</a>
-        <a href="{{ url('/products?category=Tank Tops') }}">Tank Tops</a>
-        <a href="{{ url('/products?category=Activewear') }}">Activewear</a>
-        <a href="{{ url('/products?category=All Items') }}">All Items</a>
+        <a href="{{ url('/apparel?category=Long Sleeves') }}">Long Sleeves</a>
+        <a href="{{ url('/apparel?category=Shirts') }}">Shirts</a>
+        <a href="{{ url('/apparel?category=Polo Shirts') }}">Polo Shirts</a>
+        <a href="{{ url('/apparel?category=Hoodies & Jackets') }}">Hoodies & Jackets</a>
+        <a href="{{ url('/apparel?category=Bottoms') }}">Bottoms</a>
+        <a href="{{ url('/apparel?category=Tank Tops') }}">Tank Tops</a>
+        <a href="{{ url('/apparel?category=Activewear') }}">Activewear</a>
+        <a href="{{ url('/apparel?category=All Items') }}">All Items</a>
     </div>
 </div>
         <div class="drawer-view" id="accessoriesSub" data-view="sub">
@@ -1292,9 +1331,9 @@ body {
                 <span class="close-drawer-x close-sub-x">✕</span>
             </div>
             <div class="submenu-items">
-                <a href="#">Makina</a>
-                <a href="#">Secret Fresh</a>
-                <a href="#">JMAC</a>
+                <a href="{{ url('/collaboration?brand=Makina') }}">Makina</a>
+                <a href="{{ url('/collaboration?brand=Secret Fresh') }}">Secret Fresh</a>
+                <a href="{{ url('/collaboration?brand=JMAC') }}">JMAC</a>
             </div>
         </div>
         <div class="drawer-view" id="moreSub" data-view="sub">
@@ -1303,11 +1342,11 @@ body {
                 <span class="close-drawer-x close-sub-x">✕</span>
             </div>
             <div class="submenu-items">
-                <a href="#">FAQs</a>
-                <a href="#">Size Chart</a>
-                <a href="#">Locations</a>
-                <a href="#">Sale</a>
-                <a href="#">Imprint Café</a>
+                <a href="{{ url('/faqs') }}">FAQs</a>
+                <a href="{{ url('/sizechart') }}">Size Chart</a>
+                <a href="{{ url('/locations') }}">Locations</a>
+                <a href="{{ url('/sale') }}">Sale</a>
+                <a href="https://www.facebook.com/imprintcafeph" target="_blank">Imprint Café</a>
             </div>
         </div>
     </div>
@@ -1342,8 +1381,8 @@ body {
                 Elevate your style with bold designs, unmatched comfort, and craftsmanship that speaks.
             </p>
             <div class="cta-group">
-                <a href="#" class="btn-primary" id="shopNowBtn">Shop Now →</a>
-                <a href="#" class="btn-outline">Explore Collections</a>
+                        <a href="{{ url('/apparel') }}" class="btn-primary">Shop Now →</a>
+                <a href="{{ url('/accessories') }}" class="btn-outline">Explore Collections</a>
             </div>
             <div class="trust-badge">
                 <div class="trust-item"><span>✨</span> <span>Premium Quality</span></div>
@@ -1369,7 +1408,7 @@ body {
     </div>
     
     <div class="view-all-link">
-        <a href="#" class="view-all-btn" id="viewAllFeaturedBtn">View All Products →</a>
+        <a href="{{ url('/apparel') }}" class="view-all-btn">View All Products →</a>
     </div>
 </section>
 
@@ -1379,13 +1418,13 @@ body {
         <h2>Exclusive Collaborations</h2>
         <p>Limited edition drops from iconic partnerships</p>
     </div>
-    
+
     <div id="collaborationsContainer">
         <div class="loading-spinner">Loading collaborations...</div>
     </div>
-    
+
     <div class="view-all-link">
-        <a href="#" class="view-all-btn" id="viewAllCollabBtn">View All Collaborations →</a>
+        <a href="{{ url('/collaboration') }}" class="view-all-btn">View All Collaborations →</a>
     </div>
 </section>
 
@@ -1418,6 +1457,128 @@ body {
         </div>
     </div>
 </section>
+
+<style>
+/* ================= FOOTER ================= */
+.footer {
+    background: #0a0a0a;
+    color: #fff;
+    padding: 64px 40px 32px;
+    margin-top: 80px;
+}
+.footer-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+.footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.footer-brand p {
+    color: #aaa;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-top: 16px;
+    max-width: 300px;
+}
+.footer-brand img {
+    height: 40px;
+}
+.footer-col h4 {
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #a57c4c;
+    margin-bottom: 20px;
+}
+.footer-col a {
+    display: block;
+    color: #bbb;
+    text-decoration: none;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+    transition: color 0.2s;
+}
+.footer-col a:hover { color: #fff; }
+.footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 28px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.footer-bottom p {
+    font-size: 0.8rem;
+    color: #666;
+}
+.footer-socials {
+    display: flex;
+    gap: 16px;
+}
+.footer-socials a {
+    color: #666;
+    text-decoration: none;
+    font-size: 18px;
+    transition: color 0.2s;
+}
+.footer-socials a:hover { color: #fff; }
+@media (max-width: 900px) {
+    .footer-top {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+    }
+    .footer { padding: 48px 24px 28px; }
+}
+@media (max-width: 550px) {
+    .footer-top { grid-template-columns: 1fr; }
+    .footer-bottom { flex-direction: column; text-align: center; }
+}
+</style>
+
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <img src="{{ asset('logoic.png') }}" alt="Imprint Customs" style="height:300px;width:auto;" onerror="this.style.display='none'">
+                <p>Motorcycle and lifestyle apparel company based in Antipolo, Philippines. Classic designs, quality print, top-of-line fabric — since 2013.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Shop</h4>
+                <a href="{{ url('/apparel') }}">Apparel</a>
+                <a href="{{ url('/accessories') }}">Accessories</a>
+                <a href="{{ url('/customized') }}">Customized Merch</a>
+                <a href="{{ url('/sale') }}">Sale</a>
+            </div>
+            <div class="footer-col">
+                <h4>Info</h4>
+                <a href="{{ url('/faqs') }}">FAQs</a>
+                <a href="{{ url('/sizechart') }}">Size Chart</a>
+                <a href="{{ url('/locations') }}">Locations</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <a href="mailto:imprint.customs@gmail.com">imprint.customs@gmail.com</a>
+                <a href="tel:+639171336688">0917-133-6688</a>
+                <a href="tel:+639178821288">0917-882-1288</a>
+                <span style="color:#888;font-size:0.85rem;display:block;margin-top:4px;">322-B Marcos Highway, Brgy. Mayamot, Antipolo City</span>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© {{ date('Y') }} Imprint Customs. All rights reserved.</p>
+            <div class="footer-socials">
+                <a href="https://www.facebook.com/imprintcustomsph" target="_blank" title="Facebook">📘</a>
+                <a href="https://www.instagram.com/imprintcustomsph" target="_blank" title="Instagram">📷</a>
+                <a href="https://www.youtube.com/@imprintcustomsph" target="_blank" title="YouTube">▶️</a>
+                <a href="https://www.tiktok.com/@imprintcustomsph" target="_blank" title="TikTok">🎵</a>
+            </div>
+        </div>
+    </div>
+</footer>
 
 <script>
 // Global products array for search
@@ -1815,14 +1976,6 @@ submenuItemLinks.forEach(link => {
     });
 });
 
-    const customizedLink = document.querySelector('#mainDrawerNav a[data-submenu="none"]');
-    if (customizedLink) {
-        customizedLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            closeDrawer();
-        });
-    }
-
     // Desktop dropdown enhancement
     const dropdowns = document.querySelectorAll('.dropdown');
     let activeDropdown = null;
@@ -1873,36 +2026,6 @@ submenuItemLinks.forEach(link => {
         });
     });
 
-    const shopNowBtn = document.getElementById('shopNowBtn');
-    if (shopNowBtn) {
-        shopNowBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            alert('✨ Welcome to Imprint Customs — explore our premium collections! ✨');
-        });
-    }
-    const exploreBtn = document.querySelector('.btn-outline');
-    if (exploreBtn) {
-        exploreBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            alert('Discover our full range of custom apparel and accessories.');
-        });
-    }
-    
-    const viewAllBtn = document.getElementById('viewAllFeaturedBtn');
-    if(viewAllBtn) {
-        viewAllBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            alert('Browse all limited edition drops and custom gear — shop the complete collection.');
-        });
-    }
-    
-    const viewAllCollabBtn = document.getElementById('viewAllCollabBtn');
-    if(viewAllCollabBtn) {
-        viewAllCollabBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            alert('Explore all exclusive collaboration collections.');
-        });
-    }
 });
 </script>
 </body>
