@@ -8,6 +8,8 @@ use App\Http\Controllers\CollaborationController;
 use App\Http\Controllers\AccessoriesController;
 use App\Http\Controllers\ApparelController;
 
+use App\Http\Controllers\admin\AdminController;
+
 Route::get('/', function () {
     return Inertia::render('Welcome');
 })->name('home');
@@ -36,12 +38,85 @@ Route::get('/customized', fn() => view('customized'))->name('customized');
 Route::get('/collaboration', fn() => view('collaboration'))->name('collaboration');
 Route::get('/about', fn() => view('about'))->name('about');
 
+Route::get('/admin/products', function () {
+    return view('admin.products.index');
+});
+
+Route::get('/admin/products/create', function () {
+    return view('admin.products.create');
+});
+
+Route::get('/admin/collaborations', function () {
+    return view('admin.collaborations.index');
+});
+
+Route::get('/admin/collaborations/create', function () {
+    return view('admin.collaborations.create');
+});
+
+Route::get('/admin/orders', function () {
+    return view('admin.orders.index');
+});
+
+Route::get('/admin/reports', function () {
+    return view('admin.reports.index');
+});
+
 // Authentication routes
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function () {
         return Inertia::render('Dashboard');
     })->name('dashboard');
 });
+
+
+Route::prefix('admin')->group(function () {
+
+    Route::get(
+        '/products/create',
+        [AdminController::class, 'createProduct']
+    );
+
+    Route::post(
+        '/products/store',
+        [AdminController::class, 'storeProduct']
+    );
+
+    Route::get(
+    '/products',
+    [AdminController::class, 'products']
+);
+
+    Route::get(
+    '/collaborations/create',
+    [AdminController::class, 'createCollaboration']
+);
+
+Route::post(
+    '/collaborations/store',
+    [AdminController::class, 'storeCollaboration']
+);
+
+    Route::get(
+    '/collaborations',
+    [AdminController::class, 'collaborations']
+);
+
+Route::get(
+    '/orders',
+    [AdminController::class, 'orders']
+);
+
+Route::get(
+    '/reports',
+    [AdminController::class, 'reports']
+);
+
+});
+
+Route::get('/admin/products/edit/{id}', [AdminController::class, 'editProduct']);
+Route::post('/admin/products/update/{id}', [AdminController::class, 'updateProduct']);
+Route::delete('/admin/products/delete/{id}', [AdminController::class, 'deleteProduct']);
 
 
     Route::get('/dashboard', function () {

@@ -4,226 +4,336 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Admin Dashboard - @yield('title')</title>
+    <title>Admin Dashboard - @yield('title', 'Dashboard')</title>
+
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f5f5f5;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #f4f5f7;
+            color: #1f2937;
         }
-        
+
         .admin-container {
             display: flex;
             min-height: 100vh;
         }
-        
-        /* Sidebar */
+
         .sidebar {
-            width: 260px;
-            background: #1a1a2e;
+            width: 270px;
+            background: #0f1117;
             color: #fff;
             position: fixed;
-            height: 100vh;
+            inset: 0 auto 0 0;
             overflow-y: auto;
+            border-right: 1px solid rgba(255,255,255,0.08);
         }
-        
+
         .sidebar-header {
-            padding: 24px;
-            text-align: center;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 28px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
         }
-        
+
+        .brand-mark {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #a57c4c, #d2a15f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #111;
+            margin-bottom: 12px;
+        }
+
         .sidebar-header h2 {
-            font-size: 1.3rem;
-            color: #a57c4c;
+            font-size: 1.05rem;
+            color: #fff;
         }
-        
+
         .sidebar-header p {
-            font-size: 0.75rem;
-            color: #888;
-            margin-top: 5px;
+            font-size: 0.78rem;
+            color: #8b949e;
+            margin-top: 4px;
         }
-        
+
         .nav-menu {
-            padding: 20px 0;
+            padding: 18px 12px;
         }
-        
+
+        .nav-label {
+            padding: 14px 14px 8px;
+            font-size: 0.68rem;
+            color: #6b7280;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
         .nav-item {
-            padding: 12px 24px;
+            padding: 13px 14px;
             display: flex;
             align-items: center;
             gap: 12px;
-            color: #ccc;
+            color: #c9d1d9;
             text-decoration: none;
-            transition: all 0.3s;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            transition: 0.2s ease;
+            font-size: 0.92rem;
         }
-        
+
         .nav-item:hover {
-            background: rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.08);
             color: #fff;
+            transform: translateX(2px);
         }
-        
+
         .nav-item.active {
             background: #a57c4c;
             color: #fff;
+            box-shadow: 0 10px 22px rgba(165,124,76,0.25);
         }
-        
+
         .nav-item .icon {
-            font-size: 20px;
+            font-size: 19px;
+            width: 24px;
+            text-align: center;
         }
-        
-        /* Main Content */
+
         .main-content {
             flex: 1;
-            margin-left: 260px;
-            padding: 20px;
+            margin-left: 270px;
+            padding: 24px;
         }
-        
+
         .top-bar {
             background: #fff;
-            border-radius: 12px;
-            padding: 16px 24px;
+            border-radius: 18px;
+            padding: 18px 22px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 24px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            box-shadow: 0 8px 24px rgba(15,17,23,0.06);
+            border: 1px solid #eceff3;
         }
-        
+
         .page-title {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: #333;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #111827;
         }
-        
+
+        .page-subtitle {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
         .user-info {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 14px;
         }
-        
-        .admin-name {
-            font-weight: 500;
-            color: #333;
-        }
-        
-        .logout-btn {
-            background: #dc3545;
+
+        .admin-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #111827;
             color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .admin-name {
+            font-weight: 600;
+            color: #111827;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: #fee2e2;
+            color: #b91c1c;
             border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
+            padding: 9px 15px;
+            border-radius: 10px;
             cursor: pointer;
-            text-decoration: none;
             font-size: 13px;
+            font-weight: 600;
         }
-        
+
         .logout-btn:hover {
-            background: #c82333;
+            background: #fecaca;
         }
-        
+
         .content {
             background: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-radius: 18px;
+            padding: 26px;
+            box-shadow: 0 8px 24px rgba(15,17,23,0.06);
+            border: 1px solid #eceff3;
         }
-        
+
         .alert {
-            padding: 12px 20px;
-            border-radius: 8px;
+            padding: 13px 16px;
+            border-radius: 12px;
             margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
         }
-        
+
         .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            background: #ecfdf3;
+            color: #166534;
+            border: 1px solid #bbf7d0;
         }
-        
+
         .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
         }
-        
+
         @media (max-width: 768px) {
             .sidebar {
-                width: 70px;
+                width: 78px;
             }
+
+            .sidebar-header {
+                padding: 22px 14px;
+                display: flex;
+                justify-content: center;
+            }
+
+            .brand-mark {
+                margin-bottom: 0;
+            }
+
             .sidebar-header h2,
             .sidebar-header p,
+            .nav-label,
             .nav-item span:last-child {
                 display: none;
             }
-            .main-content {
-                margin-left: 70px;
+
+            .nav-menu {
+                padding: 16px 10px;
             }
+
             .nav-item {
                 justify-content: center;
+                padding: 14px 8px;
+            }
+
+            .main-content {
+                margin-left: 78px;
+                padding: 16px;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 14px;
+            }
+
+            .user-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .content {
+                padding: 18px;
             }
         }
     </style>
 </head>
+
 <body>
     <div class="admin-container">
-        <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <h2>IC</h2>
-                <p>Admin Panel</p>
+                <div class="brand-mark">IC</div>
+                <h2>Imprint Customs</h2>
+                <p>Admin Management Panel</p>
             </div>
+
             <nav class="nav-menu">
-                <a href="{{ url('/admin/dashboard') }}" class="nav-item active">
+                <div class="nav-label">Main</div>
+
+                <a href="{{ url('/dashboard') }}" class="nav-item {{ request()->is('admin/dashboard') ? 'active' : '' }}">
                     <span class="icon">📊</span>
                     <span>Dashboard</span>
                 </a>
-                <a href="#" class="nav-item">
+
+                <a href="{{ url('/admin/products') }}" class="nav-item {{ request()->is('admin/products*') ? 'active' : '' }}">
                     <span class="icon">👕</span>
                     <span>Products</span>
                 </a>
-                <a href="#" class="nav-item">
+
+                <a href="{{ url('/admin/collaborations') }}" class="nav-item {{ request()->is('admin/collaborations*') ? 'active' : '' }}">
                     <span class="icon">🤝</span>
                     <span>Collaborations</span>
                 </a>
-                <a href="#" class="nav-item">
-                    <span class="icon">📦</span>
-                    <span>Orders</span>
-                </a>
-                <a href="#" class="nav-item">
+
+                <a href="{{ url('/admin/orders') }}" class="nav-item {{ request()->is('admin/orders*') ? 'active' : '' }}">
+    <span class="icon">📦</span>
+    <span>Orders</span>
+</a>
+
+<a href="{{ url('/admin/reports') }}" class="nav-item {{ request()->is('admin/reports*') ? 'active' : '' }}">
+    <span class="icon">📉</span>
+    <span>Reports</span>
+</a>
+
+<div class="nav-label">System</div>
+
+                <a href="{{ url('/admin/settings') }}" class="nav-item {{ request()->is('admin/settings*') ? 'active' : '' }}">
                     <span class="icon">⚙️</span>
                     <span>Settings</span>
                 </a>
             </nav>
         </aside>
-        
-        <!-- Main Content -->
-        <div class="main-content">
+
+        <main class="main-content">
             <div class="top-bar">
-                <h1 class="page-title">@yield('title')</h1>
+                <div>
+                    <h1 class="page-title">@yield('title', 'Dashboard')</h1>
+                    <p class="page-subtitle">@yield('subtitle', 'Manage your website content and store data')</p>
+                </div>
+
                 <div class="user-info">
+                    <div class="admin-avatar">AD</div>
                     <span class="admin-name">Admin</span>
-                    <a href="#" class="logout-btn">Logout</a>
+
+                    <form method="POST" action="{{ url('/logout') }}">
+                        @csrf
+                        <button type="submit" class="logout-btn">Logout</button>
+                    </form>
                 </div>
             </div>
-            
-            <div class="content">
+
+            <section class="content">
                 @if(session('success'))
                     <div class="alert alert-success">{{ session('success') }}</div>
                 @endif
-                
+
                 @if(session('error'))
                     <div class="alert alert-error">{{ session('error') }}</div>
                 @endif
-                
+
                 @yield('content')
-            </div>
-        </div>
+            </section>
+        </main>
     </div>
 </body>
 </html>
