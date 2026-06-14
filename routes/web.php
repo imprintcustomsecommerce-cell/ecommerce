@@ -35,6 +35,7 @@ Route::get('/sizechart', fn() => view('sizechart'))->name('sizechart');
 Route::get('/locations', fn() => view('locations'))->name('locations');
 Route::get('/sale', fn() => view('sale'))->name('sale');
 Route::get('/customized', fn() => view('customized'))->name('customized');
+Route::get('/customize', fn() => view('customize'))->name('customize');
 Route::get('/collaboration', fn() => view('collaboration'))->name('collaboration');
 Route::get('/about', fn() => view('about'))->name('about');
 

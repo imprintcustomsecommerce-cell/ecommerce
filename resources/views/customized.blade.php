@@ -208,8 +208,8 @@
         <h1>Your Vision,<br><span>Our Craft.</span></h1>
         <p>Imprint Customs develops customized and personalized merchandise for individuals, teams, brands, and groups. We handle everything — from design to delivery.</p>
         <div class="hero-btns">
-            <a href="mailto:sales@imprintcustoms.ph?subject=Customized%20Inquiry" class="btn-gold">Get a Free Quote</a>
-            <a href="#order-process" class="btn-ghost">See the Process</a>
+            <a href="{{ url('/customize') }}" class="btn-gold">Customize a Jacket →</a>
+            <a href="mailto:sales@imprintcustoms.ph?subject=Customized%20Inquiry" class="btn-ghost">Get a Free Quote</a>
         </div>
     </div>
     <div class="hero-media">
