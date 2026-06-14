@@ -51,6 +51,17 @@
             </div>
         </div>
 
+        <a href="{{ url('/admin/quotes') }}" class="stat-card" style="text-decoration:none;color:inherit">
+            <div class="stat-icon">🎨</div>
+            <div>
+                <h3>Design Requests</h3>
+                <div class="stat-number">{{ $designRequests ?? 0 }}</div>
+                @if(($newDesignRequests ?? 0) > 0)
+                    <span style="font-size:.72rem;font-weight:700;color:#1d4ed8">{{ $newDesignRequests }} new</span>
+                @endif
+            </div>
+        </a>
+
         <div class="stat-card sales">
             <div class="stat-icon">₱</div>
             <div>
@@ -85,6 +96,11 @@
                     <span>View Orders</span>
                 </a>
 
+                <a href="{{ url('/admin/quotes') }}" class="quick-action-btn">
+                    <span class="icon">🎨</span>
+                    <span>Design Requests</span>
+                </a>
+
                 <a href="{{ url('/admin/reports') }}" class="quick-action-btn">
                     <span class="icon">📊</span>
                     <span>View Reports</span>
@@ -116,9 +132,48 @@
             </div>
         </div>
     </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Recent Design Requests</h3>
+                <p>Latest custom jacket designs from the Customize page</p>
+            </div>
+        </div>
+
+        @if(!empty($recentDesignRequests) && count($recentDesignRequests))
+            <div class="recent-list">
+                @foreach($recentDesignRequests as $r)
+                    <a href="{{ url('/admin/quotes') }}" class="recent-item">
+                        <div class="recent-avatar">{{ strtoupper(substr($r->name, 0, 1)) }}</div>
+                        <div class="recent-main">
+                            <strong>{{ $r->name }}</strong>
+                            <span class="recent-sub">{{ $r->phone }}{{ $r->print_method ? ' · '.$r->print_method : '' }}</span>
+                        </div>
+                        <span class="recent-status status-{{ $r->status }}">{{ ucfirst($r->status) }}</span>
+                        <span class="recent-date">{{ \Carbon\Carbon::parse($r->created_at)->diffForHumans() }}</span>
+                    </a>
+                @endforeach
+            </div>
+        @else
+            <p style="color:#6b7280;font-size:.9rem">No design requests yet. They'll show up here once customers submit from the Customize page.</p>
+        @endif
+    </div>
 </div>
 
 <style>
+.recent-list{display:flex;flex-direction:column;gap:10px}
+.recent-item{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid #eceff3;border-radius:14px;text-decoration:none;color:#111827;transition:.18s ease}
+.recent-item:hover{background:#f9fafb;border-color:#e2c9a6}
+.recent-avatar{width:38px;height:38px;border-radius:50%;background:#a57c4c;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.recent-main{display:flex;flex-direction:column;flex:1;min-width:0}
+.recent-sub{font-size:.8rem;color:#6b7280}
+.recent-status{font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+.recent-date{font-size:.78rem;color:#9ca3af;white-space:nowrap}
+.status-new{background:#eff6ff;color:#1d4ed8}
+.status-contacted{background:#fefce8;color:#a16207}
+.status-quoted{background:#f5f3ff;color:#7c3aed}
+.status-closed{background:#f3f4f6;color:#6b7280}
 .dashboard-page {
     display: flex;
     flex-direction: column;

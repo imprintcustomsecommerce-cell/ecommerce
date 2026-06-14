@@ -1,12 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\FeaturedProductsController;
 use App\Http\Controllers\CollaborationController; 
 use App\Http\Controllers\AccessoriesController;
 use App\Http\Controllers\ApparelController;
+use App\Http\Controllers\DesignRequestController;
 
 use App\Http\Controllers\admin\AdminController;
 
@@ -36,6 +38,7 @@ Route::get('/locations', fn() => view('locations'))->name('locations');
 Route::get('/sale', fn() => view('sale'))->name('sale');
 Route::get('/customized', fn() => view('customized'))->name('customized');
 Route::get('/customize', fn() => view('customize'))->name('customize');
+Route::post('/customize/quote', [DesignRequestController::class, 'store'])->name('customize.quote');
 Route::get('/collaboration', fn() => view('collaboration'))->name('collaboration');
 Route::get('/about', fn() => view('about'))->name('about');
 
@@ -115,13 +118,28 @@ Route::get(
 
 });
 
+// Custom design / quote requests
+Route::get('/admin/quotes', [DesignRequestController::class, 'index']);
+Route::post('/admin/quotes/{id}/status', [DesignRequestController::class, 'updateStatus']);
+
 Route::get('/admin/products/edit/{id}', [AdminController::class, 'editProduct']);
 Route::post('/admin/products/update/{id}', [AdminController::class, 'updateProduct']);
 Route::delete('/admin/products/delete/{id}', [AdminController::class, 'deleteProduct']);
 
 
     Route::get('/dashboard', function () {
-        return view('admin.dashboard');
+        $designRequests = DB::table('design_requests')->count();
+        $newDesignRequests = DB::table('design_requests')->where('status', 'new')->count();
+        $recentDesignRequests = DB::table('design_requests')
+            ->orderBy('id', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('admin.dashboard', compact(
+            'designRequests',
+            'newDesignRequests',
+            'recentDesignRequests'
+        ));
     })->name('admin.dashboard');
 
 // Include additional route files

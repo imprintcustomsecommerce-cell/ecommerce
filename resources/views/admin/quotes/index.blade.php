@@ -1,0 +1,135 @@
+@extends('admin.app')
+
+@section('title', 'Design Requests')
+@section('subtitle', 'Custom jacket designs submitted from the Customize page')
+
+@section('content')
+
+<div class="quotes-page">
+
+    <div class="page-actions">
+        <div>
+            <h2>Design Requests</h2>
+            <p>{{ $requests->count() }} request/s found</p>
+        </div>
+    </div>
+
+    @if($requests->isEmpty())
+        <div class="empty-state">
+            <div class="empty-icon">🎨</div>
+            <h3>No design requests yet</h3>
+            <p>When a customer designs a jacket on the <strong>Customize</strong> page and clicks
+               “Send Design for a Quote”, it will appear here.</p>
+        </div>
+    @else
+        <div class="table-wrap">
+            <table class="quotes-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Design</th>
+                        <th>Notes</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($requests as $r)
+                        <tr>
+                            <td class="muted">#{{ $r->id }}</td>
+                            <td class="nowrap">{{ \Carbon\Carbon::parse($r->created_at)->format('M d, Y') }}<br>
+                                <span class="muted">{{ \Carbon\Carbon::parse($r->created_at)->format('g:i A') }}</span></td>
+                            <td>
+                                <strong>{{ $r->name }}</strong><br>
+                                <a href="tel:{{ $r->phone }}">{{ $r->phone }}</a><br>
+                                @if($r->email)<a href="mailto:{{ $r->email }}" class="muted">{{ $r->email }}</a>@endif
+                            </td>
+                            <td>
+                                <div class="design-meta">
+                                    <span class="chip mode">{{ ($r->mode ?? 'create') === 'upload' ? '⬆️ Uploaded' : '✏️ Created' }}</span>
+                                    <span class="chip">{{ $r->print_method ?? '—' }}</span>
+                                    @if(($r->mode ?? 'create') !== 'upload')
+                                        <span class="chip">{{ $r->font ?? '—' }}</span>
+                                        <span class="chip color">
+                                            <span class="dot" style="background:{{ $r->print_color ?? '#000' }}"></span>{{ $r->print_color ?? '—' }}
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if($r->design_file)
+                                    <a href="{{ asset('uploads/designs/'.$r->design_file) }}" target="_blank" class="art-link">
+                                        <img src="{{ asset('uploads/designs/'.$r->design_file) }}" class="art-thumb" alt="design">
+                                        <span>View uploaded design ↗</span>
+                                    </a>
+                                @endif
+
+                                @php $items = is_string($r->design) ? json_decode($r->design) : $r->design; @endphp
+                                @if(!empty($items))
+                                    <ul class="text-list">
+                                        @foreach($items as $t)
+                                            <li>
+                                                <span class="side">{{ ucfirst($t->side ?? '') }}</span>
+                                                “{{ $t->text ?? '' }}”
+                                                @if(($t->rotate ?? 0) != 0)<span class="muted">· {{ $t->rotate }}°</span>@endif
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @elseif(!$r->design_file)
+                                    <span class="muted">No text added</span>
+                                @endif
+                            </td>
+                            <td class="notes">{{ $r->notes ?: '—' }}</td>
+                            <td>
+                                <form method="POST" action="{{ url('/admin/quotes/'.$r->id.'/status') }}">
+                                    @csrf
+                                    <select name="status" onchange="this.form.submit()" class="status-select status-{{ $r->status }}">
+                                        @foreach(['new'=>'New','contacted'=>'Contacted','quoted'=>'Quoted','closed'=>'Closed'] as $val=>$label)
+                                            <option value="{{ $val }}" @selected($r->status === $val)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+
+</div>
+
+<style>
+.quotes-page{display:flex;flex-direction:column;gap:24px}
+.page-actions h2{font-size:1.5rem;margin-bottom:4px}
+.page-actions p{color:#6b7280;font-size:.9rem}
+.empty-state{text-align:center;padding:70px 24px;border:1px dashed #d1d5db;border-radius:22px;background:#fff}
+.empty-icon{font-size:46px;margin-bottom:16px}
+.empty-state h3{font-size:1.4rem;margin-bottom:10px}
+.empty-state p{color:#6b7280;max-width:620px;margin:0 auto;line-height:1.6}
+.table-wrap{overflow-x:auto;border:1px solid #eceff3;border-radius:16px}
+.quotes-table{width:100%;border-collapse:collapse;font-size:.88rem;background:#fff}
+.quotes-table th{text-align:left;padding:14px 16px;background:#f9fafb;color:#6b7280;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #eceff3}
+.quotes-table td{padding:14px 16px;border-bottom:1px solid #f1f3f5;vertical-align:top}
+.quotes-table tr:last-child td{border-bottom:none}
+.quotes-table a{color:#a57c4c;text-decoration:none}
+.muted{color:#9ca3af}
+.nowrap{white-space:nowrap}
+.design-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{background:#f5efe7;color:#7a5a31;font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:5px}
+.chip.color .dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.chip.mode{background:#eef2ff;color:#4338ca}
+.art-link{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;text-decoration:none;color:#a57c4c;font-size:.82rem;font-weight:600}
+.art-thumb{width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #e5d8c4}
+.text-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
+.text-list li{font-size:.84rem;color:#374151}
+.side{display:inline-block;min-width:42px;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#a57c4c}
+.notes{max-width:220px;color:#4b5563;line-height:1.5}
+.status-select{padding:7px 10px;border-radius:10px;border:1px solid #ddd;font-weight:600;font-size:.8rem;cursor:pointer}
+.status-new{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe}
+.status-contacted{background:#fefce8;color:#a16207;border-color:#fde68a}
+.status-quoted{background:#f5f3ff;color:#7c3aed;border-color:#ddd6fe}
+.status-closed{background:#f3f4f6;color:#6b7280;border-color:#e5e7eb}
+</style>
+
+@endsection

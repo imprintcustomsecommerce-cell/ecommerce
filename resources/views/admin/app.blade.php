@@ -285,6 +285,11 @@
                     <span>Collaborations</span>
                 </a>
 
+                <a href="{{ url('/admin/quotes') }}" class="nav-item {{ request()->is('admin/quotes*') ? 'active' : '' }}">
+    <span class="icon">🎨</span>
+    <span>Design Requests</span>
+</a>
+
                 <a href="{{ url('/admin/orders') }}" class="nav-item {{ request()->is('admin/orders*') ? 'active' : '' }}">
     <span class="icon">📦</span>
     <span>Orders</span>
