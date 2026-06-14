@@ -209,6 +209,46 @@
     <button type="button" data-garment="Jacket">Jacket</button>
 </div>
 
+<div class="group-title">Type of Fabric</div>
+
+<div class="field">
+    <label>Fabric</label>
+
+    <select id="fabricSelect">
+        <option value="Protek">Protek</option>
+        <option value="Aircool">Aircool</option>
+        <option value="US Gabardine">US Gabardine</option>
+        <option value="Quiana">Quiana</option>
+        <option value="Ribbed Cotton">Ribbed Cotton</option>
+        <option value="Taslan">Taslan</option>
+    </select>
+</div>
+
+<div class="field">
+    <label>Size</label>
+
+    <select id="sizeSelect">
+        <option value="">Select Size</option>
+
+        <option>Kids 2</option>
+        <option>Kids 4</option>
+        <option>Kids 6</option>
+        <option>Kids 8</option>
+        <option>Kids 10</option>
+        <option>Kids 12</option>
+
+        <option>XS</option>
+        <option>S</option>
+        <option>M</option>
+        <option>L</option>
+        <option>XL</option>
+        <option>2XL</option>
+        <option>3XL</option>
+        <option>4XL</option>
+        <option>5XL</option>
+    </select>
+</div>
+
         <div class="mode-toggle" id="modeToggle">
             <button type="button" data-mode="create" class="active">✏️ Create Design</button>
             <button type="button" data-mode="upload">⬆️ Upload My Design</button>
@@ -336,94 +376,170 @@
 <footer class="footer">
     <p>© {{ date('Y') }} Imprint Customs · Antipolo City · <a href="mailto:sales@imprintcustoms.ph">sales@imprintcustoms.ph</a> · <a href="tel:+639171336688">0917-133-6688</a></p>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
 <script>
 (function(){
-    const stage   = document.getElementById('stage');
-    const img     = document.getElementById('garmentImg');
+    const stage = document.getElementById('stage');
+    const img = document.getElementById('garmentImg');
     const fontSel = document.getElementById('fontSelect');
     const customList = document.getElementById('customList');
-
-    let state = { garment:'Riding Jersey', mode:'create', printColor:'#ffffff', method:'Embroidery', view:'front' };
-    const texts = [];   // {view, el, textInput}
     const uploadArt = document.getElementById('uploadArt');
+    const fabricSelect = document.getElementById('fabricSelect');
 
-    /* ---- apply global style (font + print color) to every text ---- */
+    const sizeSelect =
+document.getElementById('sizeSelect');
+
+sizeSelect.addEventListener('change', function(){
+    state.size = this.value;
+});
+
+    let state = {
+        garment: 'Riding Jersey',
+        fabric: 'Protek',
+        size:'',
+        mode: 'create',
+        printColor: '#ffffff',
+        method: 'Embroidery',
+        view: 'front'
+    };
+
+    const texts = [];
+
+    fabricSelect.addEventListener('change', function () {
+        state.fabric = this.value;
+    });
+
     function applyGlobalStyle(){
-        texts.forEach(it=>{ it.el.style.color = state.printColor; it.el.style.fontFamily = fontSel.value; });
+        texts.forEach(it => {
+            it.el.style.color = state.printColor;
+            it.el.style.fontFamily = fontSel.value;
+        });
     }
+
     function applyTransform(el){
         el.style.transform = 'translate(-50%,-50%) rotate(' + (el.dataset.rot || 0) + 'deg)';
     }
+
     function updateVisibility(){
-        texts.forEach(it=> it.el.style.display =
-            (state.mode === 'create' && it.view === state.view) ? 'block' : 'none');
+        texts.forEach(it => {
+            it.el.style.display = (state.mode === 'create' && it.view === state.view) ? 'block' : 'none';
+        });
     }
 
-    /* ---- view toggle (front / back) ---- */
     function setView(view){
         state.view = view;
         img.src = view === 'back' ? img.dataset.back : img.dataset.front;
-        updateVisibility();
-        document.querySelectorAll('.view-toggle button').forEach(b=>
-            b.classList.toggle('active', b.dataset.view === view));
-    }
-    document.querySelectorAll('.view-toggle button').forEach(b=>
-        b.addEventListener('click', ()=>setView(b.dataset.view)));
 
-    /* ---- garment selector ---- */
+        updateVisibility();
+
+        document.querySelectorAll('.view-toggle button').forEach(b => {
+            b.classList.toggle('active', b.dataset.view === view);
+        });
+    }
+
+    document.querySelectorAll('.view-toggle button').forEach(b => {
+        b.addEventListener('click', () => setView(b.dataset.view));
+    });
+
     const garmentName = document.getElementById('garmentName');
-    // NOTE: all garments use the same photos for now — swap these paths per garment later
+
     const garments = {
-        'Riding Jersey': { front: img.dataset.front, back: img.dataset.back },
-        'Shirt':         { front: img.dataset.front, back: img.dataset.back },
-        'Polo Shirt':    { front: img.dataset.front, back: img.dataset.back },
-        'Jacket':        { front: img.dataset.front, back: img.dataset.back }
-    };
+
+    'Riding Jersey': {
+        front: "{{ asset('rjfront.png') }}",
+        back: "{{ asset('rjback.png') }}"
+    },
+
+    'Shirt': {
+        front: "{{ asset('shirtfront.png') }}",
+        back: "{{ asset('shirtback.png') }}"
+    },
+
+    'Polo Shirt': {
+        front: "{{ asset('pswhite.png') }}",
+        back: "{{ asset('pswhiteback.png') }}"
+    },
+
+    'Jacket': {
+        front: "{{ asset('front.png') }}",
+        back: "{{ asset('back.png') }}"
+    }
+
+};
+
     function setGarment(name){
         state.garment = name;
-        const g = garments[name] || garments['Jacket'];
-        img.dataset.front = g.front; img.dataset.back = g.back;
-        img.src = state.view === 'back' ? g.back : g.front;
-        garmentName.textContent = name;
-        document.querySelectorAll('#garmentPills button').forEach(b=>
-            b.classList.toggle('active', b.dataset.garment === name));
-    }
-    document.querySelectorAll('#garmentPills button').forEach(b=>
-        b.addEventListener('click', ()=>setGarment(b.dataset.garment)));
 
-    /* ---- dragging (mouse + touch) ---- */
+        const g = garments[name] || garments['Riding Jersey'];
+
+        img.dataset.front = g.front;
+        img.dataset.back = g.back;
+        img.src = state.view === 'back' ? g.back : g.front;
+
+        garmentName.textContent = name;
+
+        document.querySelectorAll('#garmentPills button').forEach(b => {
+            b.classList.toggle('active', b.dataset.garment === name);
+        });
+    }
+
+    document.querySelectorAll('#garmentPills button').forEach(b => {
+        b.addEventListener('click', () => setGarment(b.dataset.garment));
+    });
+
     let drag = null;
-    function startDrag(el,e){ drag = el; el.classList.add('dragging'); e.preventDefault(); }
+
+    function startDrag(el, e){
+        drag = el;
+        el.classList.add('dragging');
+        e.preventDefault();
+    }
+
     function moveDrag(e){
-        if(!drag) return;
+        if (!drag) return;
+
         const pt = e.touches ? e.touches[0] : e;
         const r = stage.getBoundingClientRect();
-        let x = Math.max(2, Math.min(98, (pt.clientX - r.left) / r.width  * 100));
-        let y = Math.max(2, Math.min(98, (pt.clientY - r.top)  / r.height * 100));
-        drag.style.left = x + '%'; drag.style.top = y + '%';
+
+        let x = Math.max(2, Math.min(98, (pt.clientX - r.left) / r.width * 100));
+        let y = Math.max(2, Math.min(98, (pt.clientY - r.top) / r.height * 100));
+
+        drag.style.left = x + '%';
+        drag.style.top = y + '%';
     }
-    function endDrag(){ if(drag){ drag.classList.remove('dragging'); drag = null; } }
+
+    function endDrag(){
+        if (drag) {
+            drag.classList.remove('dragging');
+            drag = null;
+        }
+    }
+
     document.addEventListener('mousemove', moveDrag);
-    document.addEventListener('touchmove', moveDrag, {passive:false});
+    document.addEventListener('touchmove', moveDrag, { passive:false });
     document.addEventListener('mouseup', endDrag);
     document.addEventListener('touchend', endDrag);
 
-    /* ---- add a text block ---- */
     function addText(focus){
         const el = document.createElement('div');
+
         el.className = 'print';
         el.style.cssText = 'top:42%;left:50%;font-size:28px;color:' + state.printColor;
         el.style.fontFamily = fontSel.value;
         el.dataset.rot = 0;
         el.textContent = 'YOUR TEXT';
+
         stage.appendChild(el);
-        el.addEventListener('mousedown', e=>startDrag(el,e));
-        el.addEventListener('touchstart', e=>startDrag(el,e), {passive:false});
+
+        el.addEventListener('mousedown', e => startDrag(el, e));
+        el.addEventListener('touchstart', e => startDrag(el, e), { passive:false });
+
         applyTransform(el);
 
         const card = document.createElement('div');
         card.className = 'ctext-card';
+
         card.innerHTML =
             '<textarea maxlength="60" placeholder="Type your text — press Enter for a new line"></textarea>' +
             '<div class="ctext-ctrls">' +
@@ -431,177 +547,189 @@
                 '<label class="mini">Rotate<input type="range" class="c-rot" min="-90" max="90" value="0"></label>' +
                 '<button class="ctext-del" title="Remove">✕</button>' +
             '</div>';
+
         const textInput = card.querySelector('textarea');
+
         customList.appendChild(card);
 
-        const item = { view: state.view, el, textInput };
+        const item = {
+            view: state.view,
+            el: el,
+            textInput: textInput
+        };
+
         texts.push(item);
 
-        textInput.addEventListener('input', ()=>{ el.textContent = textInput.value.replace(/\s+$/,'') || 'YOUR TEXT'; });
-        card.querySelector('.c-size').addEventListener('input', e=>{ el.style.fontSize = e.target.value + 'px'; });
-        card.querySelector('.c-rot').addEventListener('input', e=>{ el.dataset.rot = e.target.value; applyTransform(el); });
-        card.querySelector('.ctext-del').addEventListener('click', ()=>{
-            el.remove(); card.remove();
-            const i = texts.indexOf(item); if(i>-1) texts.splice(i,1);
+        textInput.addEventListener('input', () => {
+            el.textContent = textInput.value.replace(/\s+$/, '') || 'YOUR TEXT';
+        });
+
+        card.querySelector('.c-size').addEventListener('input', e => {
+            el.style.fontSize = e.target.value + 'px';
+        });
+
+        card.querySelector('.c-rot').addEventListener('input', e => {
+            el.dataset.rot = e.target.value;
+            applyTransform(el);
+        });
+
+        card.querySelector('.ctext-del').addEventListener('click', () => {
+            el.remove();
+            card.remove();
+
+            const i = texts.indexOf(item);
+
+            if (i > -1) {
+                texts.splice(i, 1);
+            }
         });
 
         updateVisibility();
-        if(focus) textInput.focus();
-    }
-    document.getElementById('addTextBtn').addEventListener('click', ()=>addText(true));
 
-    /* ---- print color (global) ---- */
-    document.getElementById('printSwatches').addEventListener('click', e=>{
-        const sw = e.target.closest('.swatch'); if(!sw) return;
-        document.querySelectorAll('#printSwatches .swatch').forEach(s=>s.classList.remove('active'));
+        if (focus) {
+            textInput.focus();
+        }
+    }
+
+    document.getElementById('addTextBtn').addEventListener('click', () => addText(true));
+
+    document.getElementById('printSwatches').addEventListener('click', e => {
+        const sw = e.target.closest('.swatch');
+
+        if (!sw) return;
+
+        document.querySelectorAll('#printSwatches .swatch').forEach(s => {
+            s.classList.remove('active');
+        });
+
         sw.classList.add('active');
+
         state.printColor = sw.dataset.color;
+
         applyGlobalStyle();
     });
 
-    /* ---- font (global) ---- */
     fontSel.addEventListener('change', applyGlobalStyle);
 
-    /* ---- print method ---- */
-    document.getElementById('methodSeg').addEventListener('click', e=>{
-        const b = e.target.closest('button'); if(!b) return;
-        document.querySelectorAll('#methodSeg button').forEach(x=>x.classList.remove('active'));
-        b.classList.add('active'); state.method = b.dataset.method;
+    document.getElementById('methodSeg').addEventListener('click', e => {
+        const b = e.target.closest('button');
+
+        if (!b) return;
+
+        document.querySelectorAll('#methodSeg button').forEach(x => {
+            x.classList.remove('active');
+        });
+
+        b.classList.add('active');
+
+        state.method = b.dataset.method;
     });
 
-    /* ---- design mode: create vs upload ---- */
-    const designFile   = document.getElementById('designFile');
-    const uploadBox    = document.getElementById('uploadBox');
-    const uploadPrev   = document.getElementById('uploadPreview');
-    const uploadEmpty  = document.getElementById('uploadEmpty');
+    const designFile = document.getElementById('designFile');
+    const uploadBox = document.getElementById('uploadBox');
+    const uploadPrev = document.getElementById('uploadPreview');
+    const uploadEmpty = document.getElementById('uploadEmpty');
     const viewToggleEl = document.querySelector('.view-toggle');
-    const stageHintEl  = document.querySelector('.stage-hint');
-    let uploadFileObj  = null;
+    const stageHintEl = document.querySelector('.stage-hint');
 
-    // show/hide the upload preview vs empty placeholder (only in upload mode)
+    let uploadFileObj = null;
+
     function refreshUploadPreview(){
-        if(state.mode !== 'upload'){ uploadArt.style.display = 'none'; uploadEmpty.style.display = 'none'; return; }
+        if (state.mode !== 'upload') {
+            uploadArt.style.display = 'none';
+            uploadEmpty.style.display = 'none';
+            return;
+        }
+
         const has = !!uploadArt.getAttribute('src');
-        uploadArt.style.display   = has ? 'block' : 'none';
-        uploadEmpty.style.display = has ? 'none'  : 'flex';
+
+        uploadArt.style.display = has ? 'block' : 'none';
+        uploadEmpty.style.display = has ? 'none' : 'flex';
     }
 
     function setMode(mode){
         state.mode = mode;
+
         const isUpload = mode === 'upload';
+
         document.getElementById('createMode').style.display = isUpload ? 'none' : 'block';
         document.getElementById('uploadMode').style.display = isUpload ? 'block' : 'none';
-        // canvas: hide the jacket + front/back toggle in upload mode for a clean preview
-        img.style.display          = isUpload ? 'none' : 'block';
+
+        img.style.display = isUpload ? 'none' : 'block';
         viewToggleEl.style.display = isUpload ? 'none' : 'flex';
+
         stage.classList.toggle('upload-active', isUpload);
+
         stageHintEl.textContent = isUpload
             ? 'Preview of your uploaded design. Final placement is confirmed on your sample.'
             : 'Drag any text to position it. Preview is for visualization — final placement is confirmed on your sample.';
-        document.querySelectorAll('#modeToggle button').forEach(b=>
-            b.classList.toggle('active', b.dataset.mode === mode));
+
+        document.querySelectorAll('#modeToggle button').forEach(b => {
+            b.classList.toggle('active', b.dataset.mode === mode);
+        });
+
         updateVisibility();
         refreshUploadPreview();
     }
-    document.querySelectorAll('#modeToggle button').forEach(b=>
-        b.addEventListener('click', ()=>setMode(b.dataset.mode)));
 
-    uploadBox.addEventListener('click', ()=>designFile.click());
-    designFile.addEventListener('change', ()=>{
-        const f = designFile.files[0]; if(!f) return;
-        if(f.size > 25*1024*1024){ showMsg('That file is too large (max 25MB).', false); designFile.value=''; return; }
+    document.querySelectorAll('#modeToggle button').forEach(b => {
+        b.addEventListener('click', () => setMode(b.dataset.mode));
+    });
+
+    uploadBox.addEventListener('click', () => designFile.click());
+
+    designFile.addEventListener('change', () => {
+        const f = designFile.files[0];
+
+        if (!f) return;
+
+        if (f.size > 25 * 1024 * 1024) {
+            showMsg('That file is too large (max 25MB).', false);
+            designFile.value = '';
+            return;
+        }
+
         uploadFileObj = f;
+
         const url = URL.createObjectURL(f);
+
         uploadArt.src = url;
+
         document.getElementById('uploadThumb').src = url;
         document.getElementById('uploadFileName').textContent = f.name;
-        document.getElementById('uploadFileSize').textContent = ' · ' + Math.round(f.size/1024) + ' KB';
+        document.getElementById('uploadFileSize').textContent = ' · ' + Math.round(f.size / 1024) + ' KB';
+
         uploadPrev.style.display = 'flex';
-        uploadBox.style.display  = 'none';
+        uploadBox.style.display = 'none';
+
         refreshUploadPreview();
     });
 
     function clearUpload(){
-        uploadFileObj = null; designFile.value = ''; uploadArt.removeAttribute('src');
+        uploadFileObj = null;
+        designFile.value = '';
+        uploadArt.removeAttribute('src');
+
         uploadPrev.style.display = 'none';
-        uploadBox.style.display  = 'block';
+        uploadBox.style.display = 'block';
+
         refreshUploadPreview();
     }
+
     document.getElementById('uploadRemove').addEventListener('click', clearUpload);
 
-    /* ---- reset ---- */
-    document.getElementById('resetBtn').addEventListener('click', ()=>{
-        texts.splice(0).forEach(it=> it.el.remove());
-        customList.innerHTML = '';
-        ['custName','custPhone','custEmail','custNotes'].forEach(id=>document.getElementById(id).value='');
-        fontSel.selectedIndex = 0; state.printColor = '#ffffff'; state.method = 'Embroidery';
-        document.querySelectorAll('#printSwatches .swatch').forEach((s,i)=>s.classList.toggle('active', i===0));
-        document.querySelectorAll('#methodSeg button').forEach((b,i)=>b.classList.toggle('active', i===0));
-        clearUpload();
-        setGarment('Jacket');
-        setMode('create');
-        setView('front');
-        addText(false);
-        quoteMsg.style.display = 'none';
-        quoteBtn.disabled = false;
-        quoteBtn.textContent = 'Send Design for a Quote';
-    });
-
-    /* ---- send for quote ---- */
     const quoteBtn = document.getElementById('quoteBtn');
     const quoteMsg = document.getElementById('quoteMsg');
+
     function showMsg(text, ok){
         quoteMsg.textContent = text;
         quoteMsg.style.display = 'block';
         quoteMsg.style.background = ok ? '#ecfdf3' : '#fef2f2';
-        quoteMsg.style.color      = ok ? '#166534' : '#991b1b';
-        quoteMsg.style.border     = '1px solid ' + (ok ? '#bbf7d0' : '#fecaca');
+        quoteMsg.style.color = ok ? '#166534' : '#991b1b';
+        quoteMsg.style.border = '1px solid ' + (ok ? '#bbf7d0' : '#fecaca');
     }
 
-    quoteBtn.addEventListener('click', ()=>{
-        const name  = document.getElementById('custName').value.trim();
-        const phone = document.getElementById('custPhone').value.trim();
-        const email = document.getElementById('custEmail').value.trim();
-        const notes = document.getElementById('custNotes').value.trim();
-
-        if(!name || !phone){
-            showMsg('Please fill in your Name and Contact Number so we can send your quote.', false);
-            (name ? document.getElementById('custPhone') : document.getElementById('custName')).focus();
-            return;
-        }
-        if(state.mode === 'upload' && !uploadFileObj){
-            showMsg('Please upload your design file, or switch to Create Design.', false);
-            return;
-        }
-
-        // collect the created design (each text block with its placement)
-        const designTexts = texts
-            .filter(it => it.textInput.value.trim())
-            .map(it => ({
-                side:   it.view,
-                text:   it.textInput.value.trim(),
-                rotate: Number(it.el.dataset.rot || 0),
-                size:   parseInt(it.el.style.fontSize) || 28,
-                x:      Math.round(parseFloat(it.el.style.left) || 50),
-                y:      Math.round(parseFloat(it.el.style.top)  || 50)
-            }));
-
-        const fd = new FormData();
-        fd.append('product', state.garment);
-        fd.append('mode', state.mode);
-        fd.append('name', name);
-        fd.append('phone', phone);
-        fd.append('email', email);
-        fd.append('notes', notes);
-        fd.append('font', fontSel.options[fontSel.selectedIndex].text);
-        fd.append('print_color', state.printColor);
-        fd.append('print_method', state.method);
-        fd.append('texts', JSON.stringify(state.mode === 'create' ? designTexts : []));
-        if(state.mode === 'upload' && uploadFileObj) fd.append('design_file', uploadFileObj);
-
-        quoteBtn.disabled = true;
-        quoteBtn.textContent = 'Sending…';
-
+    function sendQuote(fd) {
         fetch('{{ route('customize.quote') }}', {
             method: 'POST',
             headers: {
@@ -611,11 +739,11 @@
             body: fd
         })
         .then(r => r.json().then(d => ({ ok: r.ok, d })))
-        .then(({ok, d}) => {
-            if(ok && d.ok){
+        .then(({ ok, d }) => {
+            if (ok && d.ok) {
                 showMsg(d.message || 'Your design request has been received!', true);
                 quoteBtn.textContent = 'Design Sent ✓';
-                quoteMsg.scrollIntoView({behavior:'smooth', block:'center'});
+                quoteMsg.scrollIntoView({ behavior:'smooth', block:'center' });
             } else {
                 showMsg('Sorry, something went wrong. Please check your details and try again.', false);
                 quoteBtn.disabled = false;
@@ -627,9 +755,144 @@
             quoteBtn.disabled = false;
             quoteBtn.textContent = 'Send Design for a Quote';
         });
+    }
+
+    quoteBtn.addEventListener('click', async () => {
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const email = document.getElementById('custEmail').value.trim();
+        const notes = document.getElementById('custNotes').value.trim();
+
+        if (!name || !phone || !state.size) {
+
+showMsg(
+'Please fill Name, Contact Number and Size.',
+false
+);
+
+return;
+}
+
+        if (state.mode === 'upload' && !uploadFileObj) {
+            showMsg('Please upload your design file, or switch to Create Design.', false);
+            return;
+        }
+
+        quoteBtn.disabled = true;
+        quoteBtn.textContent = 'Sending…';
+
+        const designTexts = texts
+            .filter(it => it.textInput.value.trim())
+            .map(it => ({
+                side: it.view,
+                text: it.textInput.value.trim(),
+                rotate: Number(it.el.dataset.rot || 0),
+                size: parseInt(it.el.style.fontSize) || 28,
+                x: Math.round(parseFloat(it.el.style.left) || 50),
+                y: Math.round(parseFloat(it.el.style.top) || 50)
+            }));
+
+        const fd = new FormData();
+
+        fd.append('product', state.garment);
+        fd.append('fabric', state.fabric);
+        fd.append('size', state.size);
+        fd.append('mode', state.mode);
+        fd.append('name', name);
+        fd.append('phone', phone);
+        fd.append('email', email);
+        fd.append('notes', notes);
+        fd.append('font', fontSel.options[fontSel.selectedIndex].text);
+        fd.append('print_color', state.printColor);
+        fd.append('print_method', state.method);
+        fd.append('texts', JSON.stringify(state.mode === 'create' ? designTexts : []));
+
+        if (state.mode === 'upload' && uploadFileObj) {
+            fd.append('design_file', uploadFileObj);
+            sendQuote(fd);
+            return;
+        }
+
+        if (state.mode === 'create') {
+            const currentView = state.view;
+
+            setView('front');
+
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            const frontCanvas = await html2canvas(stage, {
+                useCORS: true,
+                backgroundColor: null,
+                scale: 2
+            });
+
+            const frontBlob = await new Promise(resolve => {
+                frontCanvas.toBlob(resolve, 'image/png');
+            });
+
+            fd.append('created_front_image', frontBlob, 'front-design.png');
+
+            setView('back');
+
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            const backCanvas = await html2canvas(stage, {
+                useCORS: true,
+                backgroundColor: null,
+                scale: 2
+            });
+
+            const backBlob = await new Promise(resolve => {
+                backCanvas.toBlob(resolve, 'image/png');
+            });
+
+            fd.append('created_back_image', backBlob, 'back-design.png');
+
+            setView(currentView);
+
+            sendQuote(fd);
+            return;
+        }
     });
 
-    /* start with one text block ready */
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        texts.splice(0).forEach(it => it.el.remove());
+
+        customList.innerHTML = '';
+
+        ['custName','custPhone','custEmail','custNotes'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+
+        fontSel.selectedIndex = 0;
+        fabricSelect.selectedIndex = 0;
+
+        state.printColor = '#ffffff';
+        state.method = 'Embroidery';
+        state.fabric = 'Protek';
+
+        document.querySelectorAll('#printSwatches .swatch').forEach((s, i) => {
+            s.classList.toggle('active', i === 0);
+        });
+
+        document.querySelectorAll('#methodSeg button').forEach((b, i) => {
+            b.classList.toggle('active', i === 0);
+        });
+
+        clearUpload();
+        setGarment('Riding Jersey');
+        setMode('create');
+        setView('front');
+        addText(false);
+
+        quoteMsg.style.display = 'none';
+        quoteBtn.disabled = false;
+        quoteBtn.textContent = 'Send Design for a Quote';
+    });
+
+    setGarment('Riding Jersey');
+    setMode('create');
+    setView('front');
     addText(false);
 })();
 </script>

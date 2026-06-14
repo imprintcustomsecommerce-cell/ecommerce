@@ -46,23 +46,76 @@
                                 @if($r->email)<a href="mailto:{{ $r->email }}" class="muted">{{ $r->email }}</a>@endif
                             </td>
                             <td>
-                                <div class="design-meta">
-                                    <span class="chip mode">{{ ($r->mode ?? 'create') === 'upload' ? '⬆️ Uploaded' : '✏️ Created' }}</span>
-                                    <span class="chip">{{ $r->print_method ?? '—' }}</span>
-                                    @if(($r->mode ?? 'create') !== 'upload')
-                                        <span class="chip">{{ $r->font ?? '—' }}</span>
-                                        <span class="chip color">
-                                            <span class="dot" style="background:{{ $r->print_color ?? '#000' }}"></span>{{ $r->print_color ?? '—' }}
-                                        </span>
-                                    @endif
-                                </div>
+                               <div class="design-meta">
+
+    <span class="chip mode">
+        {{ ($r->mode ?? 'create') === 'upload'
+            ? '⬆️ Uploaded'
+            : '✏️ Created' }}
+    </span>
+
+    <span class="chip">
+        👕 {{ $r->product ?? 'Custom Merch' }}
+    </span>
+
+    @if($r->fabric)
+        <span class="chip">
+            🧵 {{ $r->fabric }}
+        </span>
+    @endif
+
+    @if($r->size)
+        <span class="chip size-chip">
+            📏 {{ $r->size }}
+        </span>
+    @endif
+
+    <span class="chip">
+        {{ $r->print_method ?? '—' }}
+    </span>
+
+    @if(($r->mode ?? 'create') !== 'upload')
+
+        <span class="chip">
+            {{ $r->font ?? '—' }}
+        </span>
+
+        <span class="chip color">
+            <span class="dot"
+                  style="background:{{ $r->print_color ?? '#000' }}">
+            </span>
+
+            {{ $r->print_color ?? '—' }}
+        </span>
+
+    @endif
+
+</div>
 
                                 @if($r->design_file)
-                                    <a href="{{ asset('uploads/designs/'.$r->design_file) }}" target="_blank" class="art-link">
-                                        <img src="{{ asset('uploads/designs/'.$r->design_file) }}" class="art-thumb" alt="design">
-                                        <span>View uploaded design ↗</span>
-                                    </a>
-                                @endif
+    <a href="{{ asset('uploads/designs/'.$r->design_file) }}" target="_blank" class="art-link">
+        <img src="{{ asset('uploads/designs/'.$r->design_file) }}" class="art-thumb" alt="design">
+        <span>View uploaded design ↗</span>
+    </a>
+@endif
+
+@if($r->design_front_image || $r->design_back_image)
+    <div class="mockup-images">
+        @if($r->design_front_image)
+            <a href="{{ asset('uploads/designs/'.$r->design_front_image) }}" target="_blank" class="mockup-card">
+                <img src="{{ asset('uploads/designs/'.$r->design_front_image) }}" alt="Front Design">
+                <span>Front View ↗</span>
+            </a>
+        @endif
+
+        @if($r->design_back_image)
+            <a href="{{ asset('uploads/designs/'.$r->design_back_image) }}" target="_blank" class="mockup-card">
+                <img src="{{ asset('uploads/designs/'.$r->design_back_image) }}" alt="Back Design">
+                <span>Back View ↗</span>
+            </a>
+        @endif
+    </div>
+@endif
 
                                 @php $items = is_string($r->design) ? json_decode($r->design) : $r->design; @endphp
                                 @if(!empty($items))
@@ -119,6 +172,10 @@
 .chip{background:#f5efe7;color:#7a5a31;font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:5px}
 .chip.color .dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
 .chip.mode{background:#eef2ff;color:#4338ca}
+.size-chip{
+    background:#ecfdf5;
+    color:#047857;
+}
 .art-link{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;text-decoration:none;color:#a57c4c;font-size:.82rem;font-weight:600}
 .art-thumb{width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #e5d8c4}
 .text-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
@@ -130,6 +187,32 @@
 .status-contacted{background:#fefce8;color:#a16207;border-color:#fde68a}
 .status-quoted{background:#f5f3ff;color:#7c3aed;border-color:#ddd6fe}
 .status-closed{background:#f3f4f6;color:#6b7280;border-color:#e5e7eb}
+
+.mockup-images {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 8px 0 10px;
+}
+
+.mockup-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    text-decoration: none;
+    color: #a57c4c;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.mockup-card img {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #e5d8c4;
+    background: #f9fafb;
+}
 </style>
 
 @endsection
