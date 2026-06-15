@@ -34,6 +34,7 @@
         .print{position:absolute;line-height:1.15;white-space:pre-line;text-align:center;font-weight:800;letter-spacing:.02em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.35);cursor:grab;padding:4px;border:1px dashed transparent;border-radius:6px;transform:translate(-50%,-50%);transition:border-color .15s}
         .print:hover,.print.dragging{border-color:rgba(165,124,76,.9)}
         .print.dragging{cursor:grabbing}
+        .print.outlined{-webkit-text-stroke:1.5px rgba(0,0,0,.85);paint-order:stroke fill}
         .view-toggle{display:flex;gap:8px;justify-content:center;margin-top:16px}
         .view-toggle button{flex:1;max-width:160px;padding:11px 0;border:1px solid #ddd;background:#fff;border-radius:30px;font-weight:700;font-size:13px;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:all .18s}
         .view-toggle button.active{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
@@ -55,6 +56,8 @@
         .field label{display:flex;justify-content:space-between;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#555;margin-bottom:8px}
         select{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:12px;font-size:14px;background:#fff;cursor:pointer}
         select:focus{outline:none;border-color:#a57c4c}
+        .field input{width:100%;padding:11px 12px;border:1px solid #ddd;border-radius:12px;font-size:14px;background:#fff;font-family:inherit}
+        .field input:focus{outline:none;border-color:#a57c4c}
 
         /* YOUR DETAILS CARD */
         .details-card{background:linear-gradient(#fcfaf7,#faf7f2);border:1px solid #ecdcc6;border-radius:18px;padding:20px 18px;margin-top:8px}
@@ -95,6 +98,38 @@
         .ctext-del:hover{background:#fff0f0;border-color:#f0b0b0}
         .btn-add{width:100%;padding:11px;background:#fff;border:1px dashed #c9a36a;color:#a57c4c;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;transition:all .15s}
         .btn-add:hover{background:#faf6f0}
+        .ctext-dup{flex-shrink:0;width:30px;height:30px;align-self:flex-end;border:1px solid #ddd;background:#fff;border-radius:8px;color:#555;cursor:pointer;font-size:14px;line-height:1}
+        .ctext-dup:hover{background:#faf6f0;border-color:#c9a36a;color:#a57c4c}
+        .ctext-extra{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+        .ctext-colors{display:flex;gap:6px;align-items:center}
+        .ctext-colors .tc{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid #ddd;transition:transform .12s}
+        .ctext-colors .tc:hover{transform:scale(1.15)}
+        .ctext-colors .tc.active{border-color:#a57c4c;box-shadow:0 0 0 2px rgba(165,124,76,.3)}
+        .ctext-colors .tc.tc-auto{display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#888;background:#fff;text-transform:uppercase}
+        .ctext-outline{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.5px;cursor:pointer}
+        .ctext-outline input{width:auto;cursor:pointer}
+        .size-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+        .size-cell{display:flex;flex-direction:column;gap:3px}
+        .size-cell label{font-size:.64rem;font-weight:700;color:#8a7a64;text-transform:uppercase;letter-spacing:.5px}
+        .size-cell input{width:100%;padding:7px 8px;border:1px solid #e6ddd0;border-radius:8px;font-size:13px;font-family:inherit;text-align:center;background:#fff}
+        .size-cell input:focus{outline:none;border-color:#a57c4c}
+        .breakdown-toggle{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#5a5145;cursor:pointer;margin-bottom:12px}
+        .breakdown-toggle input{width:auto;cursor:pointer}
+
+        /* LOGO ON GARMENT */
+        .logo-el{position:absolute;transform:translate(-50%,-50%);cursor:grab;border:1px dashed transparent;border-radius:6px;padding:2px;transition:border-color .15s;user-select:none;-webkit-user-drag:none}
+        .logo-el:hover,.logo-el.dragging{border-color:rgba(165,124,76,.9)}
+        .logo-el.dragging{cursor:grabbing}
+        .logo-el img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+        .clogo-card{border:1px solid #eee;border-radius:14px;padding:12px;margin-bottom:12px;background:#fafafa}
+        .clogo-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+        .clogo-top img{width:46px;height:46px;object-fit:contain;border-radius:8px;border:1px solid #ddd;background:#fff;flex-shrink:0}
+        .clogo-top .cl-name{flex:1;min-width:0;font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .clogo-ctrls{display:flex;align-items:center;gap:12px}
+        .clogo-ctrls .mini{flex:1;font-size:.66rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:#888}
+        .clogo-ctrls .mini input[type=range]{width:100%;margin-top:4px;accent-color:#a57c4c}
+        .clogo-del{flex-shrink:0;width:30px;height:30px;align-self:flex-end;border:1px solid #ddd;background:#fff;border-radius:8px;color:#c00;cursor:pointer;font-size:13px;line-height:1}
+        .clogo-del:hover{background:#fff0f0;border-color:#f0b0b0}
 
         /* GARMENT SELECTOR */
         .garment-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
@@ -141,7 +176,10 @@
         @media(max-width:980px){
             .designer{grid-template-columns:1fr;gap:28px}
             .stage-wrap{position:static}
-            .nav{display:none}.burger{display:block}
+            .burger{display:block}
+            .nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#000;padding:8px 0;border-top:1px solid #1a1a1a;box-shadow:0 20px 40px rgba(0,0,0,.45)}
+            .nav.open{display:flex}
+            .nav a{padding:14px 24px}
         }
         @media(max-width:550px){ .intro h1{font-size:1.8rem} .designer{padding:0 18px} }
     </style>
@@ -249,6 +287,22 @@
     </select>
 </div>
 
+<div class="field" style="margin-bottom:12px">
+    <label>Quantity <span style="color:#aaa;font-weight:600;text-transform:none;letter-spacing:0">(pcs)</span></label>
+    <input type="number" id="qtyInput" min="1" step="1" value="1" inputmode="numeric">
+    <p class="details-note" style="margin-top:8px;margin-bottom:0">Design fee is refundable for orders of 24 pcs and above.</p>
+</div>
+
+<label class="breakdown-toggle">
+    <input type="checkbox" id="breakdownToggle"> Order for a team? Set quantity per size
+</label>
+<div id="breakdownBox" style="display:none;border:1px solid #ecdcc6;background:#fcfaf7;border-radius:14px;padding:14px;margin-bottom:18px">
+    <div class="size-grid" id="sizeGrid"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #ecdcc6;font-size:.84rem;font-weight:800;color:#6a5d4b">
+        <span>Total</span><span id="breakdownTotal">0 pcs</span>
+    </div>
+</div>
+
         <div class="mode-toggle" id="modeToggle">
             <button type="button" data-mode="create" class="active">✏️ Create Design</button>
             <button type="button" data-mode="upload">⬆️ Upload My Design</button>
@@ -266,7 +320,16 @@
             </div>
             <div class="group-title">Text</div>
             <div id="customList"></div>
-            <button class="btn-add" id="addTextBtn">+ Add Text</button>
+            <div style="display:flex;gap:10px">
+                <button class="btn-add" id="addTextBtn">+ Add Text</button>
+                <button class="btn-add" id="undoBtn" style="flex:0 0 auto;width:auto;padding-left:18px;padding-right:18px;display:none">↶ Undo</button>
+            </div>
+
+            <div class="group-title">Your Logo / Artwork</div>
+            <div id="logoList"></div>
+            <input type="file" id="logoFile" accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml" hidden>
+            <button class="btn-add" id="addLogoBtn">+ Add Logo</button>
+            <p class="details-note" style="margin-top:10px;margin-bottom:0">Upload your own logo (PNG with transparent background works best), then drag &amp; resize it on the garment. It's placed on the side you're currently viewing.</p>
 
             <div class="group-title">Style — applies to all text</div>
             <div class="field">
@@ -368,6 +431,7 @@
 
         <div id="quoteMsg" style="display:none;padding:13px 16px;border-radius:12px;margin-bottom:12px;font-size:.9rem;font-weight:600"></div>
         <button class="btn-gold" id="quoteBtn">Send Design for a Quote</button>
+        <a class="btn-ghost" id="downloadBtn">⬇ Download My Design</a>
         <a class="btn-ghost" id="resetBtn">Reset Design</a>
         <p class="note">No payment yet — this sends your specs to our team. We'll reply with pricing and a digital mock-up.</p>
     </div>
@@ -386,18 +450,30 @@
     const customList = document.getElementById('customList');
     const uploadArt = document.getElementById('uploadArt');
     const fabricSelect = document.getElementById('fabricSelect');
+    const TEXT_COLORS = ['#ffffff','#a57c4c','#e0b53b','#d94141','#4a8fe0','#111111'];
+    const SIZES = ['Kids 2','Kids 4','Kids 6','Kids 8','Kids 10','Kids 12','XS','S','M','L','XL','2XL','3XL','4XL','5XL'];
 
     const sizeSelect =
 document.getElementById('sizeSelect');
+
+    const qtyInput = document.getElementById('qtyInput');
 
 sizeSelect.addEventListener('change', function(){
     state.size = this.value;
 });
 
+    qtyInput.addEventListener('input', function(){
+        if (state.breakdownOn) return;
+        state.qty = Math.max(1, parseInt(this.value) || 1);
+    });
+
     let state = {
         garment: 'Riding Jersey',
         fabric: 'Protek',
         size:'',
+        qty: 1,
+        breakdownOn: false,
+        breakdown: {},
         mode: 'create',
         printColor: '#ffffff',
         method: 'Embroidery',
@@ -405,6 +481,7 @@ sizeSelect.addEventListener('change', function(){
     };
 
     const texts = [];
+    const logos = [];
 
     fabricSelect.addEventListener('change', function () {
         state.fabric = this.value;
@@ -412,7 +489,7 @@ sizeSelect.addEventListener('change', function(){
 
     function applyGlobalStyle(){
         texts.forEach(it => {
-            it.el.style.color = state.printColor;
+            if (!it.color) it.el.style.color = state.printColor;
             it.el.style.fontFamily = fontSel.value;
         });
     }
@@ -423,6 +500,9 @@ sizeSelect.addEventListener('change', function(){
 
     function updateVisibility(){
         texts.forEach(it => {
+            it.el.style.display = (state.mode === 'create' && it.view === state.view) ? 'block' : 'none';
+        });
+        logos.forEach(it => {
             it.el.style.display = (state.mode === 'create' && it.view === state.view) ? 'block' : 'none';
         });
     }
@@ -513,22 +593,196 @@ sizeSelect.addEventListener('change', function(){
         if (drag) {
             drag.classList.remove('dragging');
             drag = null;
+            scheduleSave();
         }
     }
+
+    /* ---- Per-size quantity breakdown ---- */
+    const breakdownToggle = document.getElementById('breakdownToggle');
+    const breakdownBox = document.getElementById('breakdownBox');
+    const sizeGrid = document.getElementById('sizeGrid');
+    const breakdownTotalEl = document.getElementById('breakdownTotal');
+
+    function buildSizeGrid(){
+        sizeGrid.innerHTML = SIZES.map(sz =>
+            '<div class="size-cell"><label>' + sz + '</label>' +
+            '<input type="number" min="0" step="1" data-size="' + sz + '" placeholder="0"></div>'
+        ).join('');
+    }
+
+    function recalcBreakdown(){
+        let total = 0;
+        const bd = {};
+        sizeGrid.querySelectorAll('input').forEach(inp => {
+            const v = parseInt(inp.value) || 0;
+            if (v > 0) { bd[inp.dataset.size] = v; total += v; }
+        });
+        state.breakdown = bd;
+        breakdownTotalEl.textContent = total + ' pcs';
+        if (state.breakdownOn) {
+            state.qty = Math.max(1, total);
+            qtyInput.value = total;
+        }
+    }
+
+    function setBreakdownMode(on){
+        state.breakdownOn = on;
+        breakdownToggle.checked = on;
+        breakdownBox.style.display = on ? 'block' : 'none';
+        qtyInput.readOnly = on;
+        qtyInput.style.background = on ? '#f3f3f3' : '#fff';
+        if (on) recalcBreakdown();
+    }
+
+    sizeGrid.addEventListener('input', recalcBreakdown);
+    breakdownToggle.addEventListener('change', () => setBreakdownMode(breakdownToggle.checked));
+
+    /* ---- Undo (deleted text) ---- */
+    const undoStack = [];
+    const undoBtn = document.getElementById('undoBtn');
+
+    function pushUndo(snapshot){
+        undoStack.push(snapshot);
+        undoBtn.style.display = 'inline-block';
+    }
+
+    function doUndo(){
+        const snap = undoStack.pop();
+        if (!snap) return;
+        setView(snap.view);
+        addText(false, snap);
+        if (!undoStack.length) undoBtn.style.display = 'none';
+        scheduleSave();
+    }
+
+    undoBtn.addEventListener('click', doUndo);
+
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'textarea' || tag === 'input') return;
+            e.preventDefault();
+            doUndo();
+        }
+    });
+
+    /* ---- Auto-save (localStorage) ---- */
+    const STORAGE_KEY = 'ic_design_v1';
+    let saveTimer = null;
+    let restoring = false;
+
+    function scheduleSave(){
+        if (restoring) return;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveState, 500);
+    }
+
+    function saveState(){
+        try {
+            const data = {
+                garment: state.garment, fabric: state.fabric, size: state.size,
+                qty: state.qty, mode: state.mode, printColor: state.printColor,
+                method: state.method, view: state.view, font: fontSel.value,
+                breakdownOn: state.breakdownOn, breakdown: state.breakdown,
+                name: document.getElementById('custName').value,
+                phone: document.getElementById('custPhone').value,
+                email: document.getElementById('custEmail').value,
+                notes: document.getElementById('custNotes').value,
+                texts: texts.map(it => ({
+                    view: it.view,
+                    text: it.textInput.value,
+                    size: parseInt(it.el.style.fontSize) || 28,
+                    rot: Number(it.el.dataset.rot || 0),
+                    left: it.el.style.left || '50%',
+                    top: it.el.style.top || '42%',
+                    color: it.color,
+                    outline: it.outline
+                }))
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {}
+    }
+
+    function restoreState(){
+        let data;
+        try { data = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { data = null; }
+        if (!data) return false;
+
+        restoring = true;
+        try {
+            if (data.font) fontSel.value = data.font;
+            if (data.fabric) { fabricSelect.value = data.fabric; state.fabric = data.fabric; }
+            if (data.size) { sizeSelect.value = data.size; state.size = data.size; }
+            if (data.qty) { qtyInput.value = data.qty; state.qty = data.qty; }
+
+            if (data.printColor) {
+                state.printColor = data.printColor;
+                document.querySelectorAll('#printSwatches .swatch').forEach(s => {
+                    s.classList.toggle('active', s.dataset.color === data.printColor);
+                });
+            }
+            if (data.method) {
+                state.method = data.method;
+                document.querySelectorAll('#methodSeg button').forEach(b => {
+                    b.classList.toggle('active', b.dataset.method === data.method);
+                });
+            }
+
+            if (data.breakdown && Object.keys(data.breakdown).length) {
+                Object.entries(data.breakdown).forEach(([sz, qn]) => {
+                    const inp = sizeGrid.querySelector('input[data-size="' + (window.CSS && CSS.escape ? CSS.escape(sz) : sz) + '"]');
+                    if (inp) inp.value = qn;
+                });
+            }
+
+            document.getElementById('custName').value = data.name || '';
+            document.getElementById('custPhone').value = data.phone || '';
+            document.getElementById('custEmail').value = data.email || '';
+            document.getElementById('custNotes').value = data.notes || '';
+
+            setGarment(data.garment || 'Riding Jersey');
+            setMode(data.mode || 'create');
+
+            if (data.breakdownOn) setBreakdownMode(true);
+
+            const savedTexts = Array.isArray(data.texts) ? data.texts : [];
+            savedTexts.forEach(t => addText(false, t));
+            if (!savedTexts.length) addText(false);
+
+            setView(data.view || 'front');
+            applyGlobalStyle();
+        } catch (e) {
+            restoring = false;
+            return false;
+        }
+        restoring = false;
+        return true;
+    }
+
+    document.addEventListener('input', scheduleSave);
+    document.addEventListener('change', scheduleSave);
+    document.addEventListener('click', scheduleSave);
 
     document.addEventListener('mousemove', moveDrag);
     document.addEventListener('touchmove', moveDrag, { passive:false });
     document.addEventListener('mouseup', endDrag);
     document.addEventListener('touchend', endDrag);
 
-    function addText(focus){
+    function addText(focus, data){
+        data = data || {};
+        const initSize = parseInt(data.size) || 28;
+        const initRot = Number(data.rot) || 0;
+
         const el = document.createElement('div');
 
-        el.className = 'print';
-        el.style.cssText = 'top:42%;left:50%;font-size:28px;color:' + state.printColor;
+        const initColor = data.color || null;
+        const initOutline = !!data.outline;
+
+        el.className = 'print' + (initOutline ? ' outlined' : '');
+        el.style.cssText = 'top:' + (data.top || '42%') + ';left:' + (data.left || '50%') + ';font-size:' + initSize + 'px;color:' + (initColor || state.printColor);
         el.style.fontFamily = fontSel.value;
-        el.dataset.rot = 0;
-        el.textContent = 'YOUR TEXT';
+        el.dataset.rot = initRot;
+        el.textContent = (data.text && data.text.replace(/\s+$/, '')) || 'YOUR TEXT';
 
         stage.appendChild(el);
 
@@ -540,22 +794,37 @@ sizeSelect.addEventListener('change', function(){
         const card = document.createElement('div');
         card.className = 'ctext-card';
 
+        const colorDots =
+            '<span class="tc tc-auto' + (initColor ? '' : ' active') + '" data-color="" title="Use main color">A</span>' +
+            TEXT_COLORS.map(c =>
+                '<span class="tc' + (initColor === c ? ' active' : '') + '" data-color="' + c + '" style="background:' + c + '" title="' + c + '"></span>'
+            ).join('');
+
         card.innerHTML =
             '<textarea maxlength="60" placeholder="Type your text — press Enter for a new line"></textarea>' +
             '<div class="ctext-ctrls">' +
-                '<label class="mini">Size<input type="range" class="c-size" min="10" max="120" value="28"></label>' +
-                '<label class="mini">Rotate<input type="range" class="c-rot" min="-90" max="90" value="0"></label>' +
+                '<label class="mini">Size<input type="range" class="c-size" min="10" max="120" value="' + initSize + '"></label>' +
+                '<label class="mini">Rotate<input type="range" class="c-rot" min="-90" max="90" value="' + initRot + '"></label>' +
+                '<button class="ctext-dup" title="Duplicate">⧉</button>' +
                 '<button class="ctext-del" title="Remove">✕</button>' +
+            '</div>' +
+            '<div class="ctext-extra">' +
+                '<div class="ctext-colors">' + colorDots + '</div>' +
+                '<label class="ctext-outline"><input type="checkbox" class="c-outline"' + (initOutline ? ' checked' : '') + '> Outline</label>' +
             '</div>';
 
         const textInput = card.querySelector('textarea');
 
+        if (data.text) textInput.value = data.text;
+
         customList.appendChild(card);
 
         const item = {
-            view: state.view,
+            view: data.view || state.view,
             el: el,
-            textInput: textInput
+            textInput: textInput,
+            color: initColor,
+            outline: initOutline
         };
 
         texts.push(item);
@@ -573,7 +842,42 @@ sizeSelect.addEventListener('change', function(){
             applyTransform(el);
         });
 
+        card.querySelector('.ctext-colors').addEventListener('click', e => {
+            const dot = e.target.closest('.tc');
+            if (!dot) return;
+            card.querySelectorAll('.tc').forEach(d => d.classList.remove('active'));
+            dot.classList.add('active');
+            item.color = dot.dataset.color || null;
+            el.style.color = item.color || state.printColor;
+        });
+
+        card.querySelector('.c-outline').addEventListener('change', e => {
+            item.outline = e.target.checked;
+            el.classList.toggle('outlined', item.outline);
+        });
+
+        function snapshot(){
+            return {
+                view: item.view,
+                text: textInput.value,
+                size: parseInt(el.style.fontSize) || 28,
+                rot: Number(el.dataset.rot || 0),
+                left: el.style.left || '50%',
+                top: el.style.top || '42%',
+                color: item.color,
+                outline: item.outline
+            };
+        }
+
+        card.querySelector('.ctext-dup').addEventListener('click', () => {
+            const s = snapshot();
+            s.left = (parseFloat(el.style.left) || 50) + 4 + '%';
+            s.top = (parseFloat(el.style.top) || 42) + 4 + '%';
+            addText(false, s);
+        });
+
         card.querySelector('.ctext-del').addEventListener('click', () => {
+            const s = snapshot();
             el.remove();
             card.remove();
 
@@ -582,6 +886,8 @@ sizeSelect.addEventListener('change', function(){
             if (i > -1) {
                 texts.splice(i, 1);
             }
+
+            pushUndo(s);
         });
 
         updateVisibility();
@@ -592,6 +898,88 @@ sizeSelect.addEventListener('change', function(){
     }
 
     document.getElementById('addTextBtn').addEventListener('click', () => addText(true));
+
+    const logoFile = document.getElementById('logoFile');
+    const logoList = document.getElementById('logoList');
+
+    function addLogo(file){
+        const url = URL.createObjectURL(file);
+
+        const el = document.createElement('div');
+        el.className = 'logo-el';
+        el.style.cssText = 'top:42%;left:50%;width:120px';
+        el.dataset.rot = 0;
+
+        const logoImg = document.createElement('img');
+        logoImg.src = url;
+        logoImg.alt = 'Your logo';
+        el.appendChild(logoImg);
+
+        stage.appendChild(el);
+
+        el.addEventListener('mousedown', e => startDrag(el, e));
+        el.addEventListener('touchstart', e => startDrag(el, e), { passive:false });
+
+        applyTransform(el);
+
+        const card = document.createElement('div');
+        card.className = 'clogo-card';
+        card.innerHTML =
+            '<div class="clogo-top">' +
+                '<img alt="logo preview">' +
+                '<div class="cl-name"></div>' +
+            '</div>' +
+            '<div class="clogo-ctrls">' +
+                '<label class="mini">Size<input type="range" class="cl-size" min="40" max="320" value="120"></label>' +
+                '<label class="mini">Rotate<input type="range" class="cl-rot" min="-90" max="90" value="0"></label>' +
+                '<button class="clogo-del" title="Remove">✕</button>' +
+            '</div>';
+
+        card.querySelector('.clogo-top img').src = url;
+        card.querySelector('.cl-name').textContent = file.name;
+
+        logoList.appendChild(card);
+
+        const item = { view: state.view, el: el, url: url };
+        logos.push(item);
+
+        card.querySelector('.cl-size').addEventListener('input', e => {
+            el.style.width = e.target.value + 'px';
+        });
+
+        card.querySelector('.cl-rot').addEventListener('input', e => {
+            el.dataset.rot = e.target.value;
+            applyTransform(el);
+        });
+
+        card.querySelector('.clogo-del').addEventListener('click', () => {
+            el.remove();
+            card.remove();
+            URL.revokeObjectURL(url);
+
+            const i = logos.indexOf(item);
+            if (i > -1) logos.splice(i, 1);
+        });
+
+        updateVisibility();
+    }
+
+    document.getElementById('addLogoBtn').addEventListener('click', () => logoFile.click());
+
+    logoFile.addEventListener('change', () => {
+        const f = logoFile.files[0];
+
+        if (!f) return;
+
+        if (f.size > 25 * 1024 * 1024) {
+            showMsg('That logo is too large (max 25MB).', false);
+            logoFile.value = '';
+            return;
+        }
+
+        addLogo(f);
+        logoFile.value = '';
+    });
 
     document.getElementById('printSwatches').addEventListener('click', e => {
         const sw = e.target.closest('.swatch');
@@ -763,10 +1151,12 @@ sizeSelect.addEventListener('change', function(){
         const email = document.getElementById('custEmail').value.trim();
         const notes = document.getElementById('custNotes').value.trim();
 
-        if (!name || !phone || !state.size) {
+        const hasBreakdown = state.breakdownOn && Object.keys(state.breakdown).length > 0;
+
+        if (!name || !phone || (!state.size && !hasBreakdown)) {
 
 showMsg(
-'Please fill Name, Contact Number and Size.',
+'Please fill Name, Contact Number and Size (or a per-size breakdown).',
 false
 );
 
@@ -797,6 +1187,8 @@ return;
         fd.append('product', state.garment);
         fd.append('fabric', state.fabric);
         fd.append('size', state.size);
+        fd.append('quantity', state.qty);
+        fd.append('size_breakdown', JSON.stringify(state.breakdownOn ? state.breakdown : {}));
         fd.append('mode', state.mode);
         fd.append('name', name);
         fd.append('phone', phone);
@@ -860,16 +1252,29 @@ return;
 
         customList.innerHTML = '';
 
+        logos.splice(0).forEach(it => {
+            it.el.remove();
+            URL.revokeObjectURL(it.url);
+        });
+
+        logoList.innerHTML = '';
+        logoFile.value = '';
+
         ['custName','custPhone','custEmail','custNotes'].forEach(id => {
             document.getElementById(id).value = '';
         });
 
         fontSel.selectedIndex = 0;
         fabricSelect.selectedIndex = 0;
+        sizeSelect.value = '';
+        qtyInput.value = 1;
 
         state.printColor = '#ffffff';
         state.method = 'Embroidery';
         state.fabric = 'Protek';
+        state.size = '';
+        state.qty = 1;
+        state.breakdown = {};
 
         document.querySelectorAll('#printSwatches .swatch').forEach((s, i) => {
             s.classList.toggle('active', i === 0);
@@ -879,21 +1284,58 @@ return;
             b.classList.toggle('active', i === 0);
         });
 
+        buildSizeGrid();
+        setBreakdownMode(false);
+
+        undoStack.splice(0);
+        undoBtn.style.display = 'none';
+
         clearUpload();
         setGarment('Riding Jersey');
         setMode('create');
         setView('front');
         addText(false);
 
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+
         quoteMsg.style.display = 'none';
         quoteBtn.disabled = false;
         quoteBtn.textContent = 'Send Design for a Quote';
     });
 
-    setGarment('Riding Jersey');
-    setMode('create');
-    setView('front');
-    addText(false);
+    /* ---- Download mockup ---- */
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('downloadBtn');
+        const orig = btn.textContent;
+        btn.textContent = 'Preparing…';
+        try {
+            const canvas = await html2canvas(stage, { useCORS: true, backgroundColor: null, scale: 2 });
+            const link = document.createElement('a');
+            link.download = 'imprint-' + state.garment.toLowerCase().replace(/\s+/g, '-') + '-' + state.view + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        } catch (e) {
+            showMsg('Could not generate the image. Please try again.', false);
+        }
+        btn.textContent = orig;
+    });
+
+    /* ---- Mobile menu ---- */
+    const burgerBtn = document.querySelector('.burger');
+    const navMenu = document.querySelector('.nav');
+    if (burgerBtn && navMenu) {
+        burgerBtn.addEventListener('click', () => navMenu.classList.toggle('open'));
+    }
+
+    /* ---- Init: restore saved design or start fresh ---- */
+    buildSizeGrid();
+
+    if (!restoreState()) {
+        setGarment('Riding Jersey');
+        setMode('create');
+        setView('front');
+        addText(false);
+    }
 })();
 </script>
 </body>

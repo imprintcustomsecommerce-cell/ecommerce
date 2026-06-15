@@ -10,16 +10,35 @@
     <div class="page-actions">
         <div>
             <h2>Design Requests</h2>
-            <p>{{ $requests->count() }} request/s found</p>
+            <p>{{ $requests->total() }} request/s found</p>
         </div>
+
+        <form method="GET" action="{{ url('/admin/quotes') }}" class="quotes-filter">
+            <input type="text" name="q" value="{{ $q }}" placeholder="Search name, phone, or email…">
+            <select name="status" onchange="this.form.submit()">
+                <option value="">All statuses</option>
+                @foreach(['new'=>'New','contacted'=>'Contacted','quoted'=>'Quoted','closed'=>'Closed'] as $val=>$label)
+                    <option value="{{ $val }}" @selected($status === $val)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <button type="submit" class="filter-btn">Search</button>
+            @if($q !== '' || $status)
+                <a href="{{ url('/admin/quotes') }}" class="filter-clear">Clear</a>
+            @endif
+        </form>
     </div>
 
     @if($requests->isEmpty())
         <div class="empty-state">
             <div class="empty-icon">🎨</div>
-            <h3>No design requests yet</h3>
-            <p>When a customer designs a jacket on the <strong>Customize</strong> page and clicks
-               “Send Design for a Quote”, it will appear here.</p>
+            @if($q !== '' || $status)
+                <h3>No matching requests</h3>
+                <p>No design requests match your filters. <a href="{{ url('/admin/quotes') }}">Clear filters</a> to see all.</p>
+            @else
+                <h3>No design requests yet</h3>
+                <p>When a customer designs a jacket on the <strong>Customize</strong> page and clicks
+                   “Send Design for a Quote”, it will appear here.</p>
+            @endif
         </div>
     @else
         <div class="table-wrap">
@@ -70,6 +89,13 @@
         </span>
     @endif
 
+    @if(($r->quantity ?? null) && $r->quantity > 1)
+        <span class="chip qty-chip">
+            🔢 {{ $r->quantity }} pcs
+        </span>
+    @endif
+
+
     <span class="chip">
         {{ $r->print_method ?? '—' }}
     </span>
@@ -91,6 +117,18 @@
     @endif
 
 </div>
+
+@php
+    $breakdown = ($r->size_breakdown ?? null);
+    $breakdown = is_string($breakdown) ? json_decode($breakdown, true) : (array) $breakdown;
+@endphp
+@if(!empty($breakdown))
+    <div class="breakdown-row">
+        @foreach($breakdown as $sz => $qn)
+            <span class="bd-pill"><b>{{ $sz }}</b> ×{{ $qn }}</span>
+        @endforeach
+    </div>
+@endif
 
                                 @if($r->design_file)
     <a href="{{ asset('uploads/designs/'.$r->design_file) }}" target="_blank" class="art-link">
@@ -148,14 +186,46 @@
                 </tbody>
             </table>
         </div>
+
+        @if($requests->hasPages())
+            <div class="pager">
+                @if($requests->onFirstPage())
+                    <span class="pager-btn disabled">← Prev</span>
+                @else
+                    <a class="pager-btn" href="{{ $requests->previousPageUrl() }}">← Prev</a>
+                @endif
+
+                <span class="pager-info">Page {{ $requests->currentPage() }} of {{ $requests->lastPage() }}</span>
+
+                @if($requests->hasMorePages())
+                    <a class="pager-btn" href="{{ $requests->nextPageUrl() }}">Next →</a>
+                @else
+                    <span class="pager-btn disabled">Next →</span>
+                @endif
+            </div>
+        @endif
     @endif
 
 </div>
 
 <style>
 .quotes-page{display:flex;flex-direction:column;gap:24px}
+.page-actions{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .page-actions h2{font-size:1.5rem;margin-bottom:4px}
 .page-actions p{color:#6b7280;font-size:.9rem}
+.quotes-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.quotes-filter input[type=text]{padding:9px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:.88rem;min-width:230px}
+.quotes-filter select{padding:9px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:.88rem;background:#fff;cursor:pointer}
+.quotes-filter input:focus,.quotes-filter select:focus{outline:none;border-color:#a57c4c}
+.filter-btn{padding:9px 18px;background:#a57c4c;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:.85rem;cursor:pointer}
+.filter-btn:hover{background:#8a6538}
+.filter-clear{color:#6b7280;text-decoration:none;font-size:.85rem;padding:9px 6px}
+.filter-clear:hover{color:#111}
+.pager{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 0}
+.pager-btn{padding:9px 18px;border:1px solid #d1d5db;border-radius:10px;font-weight:600;font-size:.85rem;color:#111;text-decoration:none;background:#fff}
+.pager-btn:hover{border-color:#a57c4c;color:#a57c4c}
+.pager-btn.disabled{color:#c7ccd1;background:#f9fafb;pointer-events:none}
+.pager-info{color:#6b7280;font-size:.85rem;font-weight:600}
 .empty-state{text-align:center;padding:70px 24px;border:1px dashed #d1d5db;border-radius:22px;background:#fff}
 .empty-icon{font-size:46px;margin-bottom:16px}
 .empty-state h3{font-size:1.4rem;margin-bottom:10px}
@@ -176,6 +246,13 @@
     background:#ecfdf5;
     color:#047857;
 }
+.qty-chip{
+    background:#fff7ed;
+    color:#c2410c;
+}
+.breakdown-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.bd-pill{background:#f1f5f9;color:#334155;font-size:.72rem;font-weight:600;padding:3px 8px;border-radius:8px}
+.bd-pill b{color:#0f172a}
 .art-link{display:inline-flex;align-items:center;gap:8px;margin-bottom:8px;text-decoration:none;color:#a57c4c;font-size:.82rem;font-weight:600}
 .art-thumb{width:48px;height:48px;object-fit:cover;border-radius:8px;border:1px solid #e5d8c4}
 .text-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}

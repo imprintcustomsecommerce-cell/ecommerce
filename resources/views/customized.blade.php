@@ -119,7 +119,14 @@
         .footer-socials a:hover{color:#fff}
 
         @media(max-width:900px){
-            .nav{display:none}.burger{display:block}
+            .burger{display:block}
+            .nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#0b0b0b;padding:10px 0 16px;border-top:1px solid #1a1a1a;box-shadow:0 24px 50px rgba(0,0,0,.55);max-height:calc(100vh - 80px);overflow-y:auto}
+            .nav.open{display:flex}
+            .nav>a{padding:14px 24px}
+            .dropdown{position:static}
+            .dropdown>a{padding:14px 24px}
+            .dropdown-menu{position:static;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;display:flex;box-shadow:none;background:#141414;min-width:0;margin:0 12px 8px;border-radius:12px}
+            .dropdown-menu::before,.dropdown-menu::after{display:none}
             .hero{padding:60px 24px;gap:40px}.hero h1{font-size:2.5rem}
             .section{padding:0 24px}
             .timeline-section{padding:60px 24px}
@@ -208,7 +215,7 @@
         <h1>Your Vision,<br><span>Our Craft.</span></h1>
         <p>Imprint Customs develops customized and personalized merchandise for individuals, teams, brands, and groups. We handle everything — from design to delivery.</p>
         <div class="hero-btns">
-            <a href="{{ url('/customize') }}" class="btn-gold">Customize a Jacket →</a>
+            <a href="{{ url('/customize') }}" class="btn-gold">Create Your Own Merch →</a>
             <a href="mailto:sales@imprintcustoms.ph?subject=Customized%20Inquiry" class="btn-ghost">Get a Free Quote</a>
         </div>
     </div>
@@ -449,6 +456,15 @@
 document.querySelectorAll('.faq-q').forEach(q => {
     q.addEventListener('click', () => q.closest('.faq-item').classList.toggle('open'));
 });
+
+// Mobile menu toggle
+(function(){
+    const burger = document.querySelector('.burger');
+    const nav = document.querySelector('.nav');
+    if (burger && nav) {
+        burger.addEventListener('click', () => nav.classList.toggle('open'));
+    }
+})();
 
 // Desktop dropdowns (hover, with small close delay)
 (function(){
