@@ -11,6 +11,8 @@ use App\Http\Controllers\ApparelController;
 use App\Http\Controllers\DesignRequestController;
 
 use App\Http\Controllers\admin\AdminController;
+use App\Http\Controllers\admin\AdminAuthController;
+use App\Http\Middleware\AdminMiddleware;
 
 Route::get('/', function () {
     return Inertia::render('Welcome');
@@ -42,29 +44,10 @@ Route::post('/customize/quote', [DesignRequestController::class, 'store'])->name
 Route::get('/collaboration', fn() => view('collaboration'))->name('collaboration');
 Route::get('/about', fn() => view('about'))->name('about');
 
-Route::get('/admin/products', function () {
-    return view('admin.products.index');
-});
-
-Route::get('/admin/products/create', function () {
-    return view('admin.products.create');
-});
-
-Route::get('/admin/collaborations', function () {
-    return view('admin.collaborations.index');
-});
-
-Route::get('/admin/collaborations/create', function () {
-    return view('admin.collaborations.create');
-});
-
-Route::get('/admin/orders', function () {
-    return view('admin.orders.index');
-});
-
-Route::get('/admin/reports', function () {
-    return view('admin.reports.index');
-});
+// ============ Admin authentication (public) ============
+Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
+Route::post('/admin/login', [AdminAuthController::class, 'login']);
+Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
 // Authentication routes
 Route::middleware(['auth'])->group(function () {
@@ -74,58 +57,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
-Route::prefix('admin')->group(function () {
-
-    Route::get(
-        '/products/create',
-        [AdminController::class, 'createProduct']
-    );
-
-    Route::post(
-        '/products/store',
-        [AdminController::class, 'storeProduct']
-    );
-
-    Route::get(
-    '/products',
-    [AdminController::class, 'products']
-);
-
-    Route::get(
-    '/collaborations/create',
-    [AdminController::class, 'createCollaboration']
-);
-
-Route::post(
-    '/collaborations/store',
-    [AdminController::class, 'storeCollaboration']
-);
-
-    Route::get(
-    '/collaborations',
-    [AdminController::class, 'collaborations']
-);
-
-Route::get(
-    '/orders',
-    [AdminController::class, 'orders']
-);
-
-Route::get(
-    '/reports',
-    [AdminController::class, 'reports']
-);
-
-});
-
-// Custom design / quote requests
-Route::get('/admin/quotes', [DesignRequestController::class, 'index']);
-Route::post('/admin/quotes/{id}/status', [DesignRequestController::class, 'updateStatus']);
-
-Route::get('/admin/products/edit/{id}', [AdminController::class, 'editProduct']);
-Route::post('/admin/products/update/{id}', [AdminController::class, 'updateProduct']);
-Route::delete('/admin/products/delete/{id}', [AdminController::class, 'deleteProduct']);
-
+// ============ Admin panel (protected by admin login) ============
+Route::middleware(AdminMiddleware::class)->group(function () {
 
     Route::get('/dashboard', function () {
         $designRequests = DB::table('design_requests')->count();
@@ -141,6 +74,28 @@ Route::delete('/admin/products/delete/{id}', [AdminController::class, 'deletePro
             'recentDesignRequests'
         ));
     })->name('admin.dashboard');
+
+    // Products
+    Route::get('/admin/products', [AdminController::class, 'products']);
+    Route::get('/admin/products/create', [AdminController::class, 'createProduct']);
+    Route::post('/admin/products/store', [AdminController::class, 'storeProduct']);
+    Route::get('/admin/products/edit/{id}', [AdminController::class, 'editProduct']);
+    Route::post('/admin/products/update/{id}', [AdminController::class, 'updateProduct']);
+    Route::delete('/admin/products/delete/{id}', [AdminController::class, 'deleteProduct']);
+
+    // Collaborations
+    Route::get('/admin/collaborations', [AdminController::class, 'collaborations']);
+    Route::get('/admin/collaborations/create', [AdminController::class, 'createCollaboration']);
+    Route::post('/admin/collaborations/store', [AdminController::class, 'storeCollaboration']);
+
+    // Orders & Reports
+    Route::get('/admin/orders', [AdminController::class, 'orders']);
+    Route::get('/admin/reports', [AdminController::class, 'reports']);
+
+    // Design / quote requests
+    Route::get('/admin/quotes', [DesignRequestController::class, 'index']);
+    Route::post('/admin/quotes/{id}/status', [DesignRequestController::class, 'updateStatus']);
+});
 
 // Include additional route files
 require __DIR__.'/settings.php';
