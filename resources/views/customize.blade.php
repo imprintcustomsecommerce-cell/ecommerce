@@ -6,6 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Customize Your Merch — Imprint Customs</title>
+    <meta name="description" content="Design your own custom jerseys, shirts, polos, and jackets online. Add text, upload artwork, pick your print method, and send it to Imprint Customs for a free quote.">
+    <meta name="robots" content="index,follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Imprint Customs">
+    <meta property="og:title" content="Customize Your Merch — Imprint Customs">
+    <meta property="og:description" content="Design your own custom jerseys, shirts, polos, and jackets online, then send it to us for a free quote.">
+    <meta property="og:url" content="{{ url('/customize') }}">
+    <meta property="og:image" content="{{ asset('RTC01447.jpg') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Customize Your Merch — Imprint Customs">
+    <meta name="twitter:description" content="Design your own custom merch online, then send it to us for a free quote.">
+    <meta name="twitter:image" content="{{ asset('RTC01447.jpg') }}">
     <style>
         *{margin:0;padding:0;box-sizing:border-box}
         body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#fff;color:#111;overflow-x:hidden}
@@ -428,6 +440,8 @@
                 <textarea id="custNotes" placeholder="Quantity, sizes, target date, preferred contact (Viber/email), and any design notes."></textarea>
             </div>
         </div>
+
+        <input type="text" id="hpCompany" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
 
         <div id="quoteMsg" style="display:none;padding:13px 16px;border-radius:12px;margin-bottom:12px;font-size:.9rem;font-weight:600"></div>
         <button class="btn-gold" id="quoteBtn">Send Design for a Quote</button>
@@ -1117,6 +1131,26 @@ sizeSelect.addEventListener('change', function(){
         quoteMsg.style.border = '1px solid ' + (ok ? '#bbf7d0' : '#fecaca');
     }
 
+    // Wait until the current garment image is fully loaded (so the mock-up
+    // capture is never blank), with a safety fallback so it can't hang.
+    function waitForGarment(){
+        return new Promise(resolve => {
+            let settled = false;
+            const finish = () => {
+                if (settled) return;
+                settled = true;
+                img.removeEventListener('load', onLoad);
+                img.removeEventListener('error', onLoad);
+                requestAnimationFrame(() => requestAnimationFrame(resolve));
+            };
+            const onLoad = () => finish();
+            if (img.complete && img.naturalWidth > 0) { finish(); return; }
+            img.addEventListener('load', onLoad);
+            img.addEventListener('error', onLoad);
+            setTimeout(finish, 4000);
+        });
+    }
+
     function sendQuote(fd) {
         fetch('{{ route('customize.quote') }}', {
             method: 'POST',
@@ -1126,14 +1160,18 @@ sizeSelect.addEventListener('change', function(){
             },
             body: fd
         })
-        .then(r => r.json().then(d => ({ ok: r.ok, d })))
-        .then(({ ok, d }) => {
+        .then(r => r.json().then(d => ({ ok: r.ok, status: r.status, d })).catch(() => ({ ok: r.ok, status: r.status, d: {} })))
+        .then(({ ok, status, d }) => {
             if (ok && d.ok) {
                 showMsg(d.message || 'Your design request has been received!', true);
                 quoteBtn.textContent = 'Design Sent ✓';
                 quoteMsg.scrollIntoView({ behavior:'smooth', block:'center' });
             } else {
-                showMsg('Sorry, something went wrong. Please check your details and try again.', false);
+                if (status === 429) {
+                    showMsg('You\'ve sent a few requests in a row. Please wait a minute and try again.', false);
+                } else {
+                    showMsg('Sorry, something went wrong. Please check your details and try again.', false);
+                }
                 quoteBtn.disabled = false;
                 quoteBtn.textContent = 'Send Design for a Quote';
             }
@@ -1184,6 +1222,7 @@ return;
 
         const fd = new FormData();
 
+        fd.append('company', document.getElementById('hpCompany').value);
         fd.append('product', state.garment);
         fd.append('fabric', state.fabric);
         fd.append('size', state.size);
@@ -1210,7 +1249,7 @@ return;
 
             setView('front');
 
-            await new Promise(resolve => setTimeout(resolve, 500));
+            await waitForGarment();
 
             const frontCanvas = await html2canvas(stage, {
                 useCORS: true,
@@ -1226,7 +1265,7 @@ return;
 
             setView('back');
 
-            await new Promise(resolve => setTimeout(resolve, 500));
+            await waitForGarment();
 
             const backCanvas = await html2canvas(stage, {
                 useCORS: true,
@@ -1248,6 +1287,10 @@ return;
     });
 
     document.getElementById('resetBtn').addEventListener('click', () => {
+        if (!confirm('Reset your whole design and clear your details? This cannot be undone.')) {
+            return;
+        }
+
         texts.splice(0).forEach(it => it.el.remove());
 
         customList.innerHTML = '';
@@ -1324,7 +1367,11 @@ return;
     const burgerBtn = document.querySelector('.burger');
     const navMenu = document.querySelector('.nav');
     if (burgerBtn && navMenu) {
-        burgerBtn.addEventListener('click', () => navMenu.classList.toggle('open'));
+        burgerBtn.addEventListener('click', (e) => { e.stopPropagation(); navMenu.classList.toggle('open'); });
+        navMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navMenu.classList.remove('open')));
+        document.addEventListener('click', (e) => {
+            if (!navMenu.contains(e.target) && !burgerBtn.contains(e.target)) navMenu.classList.remove('open');
+        });
     }
 
     /* ---- Init: restore saved design or start fresh ---- */

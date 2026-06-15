@@ -5,6 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Customized Merch — Imprint Customs</title>
+    <meta name="description" content="Custom and personalized merchandise for teams, brands, and groups — full sublimation, embroidery, screen print, DTF, and more. From design to delivery, made in Antipolo, Philippines.">
+    <meta name="robots" content="index,follow">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Imprint Customs">
+    <meta property="og:title" content="Customized Merch — Imprint Customs">
+    <meta property="og:description" content="Custom and personalized merchandise for teams, brands, and groups. From design to delivery, made in Antipolo, Philippines.">
+    <meta property="og:url" content="{{ url('/customized') }}">
+    <meta property="og:image" content="{{ asset('RTC01447.jpg') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Customized Merch — Imprint Customs">
+    <meta name="twitter:description" content="Custom and personalized merchandise for teams, brands, and groups. From design to delivery.">
+    <meta name="twitter:image" content="{{ asset('RTC01447.jpg') }}">
     <style>
         *{margin:0;padding:0;box-sizing:border-box}
         body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#fff;color:#111;overflow-x:hidden}
@@ -462,7 +474,11 @@ document.querySelectorAll('.faq-q').forEach(q => {
     const burger = document.querySelector('.burger');
     const nav = document.querySelector('.nav');
     if (burger && nav) {
-        burger.addEventListener('click', () => nav.classList.toggle('open'));
+        burger.addEventListener('click', (e) => { e.stopPropagation(); nav.classList.toggle('open'); });
+        nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
+        document.addEventListener('click', (e) => {
+            if (!nav.contains(e.target) && !burger.contains(e.target)) nav.classList.remove('open');
+        });
     }
 })();
 

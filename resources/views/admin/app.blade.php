@@ -302,6 +302,11 @@
 
 <div class="nav-label">System</div>
 
+                <a href="{{ url('/admin/password') }}" class="nav-item {{ request()->is('admin/password*') ? 'active' : '' }}">
+                    <span class="icon">🔑</span>
+                    <span>Account</span>
+                </a>
+
                 <a href="{{ url('/admin/settings') }}" class="nav-item {{ request()->is('admin/settings*') ? 'active' : '' }}">
                     <span class="icon">⚙️</span>
                     <span>Settings</span>

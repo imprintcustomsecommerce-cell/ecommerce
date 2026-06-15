@@ -41,4 +41,34 @@ class AdminAuthController extends Controller
         session()->forget(['admin_logged_in', 'admin_id', 'admin_name', 'admin_role']);
         return redirect('/admin/login');
     }
+
+    public function showChangePassword()
+    {
+        return view('admin.password');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'new_password'     => 'required|string|min:8|confirmed',
+        ]);
+
+        $admin = DB::table('admins')->where('id', session('admin_id'))->first();
+
+        if (!$admin || !Hash::check($request->current_password, $admin->password)) {
+            return back()->withErrors(['current_password' => 'Your current password is incorrect.']);
+        }
+
+        if (Hash::check($request->new_password, $admin->password)) {
+            return back()->withErrors(['new_password' => 'Your new password must be different from your current one.']);
+        }
+
+        DB::table('admins')->where('id', $admin->id)->update([
+            'password'   => Hash::make($request->new_password),
+            'updated_at' => now(),
+        ]);
+
+        return back()->with('success', 'Your password has been updated.');
+    }
 }

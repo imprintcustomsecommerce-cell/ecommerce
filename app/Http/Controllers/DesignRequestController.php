@@ -11,6 +11,15 @@ class DesignRequestController extends Controller
 {
     public function store(Request $request)
     {
+        // Honeypot: real users never fill this hidden field. If it's set,
+        // silently pretend success without storing or emailing anything.
+        if ($request->filled('company')) {
+            return response()->json([
+                'ok'      => true,
+                'message' => 'Your design request has been received! Our team will reach out with pricing and a mock-up.',
+            ]);
+        }
+
         $request->validate([
             'product'              => 'nullable|string|max:255',
             'fabric'               => 'nullable|string|max:255',

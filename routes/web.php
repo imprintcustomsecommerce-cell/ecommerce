@@ -40,7 +40,9 @@ Route::get('/locations', fn() => view('locations'))->name('locations');
 Route::get('/sale', fn() => view('sale'))->name('sale');
 Route::get('/customized', fn() => view('customized'))->name('customized');
 Route::get('/customize', fn() => view('customize'))->name('customize');
-Route::post('/customize/quote', [DesignRequestController::class, 'store'])->name('customize.quote');
+Route::post('/customize/quote', [DesignRequestController::class, 'store'])
+    ->middleware('throttle:8,1')
+    ->name('customize.quote');
 Route::get('/collaboration', fn() => view('collaboration'))->name('collaboration');
 Route::get('/about', fn() => view('about'))->name('about');
 
@@ -95,6 +97,10 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     // Design / quote requests
     Route::get('/admin/quotes', [DesignRequestController::class, 'index']);
     Route::post('/admin/quotes/{id}/status', [DesignRequestController::class, 'updateStatus']);
+
+    // Account
+    Route::get('/admin/password', [AdminAuthController::class, 'showChangePassword'])->name('admin.password');
+    Route::post('/admin/password', [AdminAuthController::class, 'updatePassword']);
 });
 
 // Include additional route files
