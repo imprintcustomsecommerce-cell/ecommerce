@@ -10,9 +10,9 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next)
     {
         if (!session()->has('admin_logged_in')) {
-            return redirect('/admin/login');
+            return redirect()->guest(url('/admin/login'));
         }
-        
+
         return $next($request);
     }
 }

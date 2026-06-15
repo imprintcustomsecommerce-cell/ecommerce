@@ -26,8 +26,9 @@ class AdminAuthController extends Controller
         $admin = DB::table('admins')->where('email', $credentials['email'])->first();
         
         if ($admin && Hash::check($credentials['password'], $admin->password)) {
+            $request->session()->regenerate();
             session(['admin_logged_in' => true, 'admin_id' => $admin->id, 'admin_name' => $admin->name, 'admin_role' => $admin->role]);
-            return redirect()->intended('/admin/dashboard');
+            return redirect()->intended('/dashboard');
         }
 
         return back()->withErrors([

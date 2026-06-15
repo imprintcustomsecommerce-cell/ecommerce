@@ -270,7 +270,7 @@
             <nav class="nav-menu">
                 <div class="nav-label">Main</div>
 
-                <a href="{{ url('/dashboard') }}" class="nav-item {{ request()->is('admin/dashboard') ? 'active' : '' }}">
+                <a href="{{ url('/dashboard') }}" class="nav-item {{ request()->is('dashboard') ? 'active' : '' }}">
                     <span class="icon">📊</span>
                     <span>Dashboard</span>
                 </a>
@@ -316,11 +316,15 @@
                     <p class="page-subtitle">@yield('subtitle', 'Manage your website content and store data')</p>
                 </div>
 
+                @php
+                    $adminName = session('admin_name', 'Admin');
+                    $initials = collect(explode(' ', trim($adminName)))->filter()->take(2)->map(fn($w) => strtoupper($w[0]))->implode('');
+                @endphp
                 <div class="user-info">
-                    <div class="admin-avatar">AD</div>
-                    <span class="admin-name">Admin</span>
+                    <div class="admin-avatar">{{ $initials ?: 'AD' }}</div>
+                    <span class="admin-name">{{ $adminName }}</span>
 
-                    <form method="POST" action="{{ url('/logout') }}">
+                    <form method="POST" action="{{ url('/admin/logout') }}">
                         @csrf
                         <button type="submit" class="logout-btn">Logout</button>
                     </form>
