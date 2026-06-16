@@ -9,6 +9,7 @@ use App\Http\Controllers\CollaborationController;
 use App\Http\Controllers\AccessoriesController;
 use App\Http\Controllers\ApparelController;
 use App\Http\Controllers\DesignRequestController;
+use App\Http\Controllers\OrderController;
 
 use App\Http\Controllers\admin\AdminController;
 use App\Http\Controllers\admin\AdminAuthController;
@@ -45,6 +46,12 @@ Route::post('/customize/quote', [DesignRequestController::class, 'store'])
     ->name('customize.quote');
 Route::get('/collaboration', fn() => view('collaboration'))->name('collaboration');
 Route::get('/about', fn() => view('about'))->name('about');
+
+// ============ Cart & Checkout ============
+Route::get('/cart', [OrderController::class, 'cart'])->name('cart');
+Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+Route::post('/checkout', [OrderController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
+Route::get('/order/{orderNumber}', [OrderController::class, 'confirmation'])->name('order.confirmation');
 
 // ============ Admin authentication (public) ============
 Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
@@ -92,6 +99,7 @@ Route::middleware(AdminMiddleware::class)->group(function () {
 
     // Orders & Reports
     Route::get('/admin/orders', [AdminController::class, 'orders']);
+    Route::post('/admin/orders/{id}/status', [AdminController::class, 'updateOrderStatus']);
     Route::get('/admin/reports', [AdminController::class, 'reports']);
 
     // Design / quote requests

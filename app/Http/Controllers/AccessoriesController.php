@@ -17,7 +17,10 @@ class AccessoriesController extends Controller
     public function getAccessories(Request $request)
     {
         $category = $request->get('category', 'all');
-        
+
+        // Only these categories belong on the Accessories page.
+        $accessoryCategories = ['Bags', 'Caps', 'Gadgets', 'Headwear', 'Helmet', 'Lighting', 'Others'];
+
         $query = DB::table('products')
             ->leftJoin('product_image_pairs', 'products.id', '=', 'product_image_pairs.product_id')
             ->select(
@@ -31,11 +34,14 @@ class AccessoriesController extends Controller
                 'product_image_pairs.image_url_hover as hover_image',
                 'product_image_pairs.alt_text'
             );
-        
+
         if ($category !== 'all') {
             $query->where('products.category', $category);
+        } else {
+            // "All accessories" must not leak in apparel products.
+            $query->whereIn('products.category', $accessoryCategories);
         }
-        
+
         $products = $query->get();
         
         // Log for debugging

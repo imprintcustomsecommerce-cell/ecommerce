@@ -53,9 +53,11 @@
         .dropdown-menu a::after{content:"›";font-size:18px;font-weight:400;color:var(--gold);opacity:0;transform:translateX(-6px);transition:opacity .18s,transform .18s}
         .dropdown-menu a:hover::after{opacity:1;transform:translateX(0)}
 
-        .ic-icons{display:flex;gap:20px;font-size:18px;color:#fff;flex-shrink:0}
-        .ic-icons span{cursor:pointer;transition:opacity .2s}
-        .ic-icons span:hover{opacity:.7}
+        .ic-icons{display:flex;gap:20px;font-size:18px;color:#fff;flex-shrink:0;align-items:center}
+        .ic-icons>span,.ic-icons>a{cursor:pointer;transition:opacity .2s;color:#fff;text-decoration:none;line-height:1}
+        .ic-icons>span:hover,.ic-icons>a:hover{opacity:.7}
+        .ic-cart-link{position:relative;display:inline-flex}
+        .cart-badge{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;padding:0 4px;background:var(--gold);color:#fff;border-radius:9px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
         .burger{display:none;font-size:28px;color:#fff;cursor:pointer;user-select:none;line-height:1;padding:0 4px}
 
         /* ===== DRAWER ===== */
@@ -216,8 +218,8 @@
         <div class="burger" id="icBurger">☰</div>
         <div class="ic-icons">
             <span id="icSearchIcon" title="Search">🔍</span>
-            <a href="{{ url('/') }}" style="color:#fff;text-decoration:none;font-size:18px;" title="Home">🏠</a>
-            <span title="Cart">🛒</span>
+            <a href="{{ url('/login') }}" style="color:#fff;text-decoration:none;font-size:18px;" title="Account / Login">👤</a>
+            <a href="{{ url('/cart') }}" class="ic-cart-link" title="Cart">🛒<span class="cart-badge" id="cartBadge" style="display:none">0</span></a>
         </div>
     </div>
 </header>
@@ -343,6 +345,33 @@
 </footer>
 
 <script>
+/* ---------- CART (localStorage) ---------- */
+window.ICCart = {
+    key: 'ic_cart_v1',
+    get(){ try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch(e){ return []; } },
+    save(items){ try { localStorage.setItem(this.key, JSON.stringify(items)); } catch(e){} this.updateBadge(); },
+    count(){ return this.get().reduce((n,i)=>n+(Number(i.qty)||0),0); },
+    subtotal(){ return this.get().reduce((s,i)=>s+(Number(i.price)||0)*(Number(i.qty)||0),0); },
+    add(item, qty){
+        qty = Math.max(1, parseInt(qty)||1);
+        const items = this.get();
+        const ex = items.find(i=>String(i.id)===String(item.id));
+        if (ex) ex.qty = (Number(ex.qty)||0) + qty;
+        else items.push({ id:item.id, title:item.title, price:Number(item.price)||0, image:item.image||'', qty });
+        this.save(items);
+    },
+    setQty(id, qty){
+        qty = parseInt(qty)||0;
+        let items = this.get().map(i=>String(i.id)===String(id)?{...i, qty}:i).filter(i=>i.qty>0);
+        this.save(items);
+    },
+    remove(id){ this.save(this.get().filter(i=>String(i.id)!==String(id))); },
+    clear(){ this.save([]); },
+    peso(p){ return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(Number(p)||0); },
+    updateBadge(){ const b=document.getElementById('cartBadge'); if(!b)return; const c=this.count(); b.textContent=c; b.style.display=c>0?'flex':'none'; }
+};
+document.addEventListener('DOMContentLoaded', ()=>window.ICCart.updateBadge());
+
 (function(){
     /* ---------- DROPDOWNS (desktop) ---------- */
     const dropdowns = document.querySelectorAll('.ic-nav .dropdown');

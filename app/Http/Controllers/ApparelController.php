@@ -17,7 +17,10 @@ class ApparelController extends Controller
     public function getApparel(Request $request)
     {
         $category = $request->get('category', 'all');
-        
+
+        // Accessory categories belong to the Accessories page, not Apparel.
+        $accessoryCategories = ['Bags', 'Caps', 'Gadgets', 'Headwear', 'Helmet', 'Lighting', 'Others'];
+
         $query = DB::table('products')
             ->leftJoin('product_image_pairs', 'products.id', '=', 'product_image_pairs.product_id')
             ->select(
@@ -30,22 +33,16 @@ class ApparelController extends Controller
                 'product_image_pairs.image_url_default as default_image',
                 'product_image_pairs.image_url_hover as hover_image',
                 'product_image_pairs.alt_text'
-            )
-            ->whereIn('products.category', [
-                'Long Sleeves', 
-                'Shirts', 
-                'Polo Shirts', 
-                'Hoodies & Jackets', 
-                'Bottoms', 
-                'Tank Tops', 
-                'Activewear',
-                'All Items'
-            ]);
-        
+            );
+
         if ($category !== 'all') {
+            // A specific apparel sub-category was requested.
             $query->where('products.category', $category);
+        } else {
+            // "All apparel" = everything that isn't an accessory.
+            $query->whereNotIn('products.category', $accessoryCategories);
         }
-        
+
         $products = $query->get();
         
         // Log for debugging (optional)

@@ -277,12 +277,38 @@ public function collaborations()
 
 public function orders()
 {
-    $orders = collect();
+    $orders = DB::table('orders')
+        ->orderBy('created_at', 'desc')
+        ->paginate(20);
 
-    return view(
-        'admin.orders.index',
-        compact('orders')
-    );
+    // attach item counts
+    $ids = $orders->pluck('id');
+    $counts = DB::table('order_items')
+        ->whereIn('order_id', $ids)
+        ->select('order_id', DB::raw('SUM(quantity) as qty'))
+        ->groupBy('order_id')
+        ->pluck('qty', 'order_id');
+
+    $orders->getCollection()->transform(function ($o) use ($counts) {
+        $o->item_count = (int) ($counts[$o->id] ?? 0);
+        return $o;
+    });
+
+    return view('admin.orders.index', compact('orders'));
+}
+
+public function updateOrderStatus(Request $request, $id)
+{
+    $request->validate([
+        'order_status' => 'required|in:pending,processing,shipped,delivered,cancelled',
+    ]);
+
+    DB::table('orders')->where('id', $id)->update([
+        'order_status' => $request->order_status,
+        'updated_at'   => now(),
+    ]);
+
+    return redirect()->back()->with('success', 'Order status updated.');
 }
 
 

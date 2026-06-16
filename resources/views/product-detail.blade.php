@@ -23,6 +23,7 @@
     $cat = $product->category ?? '';
     $catUrl = \Illuminate\Support\Str::contains(strtolower($cat), 'access') ? url('/accessories') : url('/apparel');
     $subject = rawurlencode('Inquiry: ' . ($product->title ?? 'Product') . ($product->product_code ? ' (' . $product->product_code . ')' : ''));
+    $hasPrice = $product->price && (float) $product->price > 0;
 @endphp
 
 @push('meta')
@@ -59,6 +60,16 @@
     .pd-desc{font-size:1rem;line-height:1.8;color:#444;margin-bottom:28px}
     .pd-meta{font-size:.85rem;color:#777;border-top:1px solid var(--line);padding-top:18px;margin-bottom:28px}
     .pd-meta b{color:#333}
+    .pd-buy{display:flex;gap:14px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+    .qty-stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+    .qty-stepper button{width:42px;height:46px;border:none;background:#fafaf8;font-size:20px;cursor:pointer;color:#333;transition:background .15s}
+    .qty-stepper button:hover{background:#f0ece4}
+    .qty-stepper input{width:54px;height:46px;border:none;text-align:center;font-size:15px;font-family:var(--font);outline:none;-moz-appearance:textfield}
+    .qty-stepper input::-webkit-outer-spin-button,.qty-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    #addToCartBtn{flex:1;min-width:170px}
+    #addToCartBtn.added{background:#166534;border-color:#166534}
+    .btn-outline{display:inline-block;background:#fff;color:#111;text-decoration:none;font-size:15px;font-weight:600;padding:14px 28px;border-radius:48px;border:1px solid #ddd;transition:all .2s}
+    .btn-outline:hover{border-color:#111}
     .pd-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
     .pd-note{font-size:.82rem;color:#999;line-height:1.6}
     .pd-note a{color:var(--gold);text-decoration:none;font-weight:600}
@@ -126,9 +137,24 @@
                 <div style="margin-top:6px">Made to order · Quality-checked · Ships nationwide &amp; international</div>
             </div>
 
+            @if($hasPrice)
+                <div class="pd-buy">
+                    <div class="qty-stepper">
+                        <button type="button" id="qtyMinus" aria-label="Decrease">−</button>
+                        <input type="number" id="pdQty" value="1" min="1" inputmode="numeric">
+                        <button type="button" id="qtyPlus" aria-label="Increase">+</button>
+                    </div>
+                    <button class="btn-primary" id="addToCartBtn"
+                            data-id="{{ $product->id }}"
+                            data-title="{{ $product->title }}"
+                            data-price="{{ $product->price }}"
+                            data-image="{{ $imgUrl($gallery[0]) }}">Add to Cart</button>
+                </div>
+            @endif
+
             <div class="pd-actions">
-                <a class="btn-primary" href="mailto:sales@imprintcustoms.ph?subject={{ $subject }}">Inquire About This Item</a>
                 <a class="btn-gold" href="{{ url('/customize') }}">Customize Your Own</a>
+                <a class="btn-outline" href="mailto:sales@imprintcustoms.ph?subject={{ $subject }}">Inquire About This Item</a>
             </div>
 
             <p class="pd-note">
@@ -170,6 +196,31 @@
             main.src = t.getAttribute('data-full');
         });
     });
+
+    // Quantity stepper + Add to Cart
+    const qtyInput = document.getElementById('pdQty');
+    const minus = document.getElementById('qtyMinus');
+    const plus = document.getElementById('qtyPlus');
+    const addBtn = document.getElementById('addToCartBtn');
+    if (qtyInput && minus && plus) {
+        minus.addEventListener('click', () => { qtyInput.value = Math.max(1, (parseInt(qtyInput.value)||1) - 1); });
+        plus.addEventListener('click', () => { qtyInput.value = (parseInt(qtyInput.value)||1) + 1; });
+        qtyInput.addEventListener('change', () => { qtyInput.value = Math.max(1, parseInt(qtyInput.value)||1); });
+    }
+    if (addBtn && window.ICCart) {
+        addBtn.addEventListener('click', () => {
+            window.ICCart.add({
+                id: addBtn.dataset.id,
+                title: addBtn.dataset.title,
+                price: addBtn.dataset.price,
+                image: addBtn.dataset.image
+            }, parseInt(qtyInput.value) || 1);
+            const orig = addBtn.textContent;
+            addBtn.textContent = 'Added ✓';
+            addBtn.classList.add('added');
+            setTimeout(() => { addBtn.textContent = orig; addBtn.classList.remove('added'); }, 1400);
+        });
+    }
 })();
 </script>
 @endpush
