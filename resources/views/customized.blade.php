@@ -1,227 +1,112 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <link rel="icon" type="image/png" href="{{ asset('logoic.png') }}">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customized Merch — Imprint Customs</title>
-    <meta name="description" content="Custom and personalized merchandise for teams, brands, and groups — full sublimation, embroidery, screen print, DTF, and more. From design to delivery, made in Antipolo, Philippines.">
-    <meta name="robots" content="index,follow">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Imprint Customs">
-    <meta property="og:title" content="Customized Merch — Imprint Customs">
-    <meta property="og:description" content="Custom and personalized merchandise for teams, brands, and groups. From design to delivery, made in Antipolo, Philippines.">
-    <meta property="og:url" content="{{ url('/customized') }}">
-    <meta property="og:image" content="{{ asset('RTC01447.jpg') }}">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Customized Merch — Imprint Customs">
-    <meta name="twitter:description" content="Custom and personalized merchandise for teams, brands, and groups. From design to delivery.">
-    <meta name="twitter:image" content="{{ asset('RTC01447.jpg') }}">
-    <style>
-        *{margin:0;padding:0;box-sizing:border-box}
-        body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#fff;color:#111;overflow-x:hidden}
-        .header{position:sticky;top:0;z-index:1000;background:#000;border-bottom:1px solid #1a1a1a}
-        .header-inner{max-width:1400px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-        .logo{flex-shrink:0;text-decoration:none}
-        .logo img{height:48px;width:auto;display:block}
-        .nav{display:flex;align-items:center;gap:32px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
-        .nav a{color:#fff;text-decoration:none;padding:6px 0;transition:opacity .2s}
-        .nav a:hover{opacity:.75}
-        .nav-active{border-bottom:2px solid #a57c4c!important}
-        .icons a{color:#fff;text-decoration:none;font-size:14px;font-weight:500}
-        .burger{display:none;font-size:28px;color:#fff;cursor:pointer}
+@extends('layouts.store')
 
-        /* DROPDOWN */
-        .dropdown{position:relative}
-        .dropdown-menu{position:absolute;top:100%;left:50%;transform:translateX(-50%) translateY(14px);min-width:230px;background:#0b0b0b;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:2px;box-shadow:0 24px 55px rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .22s ease,transform .22s cubic-bezier(.2,.9,.4,1.05),visibility .22s;z-index:1200;pointer-events:none}
-        .dropdown-menu::before{content:"";position:absolute;bottom:100%;left:0;right:0;height:16px}
-        .dropdown-menu::after{content:"";position:absolute;bottom:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-bottom-color:#0b0b0b}
-        .dropdown.active .dropdown-menu{opacity:1;visibility:visible;transform:translateX(-50%) translateY(8px);pointer-events:auto}
-        .dropdown-title{font-size:10.5px;letter-spacing:2px;font-weight:700;color:#888;padding:6px 14px 12px;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.08);text-transform:uppercase}
-        .dropdown-menu a{color:#e6e6e6;text-transform:none;letter-spacing:normal;font-size:14.5px;font-weight:450;padding:11px 16px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;transition:background .18s ease,color .18s ease,padding-left .18s ease}
-        .dropdown-menu a:hover{background:rgba(255,255,255,.06);color:#fff;padding-left:22px}
-        .dropdown-menu a::after{content:"›";font-size:18px;font-weight:400;color:#a57c4c;opacity:0;transform:translateX(-6px);transition:opacity .18s ease,transform .18s ease}
-        .dropdown-menu a:hover::after{opacity:1;transform:translateX(0)}
+@section('title', 'Customized Merch — Imprint Customs')
 
-        .hero{background:#0a0a0a;color:#fff;padding:90px 40px;display:flex;align-items:center;justify-content:center;gap:80px;flex-wrap:wrap;min-height:460px}
-        .hero-content{flex:1;min-width:280px;max-width:580px}
-        .hero-badge{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:#a57c4c;font-weight:700;margin-bottom:16px;display:block}
-        .hero h1{font-size:3.5rem;font-weight:900;line-height:1.05;margin-bottom:20px;letter-spacing:-.02em}
-        .hero h1 span{color:#a57c4c}
-        .hero p{color:rgba(255,255,255,.65);font-size:1.05rem;line-height:1.7;margin-bottom:32px}
-        .hero-btns{display:flex;gap:14px;flex-wrap:wrap}
-        .btn-gold{display:inline-block;background:#a57c4c;color:#fff;text-decoration:none;padding:14px 32px;border-radius:40px;font-weight:700;font-size:14px;transition:all .2s}
-        .btn-gold:hover{background:#8a6538;transform:translateY(-2px)}
-        .btn-ghost{display:inline-block;background:transparent;color:#fff;text-decoration:none;padding:14px 32px;border-radius:40px;font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.25);transition:all .2s}
-        .btn-ghost:hover{border-color:#fff}
-        .hero-media{flex:1;min-width:280px;max-width:480px}
-        .hero-media img{width:100%;border-radius:24px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+@push('meta')
+<meta name="description" content="Custom and personalized merchandise for teams, brands, and groups — full sublimation, embroidery, screen print, DTF, and more. From design to delivery, made in Antipolo, Philippines.">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Imprint Customs">
+<meta property="og:title" content="Customized Merch — Imprint Customs">
+<meta property="og:description" content="Custom and personalized merchandise for teams, brands, and groups. From design to delivery, made in Antipolo, Philippines.">
+<meta property="og:url" content="{{ url('/customized') }}">
+<meta property="og:image" content="{{ asset('RTC01447.jpg') }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Customized Merch — Imprint Customs">
+<meta name="twitter:description" content="Custom and personalized merchandise for teams, brands, and groups. From design to delivery.">
+<meta name="twitter:image" content="{{ asset('RTC01447.jpg') }}">
+@endpush
 
-        /* SECTION SHELL */
-        .section{max-width:1100px;margin:80px auto;padding:0 40px}
-        .section-head{text-align:center;margin-bottom:48px}
-        .section-head .eyebrow{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:#a57c4c;font-weight:700;margin-bottom:10px}
-        .section-head h2{font-size:2.1rem;font-weight:700;margin-bottom:10px}
-        .section-head p{color:#666;font-size:1rem;max-width:620px;margin:0 auto}
+@push('styles')
+<style>
+    .cust-hero{background:#0a0a0a;color:#fff;padding:90px 40px;display:flex;align-items:center;justify-content:center;gap:80px;flex-wrap:wrap;min-height:460px}
+    .cust-hero .hero-content{flex:1;min-width:280px;max-width:580px}
+    .cust-hero .hero-badge{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:16px;display:block}
+    .cust-hero h1{font-size:clamp(2rem,6vw,3.5rem);font-weight:900;line-height:1.05;margin-bottom:20px;letter-spacing:-.02em}
+    .cust-hero h1 span{color:var(--gold)}
+    .cust-hero p{color:rgba(255,255,255,.65);font-size:1.05rem;line-height:1.7;margin-bottom:32px}
+    .cust-hero .hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+    .cust-hero .hero-media{flex:1;min-width:280px;max-width:480px}
+    .cust-hero .hero-media img{width:100%;border-radius:24px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
 
-        /* SERVICES */
-        .services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
-        .service-card{background:#f8f8f8;border-radius:24px;padding:32px 28px;transition:box-shadow .25s,transform .25s;border:2px solid transparent}
-        .service-card:hover{box-shadow:0 16px 40px rgba(0,0,0,.1);transform:translateY(-4px);border-color:#a57c4c}
-        .service-icon{font-size:2.4rem;margin-bottom:14px}
-        .service-card h3{font-size:1.1rem;font-weight:700;margin-bottom:10px}
-        .service-card p{font-size:.9rem;color:#555;line-height:1.65}
+    /* SECTION SHELL */
+    .section{max-width:1100px;margin:80px auto;padding:0 40px}
+    .section-head{text-align:center;margin-bottom:48px}
+    .section-head .eyebrow{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
+    .section-head h2{font-size:2.1rem;font-weight:700;margin-bottom:10px}
+    .section-head p{color:#666;font-size:1rem;max-width:620px;margin:0 auto}
 
-        /* TIMELINE */
-        .timeline-section{background:#faf7f2;padding:80px 40px}
-        .timeline{max-width:860px;margin:0 auto;position:relative}
-        .timeline::before{content:'';position:absolute;left:35px;top:20px;bottom:20px;width:2px;background:linear-gradient(#a57c4c,#e8ddcb)}
-        .tl-step{display:flex;gap:28px;position:relative;padding-bottom:40px}
-        .tl-step:last-child{padding-bottom:0}
-        .tl-icon{flex-shrink:0;width:72px;height:72px;background:#0a0a0a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;border:4px solid #a57c4c;z-index:1}
-        .tl-body{padding-top:6px}
-        .tl-body h3{font-size:1.25rem;font-weight:800;color:#3a2a1a;margin-bottom:4px}
-        .tl-body .tl-tag{display:inline-block;background:#a57c4c;color:#fff;font-size:.65rem;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:1px;margin-left:8px;vertical-align:middle}
-        .tl-body p{font-size:.92rem;color:#555;line-height:1.65;margin-top:8px}
-        .tl-body p a{color:#a57c4c;font-weight:600;text-decoration:none}
-        .tl-body p a:hover{text-decoration:underline}
+    /* SERVICES */
+    .services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+    .service-card{background:#f8f8f8;border-radius:24px;padding:32px 28px;transition:box-shadow .25s,transform .25s;border:2px solid transparent}
+    .service-card:hover{box-shadow:0 16px 40px rgba(0,0,0,.1);transform:translateY(-4px);border-color:var(--gold)}
+    .service-icon{font-size:2.4rem;margin-bottom:14px}
+    .service-card h3{font-size:1.1rem;font-weight:700;margin-bottom:10px}
+    .service-card p{font-size:.9rem;color:#555;line-height:1.65}
 
-        /* ORDER WAYS */
-        .ways-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-        .way-card{background:#fff;border:1px solid #eee;border-radius:20px;padding:28px 22px;text-align:center;transition:box-shadow .25s,transform .25s,border-color .25s}
-        .way-card:hover{box-shadow:0 14px 34px rgba(0,0,0,.08);transform:translateY(-4px);border-color:#a57c4c}
-        .way-icon{font-size:2.2rem;margin-bottom:14px}
-        .way-card h4{font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
-        .way-card p{font-size:.85rem;color:#555;line-height:1.55}
-        .way-card a{color:#a57c4c;text-decoration:none;font-weight:600;word-break:break-word}
-        .way-card a:hover{text-decoration:underline}
+    /* TIMELINE */
+    .timeline-section{background:#faf7f2;padding:80px 40px}
+    .timeline{max-width:860px;margin:0 auto;position:relative}
+    .timeline::before{content:'';position:absolute;left:35px;top:20px;bottom:20px;width:2px;background:linear-gradient(var(--gold),#e8ddcb)}
+    .tl-step{display:flex;gap:28px;position:relative;padding-bottom:40px}
+    .tl-step:last-child{padding-bottom:0}
+    .tl-icon{flex-shrink:0;width:72px;height:72px;background:#0a0a0a;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;border:4px solid var(--gold);z-index:1}
+    .tl-body{padding-top:6px}
+    .tl-body h3{font-size:1.25rem;font-weight:800;color:#3a2a1a;margin-bottom:4px}
+    .tl-body .tl-tag{display:inline-block;background:var(--gold);color:#fff;font-size:.65rem;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:1px;margin-left:8px;vertical-align:middle}
+    .tl-body p{font-size:.92rem;color:#555;line-height:1.65;margin-top:8px}
+    .tl-body p a{color:var(--gold);font-weight:600;text-decoration:none}
+    .tl-body p a:hover{text-decoration:underline}
 
-        /* FAQ */
-        .faq-wrap{max-width:860px;margin:0 auto}
-        .faq-item{border-bottom:1px solid #ececec}
-        .faq-q{font-size:1.02rem;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:16px;user-select:none}
-        .faq-tog{font-size:1.4rem;font-weight:300;color:#a57c4c;flex-shrink:0;transition:transform .2s;line-height:1}
-        .faq-item.open .faq-tog{transform:rotate(45deg)}
-        .faq-a{display:none;padding:0 0 22px;font-size:.93rem;line-height:1.75;color:#444}
-        .faq-item.open .faq-a{display:block}
-        .faq-a a{color:#a57c4c;font-weight:600;text-decoration:none}
-        .faq-a a:hover{text-decoration:underline}
-        .faq-a ul{margin:10px 0 0;padding-left:20px}
-        .faq-a li{margin-bottom:6px}
-        .faq-a strong{color:#222}
+    /* ORDER WAYS */
+    .ways-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+    .way-card{background:#fff;border:1px solid #eee;border-radius:20px;padding:28px 22px;text-align:center;transition:box-shadow .25s,transform .25s,border-color .25s}
+    .way-card:hover{box-shadow:0 14px 34px rgba(0,0,0,.08);transform:translateY(-4px);border-color:var(--gold)}
+    .way-icon{font-size:2.2rem;margin-bottom:14px}
+    .way-card h4{font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+    .way-card p{font-size:.85rem;color:#555;line-height:1.55}
+    .way-card a{color:var(--gold);text-decoration:none;font-weight:600;word-break:break-word}
+    .way-card a:hover{text-decoration:underline}
 
-        /* CTA */
-        .cta-section{background:#0a0a0a;color:#fff;padding:72px 40px;text-align:center;margin-top:80px}
-        .cta-section h2{font-size:2rem;font-weight:700;margin-bottom:12px}
-        .cta-section p{color:rgba(255,255,255,.6);font-size:1rem;margin-bottom:32px}
-        .cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+    /* FAQ */
+    .faq-wrap{max-width:860px;margin:0 auto}
+    .faq-item{border-bottom:1px solid var(--line)}
+    .faq-q{font-size:1.02rem;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:16px;user-select:none}
+    .faq-tog{font-size:1.4rem;font-weight:300;color:var(--gold);flex-shrink:0;transition:transform .2s;line-height:1}
+    .faq-item.open .faq-tog{transform:rotate(45deg)}
+    .faq-a{display:none;padding:0 0 22px;font-size:.93rem;line-height:1.75;color:#444}
+    .faq-item.open .faq-a{display:block}
+    .faq-a a{color:var(--gold);font-weight:600;text-decoration:none}
+    .faq-a a:hover{text-decoration:underline}
+    .faq-a ul{margin:10px 0 0;padding-left:20px}
+    .faq-a li{margin-bottom:6px}
+    .faq-a strong{color:#222}
 
-        .footer{background:#0a0a0a;color:#fff;padding:64px 40px 32px;border-top:1px solid rgba(255,255,255,.06)}
-        .footer-inner{max-width:1400px;margin:0 auto}
-        .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.1)}
-        .footer-brand p{color:#aaa;font-size:.9rem;line-height:1.7;margin-top:16px;max-width:300px}
-        .footer-brand img{height:48px;width:auto}
-        .footer-col h4{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;font-weight:600;color:#a57c4c;margin-bottom:20px}
-        .footer-col a,.footer-col span{display:block;color:#bbb;text-decoration:none;font-size:.9rem;margin-bottom:12px;transition:color .2s}
-        .footer-col a:hover{color:#fff}
-        .footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:28px;flex-wrap:wrap;gap:12px}
-        .footer-bottom p{font-size:.8rem;color:#666}
-        .footer-socials{display:flex;gap:16px}
-        .footer-socials a{color:#666;text-decoration:none;font-size:18px;transition:color .2s}
-        .footer-socials a:hover{color:#fff}
+    /* CTA */
+    .cta-section{background:#0a0a0a;color:#fff;padding:72px 40px;text-align:center;margin-top:80px}
+    .cta-section h2{font-size:2rem;font-weight:700;margin-bottom:12px}
+    .cta-section p{color:rgba(255,255,255,.6);font-size:1rem;margin-bottom:32px}
+    .cta-section .cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+    .cta-section + .ic-footer{margin-top:0}
 
-        @media(max-width:900px){
-            .burger{display:block}
-            .nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#0b0b0b;padding:10px 0 16px;border-top:1px solid #1a1a1a;box-shadow:0 24px 50px rgba(0,0,0,.55);max-height:calc(100vh - 80px);overflow-y:auto}
-            .nav.open{display:flex}
-            .nav>a{padding:14px 24px}
-            .dropdown{position:static}
-            .dropdown>a{padding:14px 24px}
-            .dropdown-menu{position:static;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;display:flex;box-shadow:none;background:#141414;min-width:0;margin:0 12px 8px;border-radius:12px}
-            .dropdown-menu::before,.dropdown-menu::after{display:none}
-            .hero{padding:60px 24px;gap:40px}.hero h1{font-size:2.5rem}
-            .section{padding:0 24px}
-            .timeline-section{padding:60px 24px}
-            .ways-grid{grid-template-columns:1fr 1fr}
-            .footer-top{grid-template-columns:1fr 1fr;gap:32px}
-            .footer{padding:48px 24px 28px}
-        }
-        @media(max-width:550px){
-            .hero h1{font-size:2rem}
-            .ways-grid{grid-template-columns:1fr}
-            .timeline::before{left:27px}
-            .tl-icon{width:56px;height:56px;font-size:1.4rem}
-            .tl-step{gap:18px}
-            .footer-top{grid-template-columns:1fr}
-            .footer-bottom{flex-direction:column;text-align:center}
-        }
-    </style>
-</head>
-<body>
+    @media(max-width:900px){
+        .cust-hero{padding:60px 24px;gap:40px}
+        .section{padding:0 24px}
+        .timeline-section{padding:60px 24px}
+        .ways-grid{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:550px){
+        .ways-grid{grid-template-columns:1fr}
+        .timeline::before{left:27px}
+        .tl-icon{width:56px;height:56px;font-size:1.4rem}
+        .tl-step{gap:18px}
+    }
+</style>
+@endpush
 
-<header class="header">
-    <div class="header-inner">
-        <a class="logo" href="{{ url('/') }}">
-            <img src="{{ asset('IMPRINT CUSTOMS LOGO\'S 2.png') }}" alt="Imprint Customs" onerror="this.onerror=null;this.src='https://placehold.co/200x60/111/fff?text=IMPRINT+CUSTOMS';">
-        </a>
-        <nav class="nav">
-            <div class="dropdown">
-                <a href="{{ url('/apparel') }}">Apparel</a>
-                <div class="dropdown-menu">
-                    <div class="dropdown-title">APPAREL COLLECTION</div>
-                    <a href="{{ url('/apparel?category=Long Sleeves') }}">Long Sleeves</a>
-                    <a href="{{ url('/apparel?category=Shirts') }}">Shirts</a>
-                    <a href="{{ url('/apparel?category=Polo Shirts') }}">Polo Shirts</a>
-                    <a href="{{ url('/apparel?category=Hoodies & Jackets') }}">Hoodies & Jackets</a>
-                    <a href="{{ url('/apparel?category=Bottoms') }}">Bottoms</a>
-                    <a href="{{ url('/apparel?category=Tank Tops') }}">Tank Tops</a>
-                    <a href="{{ url('/apparel?category=Activewear') }}">Activewear</a>
-                    <a href="{{ url('/apparel?category=All Items') }}">All Items</a>
-                </div>
-            </div>
-            <div class="dropdown">
-                <a href="{{ url('/accessories') }}">Accessories</a>
-                <div class="dropdown-menu">
-                    <div class="dropdown-title">ACCESSORIES</div>
-                    <a href="{{ url('/accessories?category=Bags') }}">Bags</a>
-                    <a href="{{ url('/accessories?category=Caps') }}">Caps</a>
-                    <a href="{{ url('/accessories?category=Gadgets') }}">Gadgets</a>
-                    <a href="{{ url('/accessories?category=Headwear') }}">Headwear</a>
-                    <a href="{{ url('/accessories?category=Helmet') }}">Helmet</a>
-                    <a href="{{ url('/accessories?category=Lighting') }}">Lighting</a>
-                    <a href="{{ url('/accessories?category=Others') }}">Others</a>
-                </div>
-            </div>
-            <a href="{{ url('/customized') }}" class="nav-active">Customized Merch</a>
-            <div class="dropdown">
-                <a href="{{ url('/collaboration') }}">Collaboration</a>
-                <div class="dropdown-menu">
-                    <div class="dropdown-title">COLLABORATION</div>
-                    <a href="{{ url('/collaboration?brand=Makina') }}">Makina</a>
-                    <a href="{{ url('/collaboration?brand=Secret Fresh') }}">Secret Fresh</a>
-                    <a href="{{ url('/collaboration?brand=JMAC') }}">JMAC</a>
-                </div>
-            </div>
-            <div class="dropdown">
-                <a href="#">More</a>
-                <div class="dropdown-menu">
-                    <div class="dropdown-title">MORE</div>
-                    <a href="{{ url('/faqs') }}">FAQs</a>
-                    <a href="{{ url('/sizechart') }}">Size Chart</a>
-                    <a href="{{ url('/locations') }}">Locations</a>
-                    <a href="{{ url('/sale') }}">Sale</a>
-                    <a href="{{ url('/about') }}">About Us</a>
-                </div>
-            </div>
-        </nav>
-        <div class="burger">☰</div>
-        <div class="icons">
-            <a href="{{ url('/') }}">← Home</a>
-        </div>
-    </div>
-</header>
+@section('content')
 
-<div class="hero">
+<div class="cust-hero">
     <div class="hero-content">
         <span class="hero-badge">Customized Merch</span>
         <h1>Your Vision,<br><span>Our Craft.</span></h1>
@@ -421,92 +306,13 @@
     </div>
 </div>
 
-<footer class="footer">
-    <div class="footer-inner">
-        <div class="footer-top">
-            <div class="footer-brand">
-                <img src="{{ asset('logoic.png') }}" alt="Imprint Customs" onerror="this.style.display='none'">
-                <p>Motorcycle and lifestyle apparel company based in Antipolo, Philippines. Classic designs, quality print, top-of-line fabric — since 2013.</p>
-            </div>
-            <div class="footer-col">
-                <h4>Shop</h4>
-                <a href="{{ url('/apparel') }}">Apparel</a>
-                <a href="{{ url('/accessories') }}">Accessories</a>
-                <a href="{{ url('/customized') }}">Customized Merch</a>
-                <a href="{{ url('/collaboration') }}">Collaboration</a>
-                <a href="{{ url('/sale') }}">Sale</a>
-            </div>
-            <div class="footer-col">
-                <h4>Info</h4>
-                <a href="{{ url('/faqs') }}">FAQs</a>
-                <a href="{{ url('/sizechart') }}">Size Chart</a>
-                <a href="{{ url('/locations') }}">Locations</a>
-                <a href="{{ url('/about') }}">About Us</a>
-            </div>
-            <div class="footer-col">
-                <h4>Contact</h4>
-                <a href="mailto:sales@imprintcustoms.ph">sales@imprintcustoms.ph</a>
-                <a href="tel:+639171336688">0917-133-6688</a>
-                <a href="tel:+639179773485">0917-977-3485</a>
-                <span style="color:#888;font-size:.85rem;margin-top:4px;">322-B Marcos Highway, Brgy. Mayamot, Antipolo City</span>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>© {{ date('Y') }} Imprint Customs. All rights reserved.</p>
-            <div class="footer-socials">
-                <a href="https://www.facebook.com/imprintcustomsph" target="_blank" title="Facebook">📘</a>
-                <a href="https://www.instagram.com/imprintcustomsph" target="_blank" title="Instagram">📷</a>
-                <a href="https://www.youtube.com/@imprintcustomsph" target="_blank" title="YouTube">▶️</a>
-                <a href="https://www.tiktok.com/@imprintcustomsph" target="_blank" title="TikTok">🎵</a>
-            </div>
-        </div>
-    </div>
-</footer>
+@endsection
 
+@push('scripts')
 <script>
 // FAQ accordion
 document.querySelectorAll('.faq-q').forEach(q => {
     q.addEventListener('click', () => q.closest('.faq-item').classList.toggle('open'));
 });
-
-// Mobile menu toggle
-(function(){
-    const burger = document.querySelector('.burger');
-    const nav = document.querySelector('.nav');
-    if (burger && nav) {
-        burger.addEventListener('click', (e) => { e.stopPropagation(); nav.classList.toggle('open'); });
-        nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
-        document.addEventListener('click', (e) => {
-            if (!nav.contains(e.target) && !burger.contains(e.target)) nav.classList.remove('open');
-        });
-    }
-})();
-
-// Desktop dropdowns (hover, with small close delay)
-(function(){
-    const dropdowns = document.querySelectorAll('.dropdown');
-    let hoverTimeout;
-    dropdowns.forEach(drop => {
-        const trigger = drop.querySelector('a');
-        if (!trigger) return;
-        trigger.addEventListener('mouseenter', () => {
-            clearTimeout(hoverTimeout);
-            dropdowns.forEach(d => d !== drop && d.classList.remove('active'));
-            drop.classList.add('active');
-        });
-        drop.addEventListener('mouseleave', () => {
-            hoverTimeout = setTimeout(() => drop.classList.remove('active'), 150);
-        });
-        const menu = drop.querySelector('.dropdown-menu');
-        if (menu) {
-            menu.addEventListener('mouseenter', () => { clearTimeout(hoverTimeout); drop.classList.add('active'); });
-            menu.addEventListener('mouseleave', () => { hoverTimeout = setTimeout(() => drop.classList.remove('active'), 150); });
-        }
-    });
-    document.addEventListener('click', e => {
-        if (!e.target.closest('.dropdown')) dropdowns.forEach(d => d.classList.remove('active'));
-    });
-})();
 </script>
-</body>
-</html>
+@endpush

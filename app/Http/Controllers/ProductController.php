@@ -106,8 +106,27 @@ class ProductController extends Controller
                 ]);
             }
             
+            // All image pairs for the gallery (a product may have several)
+            $images = DB::table('product_image_pairs')
+                ->where('product_id', $id)
+                ->orderBy('display_order')
+                ->get();
+
+            // A few related products from the same category
+            $related = DB::table('products')
+                ->leftJoin('product_image_pairs', 'products.id', '=', 'product_image_pairs.product_id')
+                ->where('products.category', $product->category)
+                ->where('products.id', '!=', $product->id)
+                ->select('products.id', 'products.title', 'products.price', 'products.category', 'product_image_pairs.image_url_default')
+                ->limit(4)
+                ->get();
+
             // Return product detail view
-            return view('product-detail', ['product' => $product]);
+            return view('product-detail', [
+                'product' => $product,
+                'images'  => $images,
+                'related' => $related,
+            ]);
             
         } catch (\Exception $e) {
             Log::error('Product show error: ' . $e->getMessage());

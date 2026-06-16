@@ -541,8 +541,8 @@ sizeSelect.addEventListener('change', function(){
     const garments = {
 
     'Riding Jersey': {
-        front: "{{ asset('rdf.png') }}",
-        back: "{{ asset('rdb.png') }}"
+        front: "{{ asset('rjfront.png') }}",
+        back: "{{ asset('rjback.png') }}"
     },
 
     'Shirt': {
