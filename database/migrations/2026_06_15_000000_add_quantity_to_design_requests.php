@@ -9,7 +9,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('design_requests', function (Blueprint $table) {
-            $table->unsignedInteger('quantity')->default(1)->after('size');
+            $table->unsignedInteger('quantity')->default(1);
         });
     }
 
