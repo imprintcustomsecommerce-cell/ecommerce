@@ -116,8 +116,7 @@ function renderProducts(products, gridId){
         let hov=p.hover_image||img;
         if(img&&!img.startsWith('http')&&!img.startsWith('/'))img='/'+img;
         if(hov&&!hov.startsWith('http')&&!hov.startsWith('/'))hov='/'+hov;
-        const subj=encodeURIComponent('Inquiry: '+(p.title||'')+(p.brand?' ('+p.brand+')':''));
-        return `<a href="mailto:sales@imprintcustoms.ph?subject=${subj}" class="product-card">
+        return `<a href="/collaboration/${p.id}" class="product-card">
             <div class="product-image-wrapper">
                 <img class="product-image default-img" src="${img}" alt="${escapeHtml(p.title)}" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
                 <img class="product-image hover-img" src="${hov}" alt="${escapeHtml(p.title)}" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">

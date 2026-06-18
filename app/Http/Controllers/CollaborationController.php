@@ -13,6 +13,54 @@ class CollaborationController extends Controller
      * 
      * @return \Illuminate\Http\JsonResponse
      */
+    /**
+     * Collaboration item detail page (like a product page).
+     */
+    public function show($id)
+    {
+        $c = DB::table('collaborations')->where('id', $id)->first();
+        if (!$c) {
+            abort(404);
+        }
+
+        $product = (object) [
+            'id'                => $c->id,
+            'title'             => $c->title,
+            'price'             => $c->price,
+            'category'          => $c->brand,
+            'description'       => $c->description,
+            'product_code'      => $c->product_code,
+            'alt_text'          => $c->title,
+            'image_url_default' => $c->image_url,
+            'image_url_hover'   => null,
+        ];
+
+        $images = collect([
+            (object) ['image_url_default' => $c->image_url, 'image_url_hover' => null, 'alt_text' => $c->title],
+        ]);
+
+        $related = DB::table('collaborations')
+            ->where('brand', $c->brand)
+            ->where('id', '!=', $c->id)
+            ->limit(4)
+            ->get()
+            ->map(fn ($r) => (object) [
+                'id'                => $r->id,
+                'title'             => $r->title,
+                'price'             => $r->price,
+                'category'          => $r->brand,
+                'image_url_default' => $r->image_url,
+            ]);
+
+        return view('product-detail', [
+            'product'     => $product,
+            'images'      => $images,
+            'related'     => $related,
+            'inquireOnly' => true,        // collab items are limited — inquiry, not cart
+            'detailBase'  => 'collaboration',
+        ]);
+    }
+
     public function getCollaborations(Request $request)
     {
         try {

@@ -45,6 +45,7 @@ Route::post('/customize/quote', [DesignRequestController::class, 'store'])
     ->middleware('throttle:8,1')
     ->name('customize.quote');
 Route::get('/collaboration', fn() => view('collaboration'))->name('collaboration');
+Route::get('/collaboration/{id}', [CollaborationController::class, 'show'])->whereNumber('id')->name('collaboration.show');
 Route::get('/about', fn() => view('about'))->name('about');
 
 // ============ Cart & Checkout ============

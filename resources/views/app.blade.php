@@ -203,13 +203,50 @@ body {
     cursor: pointer;
     flex-shrink: 0;
 }
-.icons span {
+.icons {
+    align-items: center;
+}
+.icons span, .icons a {
     transition: opacity 0.2s;
     cursor: pointer;
 }
-.icons span:hover {
+.icons span:hover, .icons a:hover {
     opacity: 0.7;
 }
+.cart-badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    background: #a57c4c;
+    color: #fff;
+    border-radius: 9px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+.add-cart-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 9px;
+    background: #0a0a0a;
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.add-cart-btn:hover { background: #a57c4c; }
+.add-cart-btn.added { background: #166534; }
 
 /* ================= BURGER ================= */
 .burger {
@@ -1269,8 +1306,8 @@ body {
         <div class="burger" id="burger">☰</div>
         <div class="icons">
             <span id="searchIcon">🔍</span>
-            <span>👤</span>
-            <span>🛒</span>
+            <a href="{{ url('/login') }}" title="Account / Login" style="color:#fff;text-decoration:none">👤</a>
+            <a href="{{ url('/cart') }}" class="cart-link" title="Cart" style="color:#fff;text-decoration:none;position:relative;display:inline-flex">🛒<span class="cart-badge" id="cartBadge" style="display:none">0</span></a>
         </div>
     </div>
 </header>
@@ -1581,6 +1618,32 @@ body {
 </footer>
 
 <script>
+/* ---------- CART (localStorage) ---------- */
+window.ICCart = {
+    key: 'ic_cart_v1',
+    get(){ try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch(e){ return []; } },
+    save(items){ try { localStorage.setItem(this.key, JSON.stringify(items)); } catch(e){} this.updateBadge(); },
+    count(){ return this.get().reduce((n,i)=>n+(Number(i.qty)||0),0); },
+    add(item, qty){
+        qty = Math.max(1, parseInt(qty)||1);
+        const items = this.get();
+        const ex = items.find(i=>String(i.id)===String(item.id));
+        if (ex) ex.qty = (Number(ex.qty)||0) + qty;
+        else items.push({ id:item.id, title:item.title, price:Number(item.price)||0, image:item.image||'', qty });
+        this.save(items);
+    },
+    updateBadge(){ const b=document.getElementById('cartBadge'); if(!b)return; const c=this.count(); b.textContent=c; b.style.display=c>0?'flex':'none'; }
+};
+document.addEventListener('DOMContentLoaded', ()=>window.ICCart.updateBadge());
+document.addEventListener('click', function(e){
+    const b = e.target.closest('.add-cart-btn');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    window.ICCart.add({ id:b.dataset.id, title:b.dataset.title, price:b.dataset.price, image:b.dataset.image }, 1);
+    const t = b.textContent; b.textContent = 'Added ✓'; b.classList.add('added');
+    setTimeout(()=>{ b.textContent = t; b.classList.remove('added'); }, 1200);
+});
+
 // Global products array for search
 let allProducts = [];
 
@@ -1616,8 +1679,10 @@ function renderProductCards(products, container) {
     let html = '<div class="products-grid">';
     
     products.forEach(product => {
-        const defaultImg = product.default_image || 'https://placehold.co/600x600/eee/aaa?text=No+Image';
-        const hoverImg = product.hover_image || product.default_image || 'https://placehold.co/600x600/eee/aaa?text=No+Image';
+        let defaultImg = product.default_image || 'https://placehold.co/600x600/eee/aaa?text=No+Image';
+        let hoverImg = product.hover_image || product.default_image || 'https://placehold.co/600x600/eee/aaa?text=No+Image';
+        if (defaultImg && !defaultImg.startsWith('http') && !defaultImg.startsWith('/')) defaultImg = '/' + defaultImg;
+        if (hoverImg && !hoverImg.startsWith('http') && !hoverImg.startsWith('/')) hoverImg = '/' + hoverImg;
         const altText = product.alt_text || product.title;
         
         let priceFormatted = '';
@@ -1644,6 +1709,7 @@ function renderProductCards(products, container) {
                     <div class="product-title">${escapeHtml(product.title)}</div>
                     <div class="product-price">${priceFormatted}</div>
                     <div class="product-category">${escapeHtml(categoryDisplay)}</div>
+                    ${product.price ? `<button type="button" class="add-cart-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${product.price}" data-image="${defaultImg}">Add to Cart</button>` : ''}
                 </div>
             </a>
         `;

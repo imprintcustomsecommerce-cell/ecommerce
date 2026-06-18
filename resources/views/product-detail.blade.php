@@ -24,6 +24,12 @@
     $catUrl = \Illuminate\Support\Str::contains(strtolower($cat), 'access') ? url('/accessories') : url('/apparel');
     $subject = rawurlencode('Inquiry: ' . ($product->title ?? 'Product') . ($product->product_code ? ' (' . $product->product_code . ')' : ''));
     $hasPrice = $product->price && (float) $product->price > 0;
+
+    $inquireOnly = $inquireOnly ?? false;   // collab/limited items: inquiry instead of cart
+    $detailBase = $detailBase ?? 'product';  // base path for related-item links
+    if ($detailBase === 'collaboration') {
+        $catUrl = url('/collaboration');
+    }
 @endphp
 
 @push('meta')
@@ -137,7 +143,7 @@
                 <div style="margin-top:6px">Made to order · Quality-checked · Ships nationwide &amp; international</div>
             </div>
 
-            @if($hasPrice)
+            @if($hasPrice && !$inquireOnly)
                 <div class="pd-buy">
                     <div class="qty-stepper">
                         <button type="button" id="qtyMinus" aria-label="Decrease">−</button>
@@ -152,9 +158,13 @@
                 </div>
             @endif
 
+            @if($inquireOnly)
+                <p style="font-size:.88rem;color:#777;margin-bottom:16px">This is a limited collaboration piece — message us to check availability and place your order.</p>
+            @endif
+
             <div class="pd-actions">
+                <a class="{{ $inquireOnly ? 'btn-primary' : 'btn-outline' }}" href="mailto:sales@imprintcustoms.ph?subject={{ $subject }}">{{ $inquireOnly ? 'Inquire to Order' : 'Inquire About This Item' }}</a>
                 <a class="btn-gold" href="{{ url('/customize') }}">Customize Your Own</a>
-                <a class="btn-outline" href="mailto:sales@imprintcustoms.ph?subject={{ $subject }}">Inquire About This Item</a>
             </div>
 
             <p class="pd-note">
@@ -170,7 +180,7 @@
     <h2>You May Also Like</h2>
     <div class="pd-related-grid">
         @foreach($related as $r)
-            <a href="{{ url('/product/'.$r->id) }}" class="rel-card">
+            <a href="{{ url('/'.$detailBase.'/'.$r->id) }}" class="rel-card">
                 <img class="rel-img" src="{{ $imgUrl($r->image_url_default) }}" alt="{{ $r->title }}"
                      onerror="this.onerror=null;this.src='https://placehold.co/400x400/eee/aaa?text=No+Image'">
                 <div class="rel-info">
