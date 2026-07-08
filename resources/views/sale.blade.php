@@ -36,12 +36,31 @@
     .product-price-orig{font-size:.85rem;color:#aaa;text-decoration:line-through}
     .loading,.empty{text-align:center;padding:70px;font-size:1.1rem;color:#888;grid-column:1/-1}
 
-    @media(max-width:1100px){.products-grid{grid-template-columns:repeat(3,1fr)}}
+    .skeleton-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+    .skeleton-card{border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.03)}
+    .skeleton-img{width:100%;aspect-ratio:1/1;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+    .skeleton-text{padding:20px 16px}
+    .skeleton-line{height:12px;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px;margin-bottom:10px}
+    .skeleton-line:nth-child(2){width:60%}
+    .skeleton-line:nth-child(3){width:40%}
+    @keyframes shimmer2{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    .product-card .add-cart-btn{margin:12px 16px 0;width:calc(100% - 32px);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s,background .2s}
+    .product-card:hover .add-cart-btn{opacity:1;transform:translateY(0)}
+
+    /* countdown timer */
+    .sale-countdown{display:flex;gap:12px;justify-content:center;margin-top:24px;position:relative}
+    .cd-box{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 16px;min-width:70px;text-align:center}
+    .cd-num{font-size:1.8rem;font-weight:900;display:block;line-height:1}
+    .cd-label{font-size:.65rem;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.5);margin-top:4px}
+
+    @media(max-width:1100px){.products-grid,.skeleton-grid{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:900px){
-        .products-grid{grid-template-columns:repeat(2,1fr);gap:20px}
+        .products-grid,.skeleton-grid{grid-template-columns:repeat(2,1fr);gap:20px}
         .products-section{padding:0 24px}
+        .product-card .add-cart-btn{opacity:1;transform:translateY(0)}
     }
-    @media(max-width:550px){ .products-grid{grid-template-columns:1fr} }
+    @media(max-width:550px){ .products-grid,.skeleton-grid{grid-template-columns:1fr} }
 </style>
 @endpush
 
@@ -51,7 +70,13 @@
     <div class="hero-badge">Limited Time Deals</div>
     <h1>Sale</h1>
     <p>Exclusive discounts on selected apparel and accessories</p>
-    <div class="hero-btns">
+    <div class="sale-countdown" id="saleCountdown">
+        <div class="cd-box"><span class="cd-num" id="cdDays">00</span><span class="cd-label">Days</span></div>
+        <div class="cd-box"><span class="cd-num" id="cdHours">00</span><span class="cd-label">Hours</span></div>
+        <div class="cd-box"><span class="cd-num" id="cdMins">00</span><span class="cd-label">Mins</span></div>
+        <div class="cd-box"><span class="cd-num" id="cdSecs">00</span><span class="cd-label">Secs</span></div>
+    </div>
+    <div class="hero-btns" style="margin-top:28px">
         <a href="{{ url('/apparel') }}" class="btn-red">Shop Apparel →</a>
         <a href="{{ url('/accessories') }}" class="btn-ghost">Shop Accessories</a>
     </div>
@@ -71,11 +96,44 @@
 
 @push('scripts')
 <script>
-function escapeHtml(str){if(!str)return'';return str.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;')}
+function escapeHtml(str){if(!str)return'';return str.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function formatPrice(p){if(!p)return'Price upon request';return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(p)}
+
+function showSkeletons(grid, count){
+    let html='<div class="skeleton-grid">';
+    for(let i=0;i<count;i++) html+='<div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div></div>';
+    html+='</div>';
+    grid.innerHTML=html;
+}
+
+// Countdown timer — ends at midnight Sunday each week (PH time)
+(function(){
+    function getNextSunday(){
+        const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Manila'}));
+        const d=new Date(now);
+        d.setDate(d.getDate()+(7-d.getDay())%7||7);
+        d.setHours(23,59,59,0);
+        return d;
+    }
+    const end=getNextSunday();
+    function tick(){
+        const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Manila'}));
+        let diff=Math.max(0,Math.floor((end-now)/1000));
+        const days=Math.floor(diff/86400);diff%=86400;
+        const hrs=Math.floor(diff/3600);diff%=3600;
+        const mins=Math.floor(diff/60);
+        const secs=diff%60;
+        document.getElementById('cdDays').textContent=String(days).padStart(2,'0');
+        document.getElementById('cdHours').textContent=String(hrs).padStart(2,'0');
+        document.getElementById('cdMins').textContent=String(mins).padStart(2,'0');
+        document.getElementById('cdSecs').textContent=String(secs).padStart(2,'0');
+    }
+    tick();setInterval(tick,1000);
+})();
 
 async function loadSaleProducts(){
     const grid=document.getElementById('saleProductsGrid');
+    showSkeletons(grid, 8);
     try{
         const res=await fetch('/api/products?sale=1');
         if(!res.ok)throw new Error();
@@ -90,16 +148,21 @@ async function loadSaleProducts(){
             let hov=p.hover_image||img;
             if(img&&!img.startsWith('http')&&!img.startsWith('/'))img='/'+img;
             if(hov&&!hov.startsWith('http')&&!hov.startsWith('/'))hov='/'+hov;
+            const cartBtn = p.price ? `<button type="button" class="add-cart-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price}" data-image="${img}" onclick="event.preventDefault();">Add to Cart</button>` : '';
+            const isWished = window.ICWishlist && window.ICWishlist.has(p.id);
+            const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price||''}" data-image="${img}">${isWished?'❤️':'🤍'}</button>`;
             html+=`<a href="/product/${p.id}" class="product-card">
                 <div class="sale-badge">Sale</div>
                 <div class="product-image-wrapper">
-                    <img class="product-image default-img" src="${img}" alt="${escapeHtml(p.title)}" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
-                    <img class="product-image hover-img" src="${hov}" alt="${escapeHtml(p.title)}" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
+                    ${wishBtn}
+                    <img class="product-image default-img" src="${img}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
+                    <img class="product-image hover-img" src="${hov}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
                 </div>
                 <div class="product-info">
                     <div class="product-title">${escapeHtml(p.title)}</div>
                     <div class="product-category">${escapeHtml(p.category||'Collection')}</div>
                     <div class="product-price-wrap"><span class="product-price">${formatPrice(p.sale_price||p.price)}</span>${p.sale_price?`<span class="product-price-orig">${formatPrice(p.price)}</span>`:''}</div>
+                    ${cartBtn}
                 </div>
             </a>`;
         });

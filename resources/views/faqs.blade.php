@@ -5,14 +5,24 @@
 @push('styles')
 <style>
     .faq-section{max-width:880px;margin:60px auto 40px;padding:0 24px}
+
+    .faq-search{position:relative;max-width:500px;margin:0 auto 40px}
+    .faq-search input{width:100%;padding:14px 18px 14px 46px;border:1.5px solid var(--line);border-radius:14px;font-size:15px;font-family:var(--font);transition:border-color .15s,box-shadow .15s;background:#fff}
+    .faq-search input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(165,124,76,.12)}
+    .faq-search .search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:1.1rem;color:#999;pointer-events:none}
+    .faq-search .clear-btn{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:1.2rem;color:#999;cursor:pointer;display:none;padding:4px}
+    .faq-no-results{text-align:center;padding:40px;color:#888;font-size:1rem;display:none}
+
     .faq-category{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--gold);margin:44px 0 6px;padding-bottom:8px;border-bottom:2px solid #f0ece4}
     .faq-category:first-child{margin-top:0}
-    .faq-item{border-bottom:1px solid var(--line)}
-    .faq-q{font-size:1.04rem;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:16px;user-select:none}
-    .faq-tog{font-size:1.4rem;font-weight:300;color:var(--gold);flex-shrink:0;transition:transform .2s;line-height:1}
+    .faq-item{border-bottom:1px solid var(--line);overflow:hidden}
+    .faq-item.hidden{display:none}
+    .faq-q{font-size:1.04rem;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:16px;user-select:none;transition:color .15s}
+    .faq-q:hover{color:var(--gold)}
+    .faq-tog{font-size:1.4rem;font-weight:300;color:var(--gold);flex-shrink:0;transition:transform .3s;line-height:1}
     .faq-item.open .faq-tog{transform:rotate(45deg)}
-    .faq-a{display:none;padding:0 0 24px;font-size:.94rem;line-height:1.8;color:#444}
-    .faq-item.open .faq-a{display:block}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease;padding:0 0 0;font-size:.94rem;line-height:1.8;color:#444}
+    .faq-item.open .faq-a{max-height:1200px;padding:0 0 24px}
     .faq-a a{color:var(--gold);font-weight:600;text-decoration:none}
     .faq-a a:hover{text-decoration:underline}
     .faq-a ol,.faq-a ul{margin:8px 0 0;padding-left:22px}
@@ -33,6 +43,13 @@
 </div>
 
 <div class="faq-section">
+
+    <div class="faq-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="faqSearch" placeholder="Search FAQs... (e.g. shipping, returns, size)">
+        <button class="clear-btn" id="faqClear">&times;</button>
+    </div>
+    <div class="faq-no-results" id="faqNoResults">No questions match your search. Try different keywords.</div>
 
     <div class="faq-category">Ordering Online</div>
 
@@ -183,7 +200,52 @@
 @push('scripts')
 <script>
 document.querySelectorAll('.faq-q').forEach(q => {
-    q.addEventListener('click', () => q.closest('.faq-item').classList.toggle('open'));
+    q.addEventListener('click', () => {
+        const item = q.closest('.faq-item');
+        const wasOpen = item.classList.contains('open');
+        item.classList.toggle('open');
+        if (!wasOpen) {
+            document.querySelectorAll('.faq-item.open').forEach(other => {
+                if (other !== item) other.classList.remove('open');
+            });
+        }
+    });
+});
+
+// search/filter
+const searchInput = document.getElementById('faqSearch');
+const clearBtn = document.getElementById('faqClear');
+const noResults = document.getElementById('faqNoResults');
+const items = document.querySelectorAll('.faq-item');
+const categories = document.querySelectorAll('.faq-category');
+
+searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    clearBtn.style.display = q ? 'block' : 'none';
+    let visible = 0;
+    items.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        const match = !q || text.includes(q);
+        item.classList.toggle('hidden', !match);
+        if (match) visible++;
+        if (match && q) item.classList.add('open');
+        else if (q) item.classList.remove('open');
+    });
+    categories.forEach(cat => {
+        let next = cat.nextElementSibling;
+        let hasVisible = false;
+        while (next && !next.classList.contains('faq-category')) {
+            if (next.classList.contains('faq-item') && !next.classList.contains('hidden')) hasVisible = true;
+            next = next.nextElementSibling;
+        }
+        cat.style.display = hasVisible ? '' : 'none';
+    });
+    noResults.style.display = visible === 0 ? 'block' : 'none';
+});
+clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    searchInput.dispatchEvent(new Event('input'));
+    searchInput.focus();
 });
 </script>
 @endpush

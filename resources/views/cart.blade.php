@@ -35,11 +35,32 @@
     .cart-empty h2{font-size:1.4rem;margin-bottom:10px}
     .cart-empty p{color:#666;margin-bottom:24px}
 
+    /* Remove animation */
+    .cart-item.removing{opacity:0;transform:translateX(-20px);transition:opacity .3s,transform .3s}
+
+    /* Item count */
+    .cart-count{font-size:.85rem;color:var(--gold);margin-bottom:24px;font-weight:600}
+
+    /* Link thumb */
+    .cart-item img{cursor:pointer;transition:transform .2s}
+    .cart-item img:hover{transform:scale(1.05)}
+
     @media(max-width:850px){
         .cart-wrap{padding:0 24px}
         .cart-layout{grid-template-columns:1fr;gap:24px}
         .cart-summary{position:static}
     }
+
+    .cart-related{margin-top:64px;padding-top:40px;border-top:1px solid var(--line)}
+    .cart-related h2{font-size:1.4rem;font-weight:800;margin-bottom:22px;text-align:center}
+    .cart-related-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+    .cr-card{background:#fff;border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 8px 18px rgba(0,0,0,.04);transition:transform .3s,box-shadow .3s;display:block}
+    .cr-card:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(0,0,0,.1)}
+    .cr-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#fafaf8;display:block}
+    .cr-info{padding:14px 14px 18px;text-align:center}
+    .cr-title{font-size:.92rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cr-price{font-size:.85rem;font-weight:700;color:var(--gold);margin-top:4px}
+    @media(max-width:850px){.cart-related-grid{grid-template-columns:1fr 1fr;gap:16px}}
 </style>
 @endpush
 
@@ -49,6 +70,7 @@
     <h1>Your Cart</h1>
 
     <div id="cartContent" style="display:none">
+        <div id="cartCount" class="cart-count"></div>
         <div class="cart-layout">
             <div id="cartItems"></div>
             <div class="cart-summary">
@@ -69,6 +91,11 @@
         <p>Browse our collections and add items to your cart.</p>
         <a href="{{ url('/apparel') }}" class="btn-primary">Shop Apparel</a>
     </div>
+
+    <div class="cart-related" id="cartRelated" style="display:none">
+        <h2>You May Also Like</h2>
+        <div class="cart-related-grid" id="cartRelatedGrid"></div>
+    </div>
 </div>
 
 @endsection
@@ -87,19 +114,22 @@
     const itemsEl = document.getElementById('cartItems');
     const contentEl = document.getElementById('cartContent');
     const emptyEl = document.getElementById('cartEmpty');
+    const countEl = document.getElementById('cartCount');
 
-    function esc(s){ return !s ? '' : String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+    function esc(s){ return !s ? '' : String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function imgUrl(x){ if(!x) return 'https://placehold.co/180x180/eee/aaa?text=IC'; return (x.startsWith('http')||x.startsWith('/')) ? x : '/'+x; }
 
     function render(){
         const items = C.get();
         if (!items.length){ contentEl.style.display='none'; emptyEl.style.display='block'; return; }
         contentEl.style.display='block'; emptyEl.style.display='none';
+        const totalQty = items.reduce((s,i)=>s+(Number(i.qty)||1),0);
+        countEl.textContent = `${totalQty} item${totalQty>1?'s':''} in your cart`;
         itemsEl.innerHTML = items.map(i => `
             <div class="cart-item" data-id="${esc(i.id)}">
-                <img src="${imgUrl(i.image)}" alt="${esc(i.title)}" onerror="this.src='https://placehold.co/180x180/eee/aaa?text=IC'">
+                <a href="/product/${esc(i.id)}"><img src="${imgUrl(i.image)}" alt="${esc(i.title)}" onerror="this.src='https://placehold.co/180x180/eee/aaa?text=IC'"></a>
                 <div>
-                    <div class="ci-title">${esc(i.title)}</div>
+                    <a href="/product/${esc(i.id)}" style="text-decoration:none;color:inherit"><div class="ci-title">${esc(i.title)}</div></a>
                     <div class="ci-price">${C.peso(i.price)} each</div>
                     <button class="ci-remove" data-remove="${esc(i.id)}">Remove</button>
                 </div>
@@ -123,7 +153,11 @@
         const rem = e.target.getAttribute('data-remove');
         if (dec){ const it=C.get().find(i=>String(i.id)===dec); C.setQty(dec,(it?it.qty:1)-1); render(); }
         else if (inc){ const it=C.get().find(i=>String(i.id)===inc); C.setQty(inc,(it?it.qty:1)+1); render(); }
-        else if (rem){ C.remove(rem); render(); }
+        else if (rem){
+            const row = e.target.closest('.cart-item');
+            row.classList.add('removing');
+            setTimeout(()=>{ C.remove(rem); render(); renderRelated(); }, 300);
+        }
     });
     itemsEl.addEventListener('change', e => {
         const id = e.target.getAttribute('data-qty');
@@ -131,6 +165,41 @@
     });
 
     render();
+
+    // "You May Also Like" — recommend products from the same categories as cart items
+    function renderRelated(){
+        const items = C.get();
+        if (!items.length) return;
+        fetch('/api/products').then(r => r.json()).then(products => {
+            const cartIds = new Set(items.map(i => String(i.id)));
+            const cartCategories = new Set(
+                products.filter(p => cartIds.has(String(p.id))).map(p => p.category).filter(Boolean)
+            );
+            let pool = products.filter(p => !cartIds.has(String(p.id)));
+            let picks = cartCategories.size
+                ? pool.filter(p => cartCategories.has(p.category))
+                : [];
+            if (picks.length < 4) {
+                const rest = pool.filter(p => !picks.includes(p));
+                picks = picks.concat(rest.slice(0, 4 - picks.length));
+            }
+            picks = picks.slice(0, 4);
+            if (!picks.length) return;
+
+            const wrap = document.getElementById('cartRelated');
+            const grid = document.getElementById('cartRelatedGrid');
+            grid.innerHTML = picks.map(p => `
+                <a href="/product/${p.id}" class="cr-card">
+                    <img class="cr-img" src="${imgUrl(p.default_image)}" alt="${esc(p.title)}" onerror="this.src='https://placehold.co/400x400/eee/aaa?text=IC'">
+                    <div class="cr-info">
+                        <div class="cr-title">${esc(p.title)}</div>
+                        <div class="cr-price">${(p.price && Number(p.price) > 0) ? C.peso(p.price) : 'Inquire'}</div>
+                    </div>
+                </a>`).join('');
+            wrap.style.display = 'block';
+        }).catch(()=>{});
+    }
+    renderRelated();
 })();
 </script>
 @endpush

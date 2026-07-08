@@ -20,6 +20,11 @@
                         <span style="font-weight:600">₱{{ number_format($it['total'], 0) }}</span>
                     </div>
                 @endforeach
+                @if(!empty($couponCode) && $discount > 0)
+                    <div style="display:flex;justify-content:space-between;font-size:14px;color:#166534;border-top:1px solid #ecdcc6;padding-top:10px;margin-top:8px">
+                        <span>Coupon ({{ $couponCode }})</span><span>-₱{{ number_format($discount, 0) }}</span>
+                    </div>
+                @endif
                 <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:800;border-top:1px solid #ecdcc6;padding-top:10px;margin-top:8px">
                     <span>Total</span><span>₱{{ number_format($total, 0) }}</span>
                 </div>

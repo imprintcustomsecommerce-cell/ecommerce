@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class AdminController extends Controller
 {
@@ -303,14 +306,100 @@ public function updateOrderStatus(Request $request, $id)
         'order_status' => 'required|in:pending,processing,shipped,delivered,cancelled',
     ]);
 
+    $order = DB::table('orders')->where('id', $id)->first();
+    if (!$order) {
+        return redirect()->back()->with('error', 'Order not found.');
+    }
+
+    $newStatus = $request->order_status;
+
     DB::table('orders')->where('id', $id)->update([
-        'order_status' => $request->order_status,
+        'order_status' => $newStatus,
         'updated_at'   => now(),
     ]);
+
+    if ($order->order_status !== $newStatus) {
+        $this->sendOrderStatusEmail($order, $newStatus);
+    }
 
     return redirect()->back()->with('success', 'Order status updated.');
 }
 
+private function sendOrderStatusEmail($order, string $status): void
+{
+    $copy = [
+        'pending'    => ['Order Received', "We've received your order and it's currently pending confirmation."],
+        'processing' => ['Order Processing', 'Good news — your order is now being processed and prepared.'],
+        'shipped'    => ['Order Shipped! 📦', "Your order is on its way! We'll get it to you as soon as possible."],
+        'delivered'  => ['Order Delivered! ✅', 'Your order has been delivered. We hope you love it!'],
+        'cancelled'  => ['Order Cancelled', 'Your order has been cancelled. Please contact us if you have any questions.'],
+    ][$status] ?? ['Order Update', 'Your order status has been updated.'];
+
+    try {
+        Mail::send('emails.order-status-update', [
+            'orderNumber'    => $order->order_number,
+            'name'           => $order->customer_name,
+            'status'         => $status,
+            'statusHeadline' => $copy[0],
+            'statusMessage'  => $copy[1],
+            'orderUrl'       => url('/order/' . $order->order_number),
+        ], function ($m) use ($order, $status) {
+            $m->to($order->customer_email, $order->customer_name)
+              ->subject("Order {$order->order_number} — " . ucfirst($status) . ' — Imprint Customs');
+        });
+    } catch (\Throwable $e) {
+        Log::error('Order status email failed: ' . $e->getMessage());
+    }
+}
+
+
+public function coupons()
+{
+    $coupons = Coupon::orderByDesc('id')->get();
+    return view('admin.coupons.index', compact('coupons'));
+}
+
+public function createCoupon()
+{
+    return view('admin.coupons.create');
+}
+
+public function storeCoupon(Request $request)
+{
+    $request->validate([
+        'code'              => 'required|string|max:50|unique:coupons,code',
+        'type'              => 'required|in:percent,fixed',
+        'value'             => 'required|numeric|min:0.01',
+        'min_order_amount'  => 'nullable|numeric|min:0',
+        'usage_limit'       => 'nullable|integer|min:1',
+        'expires_at'        => 'nullable|date',
+    ]);
+
+    Coupon::create([
+        'code'             => strtoupper($request->code),
+        'type'             => $request->type,
+        'value'            => $request->value,
+        'min_order_amount' => $request->min_order_amount ?? 0,
+        'usage_limit'      => $request->usage_limit,
+        'active'           => $request->boolean('active', true),
+        'expires_at'       => $request->expires_at,
+    ]);
+
+    return redirect('/admin/coupons')->with('success', 'Coupon created.');
+}
+
+public function toggleCoupon($id)
+{
+    $coupon = Coupon::findOrFail($id);
+    $coupon->update(['active' => !$coupon->active]);
+    return redirect('/admin/coupons')->with('success', 'Coupon updated.');
+}
+
+public function deleteCoupon($id)
+{
+    Coupon::findOrFail($id)->delete();
+    return redirect('/admin/coupons')->with('success', 'Coupon deleted.');
+}
 
 public function reports()
 {

@@ -30,6 +30,13 @@
     if ($detailBase === 'collaboration') {
         $catUrl = url('/collaboration');
     }
+
+    // Reviews only apply to catalog products, not one-off collaboration inquiry items
+    // (collaboration IDs live in a separate table/id-space from products).
+    $reviews = $detailBase === 'product' ? ($reviews ?? collect()) : collect();
+    $reviewCount = $detailBase === 'product' ? ($reviewCount ?? 0) : 0;
+    $avgRating = $detailBase === 'product' ? ($avgRating ?? null) : null;
+    $userReview = $detailBase === 'product' ? ($userReview ?? null) : null;
 @endphp
 
 @push('meta')
@@ -38,6 +45,45 @@
 <meta property="og:title" content="{{ $product->title }} — Imprint Customs">
 <meta property="og:image" content="{{ \Illuminate\Support\Str::startsWith($gallery[0] ?? '', ['http','/']) ? ($gallery[0] ?? '') : asset($gallery[0] ?? 'logoic.png') }}">
 <meta property="og:url" content="{{ url('/product/'.$product->id) }}">
+<link rel="canonical" href="{{ url('/product/'.$product->id) }}">
+@verbatim
+<script type="application/ld+json">
+@endverbatim
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'Product',
+    'name' => $product->title,
+    'description' => \Illuminate\Support\Str::limit(strip_tags($product->description ?? ''), 200),
+    'image' => \Illuminate\Support\Str::startsWith($gallery[0] ?? '', ['http','/']) ? url($gallery[0] ?? '') : asset($gallery[0] ?? 'logoic.png'),
+    'sku' => $product->product_code ?? '',
+    'brand' => ['@type' => 'Brand', 'name' => 'Imprint Customs'],
+    'offers' => [
+        '@type' => 'Offer',
+        'url' => url('/product/'.$product->id),
+        'priceCurrency' => 'PHP',
+        'price' => $hasPrice ? number_format((float)$product->price, 2, '.', '') : '0',
+        'availability' => 'https://schema.org/InStock',
+        'seller' => ['@type' => 'Organization', 'name' => 'Imprint Customs']
+    ]
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+@verbatim
+</script>
+@endverbatim
+@verbatim
+<script type="application/ld+json">
+@endverbatim
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => array_filter([
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => url('/')],
+        $cat ? ['@type' => 'ListItem', 'position' => 2, 'name' => $cat, 'item' => $catUrl] : null,
+        ['@type' => 'ListItem', 'position' => $cat ? 3 : 2, 'name' => $product->title]
+    ])
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+@verbatim
+</script>
+@endverbatim
 @endpush
 
 @push('styles')
@@ -80,6 +126,38 @@
     .pd-note{font-size:.82rem;color:#999;line-height:1.6}
     .pd-note a{color:var(--gold);text-decoration:none;font-weight:600}
 
+    /* image zoom */
+    .pd-main{cursor:zoom-in;position:relative;overflow:hidden}
+    .pd-main img{transition:transform .3s ease}
+    .pd-main.zoomed{cursor:zoom-out}
+    .pd-main.zoomed img{transform:scale(2)}
+
+    /* info tabs */
+    .pd-tabs{margin-top:28px;border-top:1px solid var(--line);padding-top:4px}
+    .pd-tab-head{display:flex;justify-content:space-between;align-items:center;padding:14px 0;cursor:pointer;font-size:.9rem;font-weight:700;color:#333;border-bottom:1px solid var(--line)}
+    .pd-tab-head:hover{color:var(--gold)}
+    .pd-tab-tog{font-size:1.2rem;transition:transform .3s;color:#999}
+    .pd-tab-item.open .pd-tab-tog{transform:rotate(45deg)}
+    .pd-tab-body{max-height:0;overflow:hidden;transition:max-height .4s ease;font-size:.88rem;color:#555;line-height:1.7}
+    .pd-tab-item.open .pd-tab-body{max-height:400px;padding-bottom:14px}
+
+    /* share */
+    .pd-share{display:flex;gap:10px;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+    .pd-share-label{font-size:.75rem;letter-spacing:1px;text-transform:uppercase;color:#999;font-weight:600}
+    .pd-share a{width:34px;height:34px;border-radius:50%;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px;transition:background .2s,transform .2s;color:#555}
+    .pd-share a:hover{background:#e8e4dd;transform:scale(1.1)}
+
+    /* sticky mobile bar */
+    .pd-sticky-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px;z-index:800;box-shadow:0 -4px 16px rgba(0,0,0,.08);align-items:center;gap:14px}
+    .pd-sticky-bar .sticky-info{flex:1;min-width:0}
+    .pd-sticky-bar .sticky-title{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pd-sticky-bar .sticky-price{font-size:.9rem;font-weight:800;color:var(--gold)}
+    .pd-sticky-bar .btn-primary{padding:12px 24px;font-size:13px;white-space:nowrap}
+    @media(max-width:850px){
+        .pd-sticky-bar{display:flex}
+        .pd-wrap{margin-bottom:80px}
+    }
+
     /* related */
     .pd-related{max-width:1200px;margin:0 auto 90px;padding:0 40px}
     .pd-related h2{font-size:1.5rem;font-weight:800;margin-bottom:24px;text-align:center}
@@ -97,6 +175,40 @@
         .pd-title{font-size:1.7rem}
         .pd-related{padding:0 24px}
         .pd-related-grid{grid-template-columns:1fr 1fr;gap:16px}
+    }
+
+    /* reviews */
+    .pd-rating-summary{display:flex;align-items:center;gap:8px;text-decoration:none;color:#555;font-size:.85rem;margin-bottom:14px}
+    .pd-stars{color:#d4a531;font-size:1rem;letter-spacing:1px}
+    .pd-reviews{max-width:1200px;margin:0 auto 90px;padding:0 40px}
+    .pd-reviews h2{font-size:1.5rem;font-weight:800;margin-bottom:24px}
+    .pd-reviews-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:48px;align-items:start}
+    .pdr-summary{background:var(--bg-soft);border-radius:20px;padding:28px}
+    .pdr-avg{font-size:2.6rem;font-weight:800}
+    .pdr-summary .pd-stars{font-size:1.3rem}
+    .pdr-count{color:#777;font-size:.85rem;margin-top:6px}
+    .pdr-list{display:flex;flex-direction:column;gap:20px}
+    .pdr-item{border-bottom:1px solid var(--line);padding-bottom:18px}
+    .pdr-item .pd-stars{font-size:.9rem}
+    .pdr-name{font-weight:700;font-size:.92rem;margin-top:6px}
+    .pdr-date{color:#999;font-size:.78rem;margin-left:8px;font-weight:400}
+    .pdr-comment{font-size:.9rem;color:#444;line-height:1.6;margin-top:6px}
+    .pdr-empty{color:#888;font-size:.9rem}
+    .pdr-form{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+    .pdr-form h3{font-size:1rem;font-weight:700;margin-bottom:14px}
+    .pdr-star-input{display:flex;gap:6px;margin-bottom:16px;font-size:1.6rem}
+    .pdr-star-input button{background:none;border:none;cursor:pointer;color:#ddd;padding:0;line-height:1;transition:color .1s}
+    .pdr-star-input button.active{color:#d4a531}
+    .pdr-form textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;font-family:var(--font);resize:vertical;min-height:90px;margin-bottom:14px}
+    .pdr-form textarea:focus{outline:none;border-color:var(--gold)}
+    .pdr-status{background:#ecfdf5;color:#166534;border:1px solid #a7f3d0;padding:10px 16px;border-radius:12px;font-size:.85rem;margin-bottom:16px}
+    .pdr-errors{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:10px 16px;border-radius:12px;font-size:.85rem;margin-bottom:16px}
+    .pdr-login-note{font-size:.88rem;color:#666}
+    .pdr-login-note a{color:var(--gold);font-weight:700;text-decoration:none}
+
+    @media(max-width:850px){
+        .pd-reviews{padding:0 24px}
+        .pd-reviews-layout{grid-template-columns:1fr;gap:28px}
     }
 </style>
 @endpush
@@ -132,6 +244,16 @@
         <div class="pd-info">
             @if($cat)<div class="pd-cat">{{ $cat }}</div>@endif
             <h1 class="pd-title">{{ $product->title }}</h1>
+            @if($detailBase === 'product')
+                <a href="#pdReviews" class="pd-rating-summary">
+                    <span class="pd-stars">{!! str_repeat('★', round($avgRating ?? 0)) . str_repeat('☆', 5 - round($avgRating ?? 0)) !!}</span>
+                    @if($reviewCount)
+                        <span>{{ $avgRating }} ({{ $reviewCount }} {{ \Illuminate\Support\Str::plural('review', $reviewCount) }})</span>
+                    @else
+                        <span>No reviews yet</span>
+                    @endif
+                </a>
+            @endif
             <div class="pd-price">{{ $priceLabel }}</div>
 
             @if(!empty($product->description))
@@ -163,6 +285,12 @@
             @endif
 
             <div class="pd-actions">
+                <button class="btn-outline" id="pdWishlistBtn"
+                    data-id="{{ $product->id }}"
+                    data-title="{{ $product->title }}"
+                    data-price="{{ $product->price ?? '' }}"
+                    data-image="{{ $imgUrl($gallery[0]) }}"
+                    style="cursor:pointer">🤍 Save to Wishlist</button>
                 <a class="{{ $inquireOnly ? 'btn-primary' : 'btn-outline' }}" href="mailto:sales@imprintcustoms.ph?subject={{ $subject }}">{{ $inquireOnly ? 'Inquire to Order' : 'Inquire About This Item' }}</a>
                 <a class="btn-gold" href="{{ url('/customize') }}">Customize Your Own</a>
             </div>
@@ -171,9 +299,116 @@
                 Questions? Call or Viber <a href="tel:+639171336688">0917-133-6688</a>
                 or message us on <a href="https://www.facebook.com/imprintcustomsph" target="_blank">Facebook</a>.
             </p>
+
+            <div class="pd-tabs">
+                <div class="pd-tab-item">
+                    <div class="pd-tab-head">Shipping & Delivery <span class="pd-tab-tog">+</span></div>
+                    <div class="pd-tab-body">
+                        <p style="margin:10px 0 6px"><strong>Metro Manila:</strong> Lalamove (same-day / next-day)</p>
+                        <p style="margin:0 0 6px"><strong>Provincial:</strong> LBC or J&T (3–5 business days)</p>
+                        <p style="margin:0 0 6px"><strong>International:</strong> DHL (7–14 business days)</p>
+                        <p style="margin:0">Shipping fee is calculated based on weight and location. Our team will confirm the exact fee before payment.</p>
+                    </div>
+                </div>
+                <div class="pd-tab-item">
+                    <div class="pd-tab-head">Size Guide <span class="pd-tab-tog">+</span></div>
+                    <div class="pd-tab-body">
+                        <p style="margin:10px 0 6px">Refer to our <a href="{{ url('/sizechart') }}" style="color:var(--gold);font-weight:600">Size Chart page</a> for detailed measurements across all garment types.</p>
+                        <p style="margin:0">Tip: Measure a garment you already own and compare to our chart for the best fit.</p>
+                    </div>
+                </div>
+                <div class="pd-tab-item">
+                    <div class="pd-tab-head">Returns & Exchanges <span class="pd-tab-tog">+</span></div>
+                    <div class="pd-tab-body">
+                        <p style="margin:10px 0 6px">We accept returns/exchanges for manufacturing defects within 7 days of delivery. Items must be unworn and unwashed.</p>
+                        <p style="margin:0">Contact us at <a href="mailto:sales@imprintcustoms.ph" style="color:var(--gold);font-weight:600">sales@imprintcustoms.ph</a> with your order number and photos of the issue.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pd-share">
+                <span class="pd-share-label">Share</span>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url('/product/'.$product->id)) }}" target="_blank" title="Share on Facebook">f</a>
+                <a href="https://twitter.com/intent/tweet?text={{ urlencode($product->title.' — Imprint Customs') }}&url={{ urlencode(url('/product/'.$product->id)) }}" target="_blank" title="Share on X">X</a>
+                <a href="#" id="copyLinkBtn" title="Copy link">&#128279;</a>
+            </div>
         </div>
     </div>
 </div>
+
+@if($detailBase === 'product')
+<div class="pd-reviews" id="pdReviews">
+    <h2>Customer Reviews</h2>
+    <div class="pd-reviews-layout">
+        <div class="pdr-summary">
+            <div class="pdr-avg">{{ $avgRating ?? '—' }}</div>
+            <div class="pd-stars">{!! str_repeat('★', round($avgRating ?? 0)) . str_repeat('☆', 5 - round($avgRating ?? 0)) !!}</div>
+            <div class="pdr-count">Based on {{ $reviewCount }} {{ \Illuminate\Support\Str::plural('review', $reviewCount) }}</div>
+
+            @if (session('status') === 'review-submitted')
+                <div class="pdr-status" style="margin-top:18px">Thanks! Your review has been posted.</div>
+            @endif
+
+            @if ($errors->any())
+                <div class="pdr-errors" style="margin-top:18px">
+                    @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
+                </div>
+            @endif
+
+            @auth
+                @if ($userReview)
+                    <p class="pdr-login-note" style="margin-top:18px">You've already reviewed this product. Thanks for sharing your feedback!</p>
+                @else
+                    <form class="pdr-form" method="POST" action="{{ route('reviews.store', $product->id) }}">
+                        @csrf
+                        <h3>Write a Review</h3>
+                        <input type="hidden" name="rating" id="pdrRatingInput" value="0">
+                        <div class="pdr-star-input" id="pdrStarInput">
+                            @for ($i = 1; $i <= 5; $i++)
+                                <button type="button" data-star="{{ $i }}">★</button>
+                            @endfor
+                        </div>
+                        <textarea name="comment" placeholder="Share your thoughts about this product (optional)">{{ old('comment') }}</textarea>
+                        <button type="submit" class="btn-primary">Submit Review</button>
+                    </form>
+                @endif
+            @else
+                <p class="pdr-login-note" style="margin-top:18px"><a href="{{ route('login') }}">Log in</a> to write a review.</p>
+            @endauth
+        </div>
+
+        <div class="pdr-list">
+            @forelse ($reviews as $rev)
+                <div class="pdr-item">
+                    <div class="pd-stars">{!! str_repeat('★', $rev->rating) . str_repeat('☆', 5 - $rev->rating) !!}</div>
+                    <div class="pdr-name">{{ $rev->reviewer_name }}<span class="pdr-date">{{ \Illuminate\Support\Carbon::parse($rev->created_at)->format('M d, Y') }}</span></div>
+                    @if ($rev->comment)
+                        <div class="pdr-comment">{{ $rev->comment }}</div>
+                    @endif
+                </div>
+            @empty
+                <p class="pdr-empty">No reviews yet — be the first to share your thoughts!</p>
+            @endforelse
+        </div>
+    </div>
+</div>
+@endif
+
+@if($hasPrice && !$inquireOnly)
+<div class="pd-sticky-bar" id="pdStickyBar">
+    <div class="sticky-info">
+        <div class="sticky-title">{{ $product->title }}</div>
+        <div class="sticky-price">{{ $priceLabel }}</div>
+    </div>
+    <button class="btn-primary" id="stickyAddBtn"
+            data-id="{{ $product->id }}"
+            data-title="{{ $product->title }}"
+            data-price="{{ $product->price }}"
+            data-image="{{ $imgUrl($gallery[0]) }}">Add to Cart</button>
+</div>
+@endif
 
 @if($related->isNotEmpty())
 <div class="pd-related">
@@ -193,19 +428,64 @@
 </div>
 @endif
 
+<!-- Recently Viewed -->
+<div class="pd-related" id="recentlyViewed" style="display:none">
+    <h2>Recently Viewed</h2>
+    <div class="pd-related-grid" id="recentlyViewedGrid"></div>
+</div>
+
 @endsection
 
 @push('scripts')
 <script>
+// Track recently viewed products
+(function(){
+    const KEY = 'ic_recently_viewed';
+    const MAX = 8;
+    try {
+        let items = JSON.parse(localStorage.getItem(KEY)) || [];
+        const current = {
+            id: '{{ $product->id }}',
+            title: {!! json_encode($product->title) !!},
+            price: '{{ $priceLabel }}',
+            image: '{{ $imgUrl($gallery[0]) }}'
+        };
+        items = items.filter(i => String(i.id) !== String(current.id));
+        items.unshift(current);
+        if (items.length > MAX) items = items.slice(0, MAX);
+        localStorage.setItem(KEY, JSON.stringify(items));
+    } catch(e){}
+})();
+
 (function(){
     const main = document.getElementById('pdMainImg');
+    const mainWrap = main ? main.closest('.pd-main') : null;
+
+    // Thumbnail gallery
     document.querySelectorAll('.pd-thumb').forEach(t => {
         t.addEventListener('click', () => {
             document.querySelectorAll('.pd-thumb').forEach(x => x.classList.remove('active'));
             t.classList.add('active');
             main.src = t.getAttribute('data-full');
+            if (mainWrap) mainWrap.classList.remove('zoomed');
         });
     });
+
+    // Image zoom on click
+    if (mainWrap) {
+        mainWrap.addEventListener('click', () => mainWrap.classList.toggle('zoomed'));
+        mainWrap.addEventListener('mousemove', e => {
+            if (!mainWrap.classList.contains('zoomed')) return;
+            const rect = mainWrap.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            main.style.transformOrigin = x + '% ' + y + '%';
+        });
+        mainWrap.addEventListener('mouseleave', () => {
+            mainWrap.classList.remove('zoomed');
+            main.style.transformOrigin = 'center center';
+        });
+    }
 
     // Quantity stepper + Add to Cart
     const qtyInput = document.getElementById('pdQty');
@@ -225,10 +505,109 @@
                 price: addBtn.dataset.price,
                 image: addBtn.dataset.image
             }, parseInt(qtyInput.value) || 1);
+            if (window.showCartToast) window.showCartToast(addBtn.dataset.title);
             const orig = addBtn.textContent;
             addBtn.textContent = 'Added ✓';
             addBtn.classList.add('added');
             setTimeout(() => { addBtn.textContent = orig; addBtn.classList.remove('added'); }, 1400);
+        });
+    }
+
+    // Sticky mobile add-to-cart bar
+    const stickyBar = document.getElementById('pdStickyBar');
+    const stickyBtn = document.getElementById('stickyAddBtn');
+    if (stickyBar && addBtn) {
+        const observer = new IntersectionObserver(entries => {
+            stickyBar.style.display = entries[0].isIntersecting ? 'none' : 'flex';
+        }, { threshold: 0 });
+        observer.observe(addBtn.closest('.pd-buy'));
+    }
+    if (stickyBtn && window.ICCart) {
+        stickyBtn.addEventListener('click', () => {
+            window.ICCart.add({
+                id: stickyBtn.dataset.id,
+                title: stickyBtn.dataset.title,
+                price: stickyBtn.dataset.price,
+                image: stickyBtn.dataset.image
+            }, 1);
+            if (window.showCartToast) window.showCartToast(stickyBtn.dataset.title);
+            const orig = stickyBtn.textContent;
+            stickyBtn.textContent = 'Added ✓';
+            stickyBtn.classList.add('added');
+            setTimeout(() => { stickyBtn.textContent = orig; stickyBtn.classList.remove('added'); }, 1400);
+        });
+    }
+
+    // Info tabs accordion
+    document.querySelectorAll('.pd-tab-head').forEach(h => {
+        h.addEventListener('click', () => {
+            const item = h.closest('.pd-tab-item');
+            const wasOpen = item.classList.contains('open');
+            document.querySelectorAll('.pd-tab-item.open').forEach(i => i.classList.remove('open'));
+            if (!wasOpen) item.classList.add('open');
+        });
+    });
+
+    // Copy link button
+    const copyBtn = document.getElementById('copyLinkBtn');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', e => {
+            e.preventDefault();
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                copyBtn.textContent = '✓';
+                setTimeout(() => { copyBtn.textContent = '🔗'; }, 1500);
+            });
+        });
+    }
+
+    // Wishlist button on product detail
+    const wlBtn = document.getElementById('pdWishlistBtn');
+    if (wlBtn && window.ICWishlist) {
+        const isWished = window.ICWishlist.has(wlBtn.dataset.id);
+        if (isWished) { wlBtn.innerHTML = '❤️ Saved to Wishlist'; wlBtn.style.borderColor = '#e53e3e'; wlBtn.style.color = '#e53e3e'; }
+        wlBtn.addEventListener('click', () => {
+            const added = window.ICWishlist.toggle({id:wlBtn.dataset.id, title:wlBtn.dataset.title, price:wlBtn.dataset.price, image:wlBtn.dataset.image});
+            wlBtn.innerHTML = added ? '❤️ Saved to Wishlist' : '🤍 Save to Wishlist';
+            wlBtn.style.borderColor = added ? '#e53e3e' : '';
+            wlBtn.style.color = added ? '#e53e3e' : '';
+            window.showCartToast(added ? 'Added to wishlist' : 'Removed from wishlist');
+        });
+    }
+
+    // Render recently viewed
+    try {
+        const items = JSON.parse(localStorage.getItem('ic_recently_viewed')) || [];
+        const currentId = '{{ $product->id }}';
+        const others = items.filter(i => String(i.id) !== currentId).slice(0, 4);
+        if (others.length > 1) {
+            const wrap = document.getElementById('recentlyViewed');
+            const grid = document.getElementById('recentlyViewedGrid');
+            const esc = s => !s ? '' : String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+            grid.innerHTML = others.map(i => `
+                <a href="/product/${i.id}" class="rel-card">
+                    <img class="rel-img" src="${i.image}" alt="${esc(i.title)}" onerror="this.src='https://placehold.co/400x400/eee/aaa?text=IC'">
+                    <div class="rel-info"><div class="rel-title">${esc(i.title)}</div><div class="rel-price">${esc(i.price)}</div></div>
+                </a>`).join('');
+            wrap.style.display = 'block';
+        }
+    } catch(e){}
+
+    // Star rating input for the review form
+    const starWrap = document.getElementById('pdrStarInput');
+    const ratingInput = document.getElementById('pdrRatingInput');
+    if (starWrap && ratingInput) {
+        const stars = Array.from(starWrap.querySelectorAll('button'));
+        function paint(n){ stars.forEach(s => s.classList.toggle('active', Number(s.dataset.star) <= n)); }
+        stars.forEach(s => {
+            s.addEventListener('mouseenter', () => paint(Number(s.dataset.star)));
+            s.addEventListener('click', () => { ratingInput.value = s.dataset.star; paint(Number(s.dataset.star)); });
+        });
+        starWrap.addEventListener('mouseleave', () => paint(Number(ratingInput.value) || 0));
+        starWrap.closest('form').addEventListener('submit', e => {
+            if (!Number(ratingInput.value)) {
+                e.preventDefault();
+                alert('Please select a star rating before submitting.');
+            }
         });
     }
 })();

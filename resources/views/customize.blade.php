@@ -18,9 +18,12 @@
     <meta name="twitter:title" content="Customize Your Merch — Imprint Customs">
     <meta name="twitter:description" content="Design your own custom merch online, then send it to us for a free quote.">
     <meta name="twitter:image" content="{{ asset('RTC01447.jpg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         *{margin:0;padding:0;box-sizing:border-box}
-        body{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;background:#fff;color:#111;overflow-x:hidden}
+        body{font-family:'Inter','Helvetica Neue',Helvetica,Arial,sans-serif;background:#fff;color:#111;overflow-x:hidden}
         .header{position:sticky;top:0;z-index:1000;background:#000;border-bottom:1px solid #1a1a1a}
         .header-inner{max-width:1400px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
         .logo{flex-shrink:0;text-decoration:none}

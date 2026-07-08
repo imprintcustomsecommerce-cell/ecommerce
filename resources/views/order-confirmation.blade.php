@@ -10,7 +10,8 @@
 <style>
     .oc-wrap{max-width:760px;margin:40px auto 90px;padding:0 24px}
     .oc-head{text-align:center;margin-bottom:32px}
-    .oc-check{width:64px;height:64px;border-radius:50%;background:#ecfdf3;color:#166534;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 18px}
+    .oc-check{width:64px;height:64px;border-radius:50%;background:#ecfdf3;color:#166534;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 18px;animation:popIn .5s ease}
+    @keyframes popIn{0%{transform:scale(0);opacity:0}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
     .oc-head h1{font-size:1.8rem;font-weight:800;margin-bottom:8px}
     .oc-head p{color:#666;line-height:1.6}
     .oc-num{display:inline-block;background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-weight:800;letter-spacing:1px;margin-top:12px}
@@ -27,6 +28,21 @@
     .oc-actions{text-align:center;margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
     .btn-outline{display:inline-block;background:#fff;color:#111;text-decoration:none;font-size:15px;font-weight:600;padding:14px 28px;border-radius:48px;border:1px solid #ddd;transition:all .2s}
     .btn-outline:hover{border-color:#111}
+
+    /* Copy button */
+    .oc-copy{background:none;border:none;cursor:pointer;font-size:14px;margin-left:8px;color:var(--gold);font-weight:600;vertical-align:middle}
+    .oc-copy:hover{text-decoration:underline}
+
+    /* What's Next */
+    .oc-next{margin-top:28px;padding:24px;border:1px solid var(--line);border-radius:18px}
+    .oc-next h3{font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:16px}
+    .oc-steps{display:flex;flex-direction:column;gap:14px}
+    .oc-step{display:flex;gap:14px;align-items:flex-start;font-size:.9rem;color:#444;line-height:1.6}
+    .oc-step-num{width:28px;height:28px;border-radius:50%;background:var(--bg-soft);font-weight:800;font-size:.75rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--gold)}
+
+    /* Confetti */
+    .confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;top:-10px;animation:confFall 3s ease-in forwards;pointer-events:none;z-index:9999}
+    @keyframes confFall{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(100vh) rotate(720deg)}}
 </style>
 @endpush
 
@@ -37,7 +53,7 @@
         <div class="oc-check">✓</div>
         <h1>Thank you for your order!</h1>
         <p>We've received your order and emailed a copy to <b>{{ $order->customer_email }}</b>.<br>Our team will reach out shortly to confirm details, shipping fee, and payment.</p>
-        <div class="oc-num">Order {{ $order->order_number }}</div>
+        <div class="oc-num">Order {{ $order->order_number }} <button class="oc-copy" id="copyOrder" title="Copy order number">📋</button></div>
     </div>
 
     <div class="oc-card">
@@ -48,6 +64,9 @@
                 <span>{{ $peso($it->total) }}</span>
             </div>
         @endforeach
+        @if(!empty($order->coupon_code) && $order->discount_amount > 0)
+            <div class="oc-item" style="color:#166534"><span class="nm">Coupon ({{ $order->coupon_code }})</span><span>-{{ $peso($order->discount_amount) }}</span></div>
+        @endif
         <div class="oc-item"><span class="nm">Shipping</span><span class="q">Calculated after confirmation</span></div>
         <div class="oc-total"><span>Total</span><span>{{ $peso($order->total) }}</span></div>
     </div>
@@ -60,6 +79,15 @@
         @if($order->notes)<p style="margin-top:10px;color:#666"><b>Notes:</b> {{ $order->notes }}</p>@endif
     </div>
 
+    <div class="oc-next">
+        <h3>What's Next?</h3>
+        <div class="oc-steps">
+            <div class="oc-step"><div class="oc-step-num">1</div><div>Our team will review your order and reach out via phone/email to confirm details and shipping fee.</div></div>
+            <div class="oc-step"><div class="oc-step-num">2</div><div>Once confirmed, we'll send payment instructions (GCash, BPI, BDO, or COD if available in your area).</div></div>
+            <div class="oc-step"><div class="oc-step-num">3</div><div>Your order will be packed and shipped within 1–3 business days after payment confirmation.</div></div>
+        </div>
+    </div>
+
     <div class="oc-actions">
         <a href="{{ url('/apparel') }}" class="btn-primary">Continue Shopping</a>
         <a href="tel:+639171336688" class="btn-outline">Call / Viber Us</a>
@@ -67,3 +95,29 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+(function(){
+    // Copy order number
+    document.getElementById('copyOrder').addEventListener('click', function(){
+        navigator.clipboard.writeText('{{ $order->order_number }}').then(()=>{
+            this.textContent='✓'; setTimeout(()=>{ this.textContent='📋'; },1500);
+        });
+    });
+
+    // Confetti burst
+    const colors = ['#a57c4c','#f4d03f','#e74c3c','#3498db','#2ecc71','#9b59b6'];
+    for(let i=0;i<40;i++){
+        const el = document.createElement('div');
+        el.className='confetti-piece';
+        el.style.left = Math.random()*100+'vw';
+        el.style.background = colors[Math.floor(Math.random()*colors.length)];
+        el.style.animationDelay = Math.random()*1.5+'s';
+        el.style.animationDuration = (2+Math.random()*2)+'s';
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(), 5000);
+    }
+})();
+</script>
+@endpush

@@ -28,6 +28,24 @@
     .note{background:#fef9f0;border-left:4px solid var(--gold);padding:16px 20px;border-radius:0 12px 12px 0;font-size:.9rem;color:#555;line-height:1.7;margin-top:28px}
     .note strong{color:var(--gold)}
     .note a{color:var(--gold);font-weight:600;text-decoration:none}
+
+    /* size finder */
+    .size-finder{background:linear-gradient(135deg,#f8f6f3,#fff);border:2px solid #f0ece4;border-radius:20px;padding:28px;margin-bottom:40px}
+    .size-finder h3{font-size:1.1rem;font-weight:700;margin-bottom:4px}
+    .size-finder p{font-size:.85rem;color:#666;margin-bottom:18px}
+    .sf-row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+    .sf-field{flex:1;min-width:120px}
+    .sf-field label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#888;margin-bottom:6px}
+    .sf-field input,.sf-field select{width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;font-family:var(--font)}
+    .sf-field input:focus,.sf-field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(165,124,76,.12)}
+    .sf-result{margin-top:16px;padding:12px 18px;border-radius:12px;font-size:.92rem;font-weight:600;display:none}
+    .sf-result.show{display:block}
+    .sf-result.match{background:#ecfdf3;color:#166534;border:1px solid #bbf7d0}
+    .sf-result.no-match{background:#fef9f0;color:#92400e;border:1px solid #fde68a}
+
+    /* highlight row */
+    tr.highlight td{background:#f0ece4!important;font-weight:700}
+
     @media(max-width:900px){.size-section{padding:0 24px}}
 </style>
 @endpush
@@ -39,6 +57,28 @@
 </div>
 
 <div class="size-section">
+
+    <div class="size-finder">
+        <h3>Find Your Size</h3>
+        <p>Enter your chest measurement (in inches, garment laid flat) and we'll highlight your recommended size.</p>
+        <div class="sf-row">
+            <div class="sf-field">
+                <label>Garment Type</label>
+                <select id="sfType">
+                    <option value="longsleeve">Full Sub Longsleeves</option>
+                    <option value="jersey">Basketball Jersey</option>
+                    <option value="cotton">Cotton Tees</option>
+                    <option value="oversized">Oversized Cotton Tees</option>
+                    <option value="hoodie">Hoodie</option>
+                </select>
+            </div>
+            <div class="sf-field">
+                <label>Your Chest / Width (inches)</label>
+                <input type="number" id="sfChest" placeholder="e.g. 20" min="14" max="35" step="0.5">
+            </div>
+        </div>
+        <div class="sf-result" id="sfResult"></div>
+    </div>
 
     <div class="tabs">
         <button class="tab-btn active" data-tab="longsleeve">Full Sublimation Longsleeves</button>
@@ -172,5 +212,50 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
         document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
     });
 });
+
+// Size finder
+const sizeData = {
+    longsleeve: [{s:'3XS',c:17},{s:'2XS',c:18},{s:'XS',c:19},{s:'Small',c:19.5},{s:'Medium',c:20},{s:'Large',c:21},{s:'XL',c:22},{s:'2XL',c:23},{s:'3XL',c:24},{s:'4XL',c:25},{s:'5XL',c:26},{s:'6XL',c:27}],
+    jersey: [{s:'S',c:18.5},{s:'M',c:20},{s:'L',c:21.5},{s:'XL',c:22},{s:'2XL',c:23},{s:'3XL',c:24},{s:'4XL',c:25},{s:'5XL',c:26}],
+    cotton: [{s:'XS',c:18},{s:'S',c:19},{s:'M',c:20},{s:'L',c:21.5},{s:'XL',c:22},{s:'2XL',c:23}],
+    oversized: [{s:'XS',c:22},{s:'S',c:23},{s:'M',c:24},{s:'L',c:25},{s:'XL',c:26},{s:'2XL',c:27},{s:'3XL',c:28}],
+    hoodie: [{s:'XS',c:18},{s:'Small',c:19},{s:'Medium',c:20},{s:'Large',c:21.5},{s:'XL',c:22},{s:'2XL',c:23},{s:'3XL',c:24},{s:'4XL',c:24.5},{s:'5XL',c:25},{s:'6XL',c:26}]
+};
+
+function findSize(){
+    const type = document.getElementById('sfType').value;
+    const chest = parseFloat(document.getElementById('sfChest').value);
+    const result = document.getElementById('sfResult');
+    document.querySelectorAll('tr.highlight').forEach(r=>r.classList.remove('highlight'));
+
+    if(!chest||isNaN(chest)){result.className='sf-result';return;}
+
+    const sizes = sizeData[type];
+    let best = null;
+    for(let i=0;i<sizes.length;i++){
+        if(chest <= sizes[i].c){best=sizes[i];break;}
+    }
+    if(!best) best = sizes[sizes.length-1];
+
+    result.className='sf-result show match';
+    result.textContent=`Recommended size: ${best.s} (chest ${best.c}″). If between sizes, we suggest sizing up.`;
+
+    // switch tab and highlight
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    const tabBtn=document.querySelector(`.tab-btn[data-tab="${type}"]`);
+    if(tabBtn)tabBtn.classList.add('active');
+    const panel=document.getElementById('tab-'+type);
+    if(panel){
+        panel.classList.add('active');
+        const rows=panel.querySelectorAll('tbody tr');
+        rows.forEach(row=>{
+            if(row.querySelector('td')&&row.querySelector('td').textContent.trim()===best.s) row.classList.add('highlight');
+        });
+    }
+}
+
+document.getElementById('sfChest').addEventListener('input', findSize);
+document.getElementById('sfType').addEventListener('change', findSize);
 </script>
 @endpush

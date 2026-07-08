@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\FeaturedProductsController;
 use App\Http\Controllers\CollaborationController; 
@@ -10,18 +9,23 @@ use App\Http\Controllers\AccessoriesController;
 use App\Http\Controllers\ApparelController;
 use App\Http\Controllers\DesignRequestController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\CouponController;
 
 use App\Http\Controllers\admin\AdminController;
 use App\Http\Controllers\admin\AdminAuthController;
 use App\Http\Middleware\AdminMiddleware;
 
 Route::get('/', function () {
-    return Inertia::render('Welcome');
+    return view('app');
 })->name('home');
 
 // Product routes
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
+Route::post('/product/{id}/reviews', [ReviewController::class, 'store'])
+    ->middleware(['auth', 'throttle:10,1'])
+    ->name('reviews.store');
 
 // ============ API Routes (must come BEFORE web routes with parameters) ============
 Route::prefix('api')->group(function () {
@@ -35,6 +39,7 @@ Route::prefix('api')->group(function () {
 // ============ Web Routes (HTML pages) ============
 Route::get('/apparel', [ApparelController::class, 'index'])->name('apparel');
 Route::get('/accessories', [AccessoriesController::class, 'index'])->name('accessories');
+Route::get('/wishlist', fn() => view('wishlist'))->name('wishlist');
 Route::get('/faqs', fn() => view('faqs'))->name('faqs');
 Route::get('/sizechart', fn() => view('sizechart'))->name('sizechart');
 Route::get('/locations', fn() => view('locations'))->name('locations');
@@ -53,17 +58,26 @@ Route::get('/cart', [OrderController::class, 'cart'])->name('cart');
 Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [OrderController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/order/{orderNumber}', [OrderController::class, 'confirmation'])->name('order.confirmation');
+Route::post('/coupon/validate', [CouponController::class, 'validateCode'])
+    ->middleware('throttle:20,1')
+    ->name('coupon.validate');
 
 // ============ Admin authentication (public) ============
 Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
 Route::post('/admin/login', [AdminAuthController::class, 'login']);
 Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
-// Authentication routes
+// Customer account
 Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('Dashboard');
-    })->name('dashboard');
+    Route::get('account', function () {
+        $user = auth()->user();
+        $orders = DB::table('orders')
+            ->where('customer_email', $user->email)
+            ->orderByDesc('id')
+            ->get();
+
+        return view('account', compact('user', 'orders'));
+    })->name('account');
 });
 
 
@@ -71,6 +85,10 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(AdminMiddleware::class)->group(function () {
 
     Route::get('/dashboard', function () {
+        $totalProducts = DB::table('products')->count();
+        $totalCollaborations = DB::table('collaborations')->count();
+        $totalOrders = DB::table('orders')->count();
+        $pendingOrders = DB::table('orders')->where('status', 'pending')->count();
         $designRequests = DB::table('design_requests')->count();
         $newDesignRequests = DB::table('design_requests')->where('status', 'new')->count();
         $recentDesignRequests = DB::table('design_requests')
@@ -79,6 +97,10 @@ Route::middleware(AdminMiddleware::class)->group(function () {
             ->get();
 
         return view('admin.dashboard', compact(
+            'totalProducts',
+            'totalCollaborations',
+            'totalOrders',
+            'pendingOrders',
             'designRequests',
             'newDesignRequests',
             'recentDesignRequests'
@@ -103,6 +125,13 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     Route::post('/admin/orders/{id}/status', [AdminController::class, 'updateOrderStatus']);
     Route::get('/admin/reports', [AdminController::class, 'reports']);
 
+    // Coupons
+    Route::get('/admin/coupons', [AdminController::class, 'coupons']);
+    Route::get('/admin/coupons/create', [AdminController::class, 'createCoupon']);
+    Route::post('/admin/coupons/store', [AdminController::class, 'storeCoupon']);
+    Route::post('/admin/coupons/{id}/toggle', [AdminController::class, 'toggleCoupon']);
+    Route::delete('/admin/coupons/{id}', [AdminController::class, 'deleteCoupon']);
+
     // Design / quote requests
     Route::get('/admin/quotes', [DesignRequestController::class, 'index']);
     Route::post('/admin/quotes/{id}/status', [DesignRequestController::class, 'updateStatus']);
@@ -110,6 +139,29 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     // Account
     Route::get('/admin/password', [AdminAuthController::class, 'showChangePassword'])->name('admin.password');
     Route::post('/admin/password', [AdminAuthController::class, 'updatePassword']);
+});
+
+// Sitemap for SEO
+Route::get('/sitemap.xml', function () {
+    $urls = [
+        ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
+        ['loc' => url('/apparel'), 'priority' => '0.9', 'changefreq' => 'daily'],
+        ['loc' => url('/accessories'), 'priority' => '0.9', 'changefreq' => 'daily'],
+        ['loc' => url('/customized'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+        ['loc' => url('/collaboration'), 'priority' => '0.8', 'changefreq' => 'weekly'],
+        ['loc' => url('/sale'), 'priority' => '0.8', 'changefreq' => 'daily'],
+        ['loc' => url('/faqs'), 'priority' => '0.5', 'changefreq' => 'monthly'],
+        ['loc' => url('/sizechart'), 'priority' => '0.5', 'changefreq' => 'monthly'],
+        ['loc' => url('/locations'), 'priority' => '0.5', 'changefreq' => 'monthly'],
+        ['loc' => url('/about'), 'priority' => '0.5', 'changefreq' => 'monthly'],
+    ];
+
+    $products = DB::table('products')->select('id', 'created_at')->get();
+    foreach ($products as $p) {
+        $urls[] = ['loc' => url('/product/' . $p->id), 'priority' => '0.7', 'changefreq' => 'weekly', 'lastmod' => $p->created_at ? date('Y-m-d', strtotime($p->created_at)) : null];
+    }
+
+    return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
 });
 
 // Include additional route files

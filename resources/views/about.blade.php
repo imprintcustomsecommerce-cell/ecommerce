@@ -69,6 +69,16 @@
         .values-grid{grid-template-columns:1fr}
         .story-stats{gap:24px}
     }
+
+    /* scroll reveal */
+    .reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    .reveal-delay-1{transition-delay:.1s}
+    .reveal-delay-2{transition-delay:.2s}
+    .reveal-delay-3{transition-delay:.3s}
+
+    /* stat counter animation */
+    .stat-number{display:inline-block}
 </style>
 @endpush
 
@@ -80,7 +90,7 @@
     <p>We are a motorcycle and lifestyle apparel company driven by classic designs, quality prints, and top-of-line fabrics.</p>
 </div>
 
-<div class="story-section">
+<div class="story-section reveal">
     <div class="story-content">
         <div class="story-badge">Our Story</div>
         <h2>Born from Passion.<br>Built with Purpose.</h2>
@@ -112,17 +122,17 @@
         <h2>What We Stand For</h2>
         <p>Three things drive everything we make.</p>
         <div class="values-grid">
-            <div class="value-card">
+            <div class="value-card reveal reveal-delay-1">
                 <div class="value-icon">🎨</div>
                 <h3>Classic & Trendy Designs</h3>
                 <p>We balance timeless aesthetics with what's current — creating pieces that feel fresh today and still look good tomorrow.</p>
             </div>
-            <div class="value-card">
+            <div class="value-card reveal reveal-delay-2">
                 <div class="value-icon">🖨️</div>
                 <h3>Quality Print</h3>
                 <p>From sublimation to embroidery, every print method we use is selected for durability, vibrancy, and precision that holds wash after wash.</p>
             </div>
-            <div class="value-card">
+            <div class="value-card reveal reveal-delay-3">
                 <div class="value-icon">👕</div>
                 <h3>Top-of-Line Fabric</h3>
                 <p>Comfort and performance go hand in hand. We source fabrics that feel as good as they look — for everyday wear and active use.</p>
@@ -131,7 +141,7 @@
     </div>
 </div>
 
-<div class="services-section">
+<div class="services-section reveal">
     <h2>Our Printing Services</h2>
     <p class="sub">We offer seven different customization techniques to meet every need and budget.</p>
     <div class="services-grid">
@@ -155,3 +165,12 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+@endpush

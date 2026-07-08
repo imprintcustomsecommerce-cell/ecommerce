@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Coupon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -70,13 +71,25 @@ class OrderController extends Controller
             return response()->json(['ok' => false, 'message' => 'No valid items in your cart.'], 422);
         }
 
+        // Re-validate the coupon server-side — never trust the discount the client computed.
+        $couponCode = null;
+        $discount = 0;
+        if ($request->filled('coupon_code')) {
+            $coupon = Coupon::whereRaw('UPPER(code) = ?', [strtoupper($request->coupon_code)])->first();
+            if ($coupon && !$coupon->validationError($subtotal)) {
+                $couponCode = $coupon->code;
+                $discount = $coupon->discountFor($subtotal);
+                $coupon->increment('used_count');
+            }
+        }
+
         // Unique order number
         do {
             $orderNumber = 'IC' . date('ymd') . strtoupper(Str::random(4));
         } while (DB::table('orders')->where('order_number', $orderNumber)->exists());
 
         $shippingFee = 0; // arranged after checkout
-        $total = $subtotal + $shippingFee;
+        $total = max(0, $subtotal - $discount) + $shippingFee;
 
         $orderId = DB::table('orders')->insertGetId([
             'order_number'     => $orderNumber,
@@ -86,6 +99,8 @@ class OrderController extends Controller
             'shipping_address' => $request->shipping_address,
             'subtotal'         => $subtotal,
             'shipping_fee'     => $shippingFee,
+            'coupon_code'      => $couponCode,
+            'discount_amount'  => $discount,
             'total'            => $total,
             'payment_method'   => 'To be arranged',
             'payment_status'   => 'pending',
@@ -103,7 +118,7 @@ class OrderController extends Controller
         unset($li);
         DB::table('order_items')->insert($lineItems);
 
-        $this->sendOrderEmails($orderNumber, $request, $lineItems, $subtotal, $total);
+        $this->sendOrderEmails($orderNumber, $request, $lineItems, $subtotal, $total, $couponCode, $discount);
 
         return response()->json([
             'ok'           => true,
@@ -123,7 +138,7 @@ class OrderController extends Controller
         return view('order-confirmation', ['order' => $order, 'items' => $items]);
     }
 
-    private function sendOrderEmails($orderNumber, Request $request, array $lineItems, $subtotal, $total): void
+    private function sendOrderEmails($orderNumber, Request $request, array $lineItems, $subtotal, $total, $couponCode = null, $discount = 0): void
     {
         $teamEmail = config('mail.team_address', 'sales@imprintcustoms.ph');
 
@@ -136,6 +151,8 @@ class OrderController extends Controller
             'notes'       => $request->notes,
             'items'       => $lineItems,
             'subtotal'    => $subtotal,
+            'couponCode'  => $couponCode,
+            'discount'    => $discount,
             'total'       => $total,
             'adminUrl'    => url('/admin/orders'),
         ];

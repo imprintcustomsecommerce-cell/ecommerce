@@ -4,11 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#0a0a0a">
     <link rel="icon" type="image/png" href="{{ asset('logoic.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logoic.png') }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
     <title>@yield('title', 'Imprint Customs')</title>
     @stack('meta')
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://placehold.co">
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" as="style">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root{
@@ -28,6 +33,14 @@
         body{font-family:var(--font);background:#fff;color:var(--ink);overflow-x:hidden;line-height:1.5;-webkit-font-smoothing:antialiased}
         img{max-width:100%}
         a{color:inherit}
+
+        /* Accessibility: skip link */
+        .skip-link{position:absolute;top:-100%;left:50%;transform:translateX(-50%);background:var(--gold);color:#fff;padding:12px 24px;border-radius:0 0 12px 12px;font-weight:700;font-size:14px;z-index:10000;text-decoration:none;transition:top .2s}
+        .skip-link:focus{top:0}
+
+        /* Accessibility: focus styles */
+        :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+        button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
         /* ===== HEADER ===== */
         .ic-header{position:sticky;top:0;z-index:1000;background:var(--black);border-bottom:1px solid #1a1a1a}
@@ -129,6 +142,42 @@
         .ic-footer-socials a{color:#666;text-decoration:none;font-size:18px;transition:color .2s}
         .ic-footer-socials a:hover{color:#fff}
 
+        /* ===== ADD TO CART BUTTON (global) ===== */
+        .add-cart-btn{margin-top:12px;width:100%;padding:10px;background:#0a0a0a;color:#fff;border:none;border-radius:30px;font-size:.75rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .15s;font-family:var(--font)}
+        .add-cart-btn:hover{background:var(--gold);transform:translateY(-1px)}
+        .add-cart-btn.added{background:#166534}
+
+        /* ===== WISHLIST BUTTON ===== */
+        .wishlist-btn{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;z-index:4;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s,background .2s;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+        .product-card:hover .wishlist-btn,.wishlist-btn.active{opacity:1;transform:scale(1)}
+        @media(max-width:900px){.wishlist-btn{opacity:1;transform:scale(1)}}
+        .wishlist-btn.active{color:#e53e3e;background:#fff}
+        .wishlist-btn:hover{background:#fff;transform:scale(1.1)}
+
+        /* ===== FLOATING CHAT ===== */
+        .fab-chat{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:#0084FF;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,132,255,.4);z-index:900;transition:transform .2s,box-shadow .2s;text-decoration:none}
+        .fab-chat:hover{transform:scale(1.08);box-shadow:0 6px 24px rgba(0,132,255,.5)}
+        .fab-chat svg{width:26px;height:26px}
+
+        /* ===== CART TOAST ===== */
+        .ic-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120%);background:#0a0a0a;color:#fff;padding:14px 22px;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;z-index:5000;opacity:0;transition:transform .35s cubic-bezier(.2,.9,.4,1.05),opacity .3s;font-size:14px;font-weight:500;border:1px solid rgba(255,255,255,.08);white-space:nowrap}
+        .ic-toast.active{transform:translateX(-50%) translateY(0);opacity:1}
+        .ic-toast-icon{color:#22c55e;font-size:16px;font-weight:700}
+        .ic-toast-action{margin-left:8px;background:var(--gold);color:#fff;padding:5px 14px;border-radius:20px;text-decoration:none;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;transition:background .2s}
+        .ic-toast-action:hover{background:#8a6538}
+
+        /* ===== SCROLL PROGRESS ===== */
+        .scroll-progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);z-index:9999;width:0;transition:width .1s linear;pointer-events:none}
+
+        /* ===== PAGE FADE-IN ===== */
+        .ic-page-content{animation:fadeInUp .5s ease both}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+        /* ===== BACK TO TOP ===== */
+        .ic-back-top{position:fixed;bottom:90px;right:24px;width:42px;height:42px;border-radius:50%;background:#000;color:#fff;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;z-index:899;opacity:0;visibility:hidden;transform:translateY(8px);transition:all .25s;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+        .ic-back-top.visible{opacity:1;visibility:visible;transform:translateY(0)}
+        .ic-back-top:hover{background:var(--gold);transform:translateY(-2px)}
+
         /* ===== RESPONSIVE ===== */
         @media(max-width:980px){
             .ic-nav{display:none}
@@ -150,6 +199,7 @@
     @stack('styles')
 </head>
 <body>
+<a href="#main-content" class="skip-link">Skip to content</a>
 
 @php
     $isApparel = request()->is('apparel*');
@@ -159,7 +209,7 @@
     $isMore = request()->is('faqs*') || request()->is('sizechart*') || request()->is('locations*') || request()->is('sale*') || request()->is('about*');
 @endphp
 
-<header class="ic-header">
+<header class="ic-header" role="banner">
     <div class="ic-header-inner">
         <a class="ic-logo" href="{{ url('/') }}">
             <img src="{{ asset('IMPRINT CUSTOMS LOGO\'S 2.png') }}" alt="Imprint Customs" onerror="this.onerror=null;this.src='https://placehold.co/200x60/111/fff?text=IMPRINT+CUSTOMS';">
@@ -218,7 +268,8 @@
         <div class="burger" id="icBurger">☰</div>
         <div class="ic-icons">
             <span id="icSearchIcon" title="Search">🔍</span>
-            <a href="{{ url('/login') }}" style="color:#fff;text-decoration:none;font-size:18px;" title="Account / Login">👤</a>
+            <a href="{{ url('/wishlist') }}" style="color:#fff;text-decoration:none;font-size:18px;" title="Wishlist">🤍</a>
+            <a href="{{ auth()->check() ? route('account') : route('login') }}" style="color:#fff;text-decoration:none;font-size:18px;" title="{{ auth()->check() ? 'My Account' : 'Account / Login' }}">👤</a>
             <a href="{{ url('/cart') }}" class="ic-cart-link" title="Cart">🛒<span class="cart-badge" id="cartBadge" style="display:none">0</span></a>
         </div>
     </div>
@@ -285,7 +336,7 @@
     </div>
 </aside>
 
-<div class="search-modal" id="icSearchModal">
+<div class="search-modal" id="icSearchModal" role="dialog" aria-label="Search products" aria-modal="true">
     <div class="search-container">
         <div class="search-header">
             <h3>Search Products</h3>
@@ -300,9 +351,27 @@
     </div>
 </div>
 
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<main class="ic-page-content" id="main-content" role="main">
 @yield('content')
+</main>
 
-<footer class="ic-footer">
+<!-- Floating Chat Button -->
+<a href="https://m.me/imprintcustomsph" target="_blank" class="fab-chat" title="Chat with us on Messenger" aria-label="Message us on Facebook Messenger">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.908 1.434 5.503 3.678 7.2V22l3.378-1.855c.9.25 1.855.384 2.944.384 5.523 0 10-4.145 10-9.243S17.523 2 12 2z" fill="#fff"/><path d="M13.25 14.5l-2.5-2.667L6 14.5l5.25-5.583 2.563 2.667L18.5 8.917 13.25 14.5z" fill="#0084FF"/></svg>
+</a>
+
+<!-- Cart Toast (for inner pages) -->
+<div class="ic-toast" id="icCartToast">
+    <span class="ic-toast-icon">&#10003;</span>
+    <span class="ic-toast-text" id="icToastText">Added to cart</span>
+    <a href="{{ url('/cart') }}" class="ic-toast-action">View Cart</a>
+</div>
+
+<!-- Back to Top -->
+<button class="ic-back-top" id="icBackTop" aria-label="Back to top">&uarr;</button>
+
+<footer class="ic-footer" role="contentinfo">
     <div class="ic-footer-inner">
         <div class="ic-footer-top">
             <div class="ic-footer-brand">
@@ -452,8 +521,68 @@ document.addEventListener('DOMContentLoaded', ()=>window.ICCart.updateBadge());
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape'){ if (modal.classList.contains('active')) shutSearch(); if (drawer.classList.contains('active')) shutDrawer(); }
     });
+
+    /* ---------- SCROLL PROGRESS + BACK TO TOP ---------- */
+    const btt = document.getElementById('icBackTop');
+    const prog = document.getElementById('scrollProgress');
+    function onScroll(){
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        if(prog && h > 0) prog.style.width = (window.scrollY / h * 100) + '%';
+        if(btt) btt.classList.toggle('visible', window.scrollY > 500);
+    }
+    window.addEventListener('scroll', onScroll, {passive:true});
+    if (btt) btt.addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+
+    /* ---------- CART TOAST (global) ---------- */
+    window.showCartToast = function(title) {
+        const toast = document.getElementById('icCartToast');
+        const text = document.getElementById('icToastText');
+        if (!toast || !text) return;
+        text.textContent = title ? '"'+title+'" added to cart' : 'Added to cart';
+        toast.classList.add('active');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.remove('active'), 3500);
+    };
+
+    /* ---------- ADD TO CART DELEGATED (global) ---------- */
+    document.addEventListener('click', function(e){
+        const btn = e.target.closest('.add-cart-btn');
+        if (!btn) return;
+        e.preventDefault(); e.stopPropagation();
+        window.ICCart.add({id:btn.dataset.id, title:btn.dataset.title, price:btn.dataset.price, image:btn.dataset.image}, 1);
+        window.showCartToast(btn.dataset.title);
+        const orig = btn.textContent; btn.textContent='Added ✓'; btn.classList.add('added');
+        setTimeout(()=>{btn.textContent=orig; btn.classList.remove('added');}, 1200);
+    });
+
+    /* ---------- WISHLIST (localStorage) ---------- */
+    window.ICWishlist = {
+        key: 'ic_wishlist_v1',
+        get(){ try { return JSON.parse(localStorage.getItem(this.key)) || []; } catch(e){ return []; } },
+        save(items){ localStorage.setItem(this.key, JSON.stringify(items)); },
+        has(id){ return this.get().some(i=>String(i.id)===String(id)); },
+        toggle(item){
+            let items = this.get();
+            const idx = items.findIndex(i=>String(i.id)===String(item.id));
+            if(idx>-1){ items.splice(idx,1); } else { items.unshift({id:item.id,title:item.title,price:item.price,image:item.image}); }
+            this.save(items);
+            return idx===-1;
+        },
+        count(){ return this.get().length; }
+    };
+
+    document.addEventListener('click', function(e){
+        const btn = e.target.closest('.wishlist-btn');
+        if(!btn) return;
+        e.preventDefault(); e.stopPropagation();
+        const added = window.ICWishlist.toggle({id:btn.dataset.id, title:btn.dataset.title, price:btn.dataset.price, image:btn.dataset.image});
+        btn.classList.toggle('active', added);
+        btn.textContent = added ? '❤️' : '🤍';
+        window.showCartToast(added ? 'Added to wishlist' : 'Removed from wishlist');
+    });
 })();
 </script>
 @stack('scripts')
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

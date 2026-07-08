@@ -9,7 +9,9 @@
     .filter-btn{background:#f0f0f0;border:none;padding:10px 24px;border-radius:60px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;font-family:var(--font)}
     .filter-btn.active{background:#000;color:#fff}
     .filter-btn:hover:not(.active){background:#e0e0e0}
-    .filter-info{text-align:center;margin:20px 0;font-size:.85rem;color:var(--gold)}
+    .filter-info{text-align:center;margin:20px 0;font-size:.85rem;color:var(--gold);display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+    .sort-select{border:1px solid #ddd;border-radius:10px;padding:7px 14px;font-size:13px;font-family:var(--font);background:#fff;cursor:pointer;outline:none}
+    .sort-select:focus{border-color:var(--gold)}
 
     /* ===== PRODUCTS ===== */
     .products-section{max-width:1400px;margin:48px auto 80px;padding:0 40px}
@@ -28,12 +30,26 @@
     .product-price{font-size:.95rem;font-weight:600;color:#2c2c2c}
     .loading,.empty{text-align:center;padding:70px;font-size:1.1rem;color:#888;grid-column:1/-1}
 
-    @media(max-width:1100px){.products-grid{grid-template-columns:repeat(3,1fr)}}
+    .skeleton-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+    .skeleton-card{border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.03)}
+    .skeleton-img{width:100%;aspect-ratio:1/1;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+    .skeleton-text{padding:20px 16px}
+    .skeleton-line{height:12px;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px;margin-bottom:10px}
+    .skeleton-line:nth-child(2){width:60%}
+    .skeleton-line:nth-child(3){width:40%}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    .product-card .add-cart-btn{margin:12px 16px 0;width:calc(100% - 32px);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s,background .2s}
+    .product-card:hover .add-cart-btn{opacity:1;transform:translateY(0)}
+    .product-info{padding:16px 16px 20px;text-align:center}
+
+    @media(max-width:1100px){.products-grid,.skeleton-grid{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:900px){
-        .products-grid{grid-template-columns:repeat(2,1fr);gap:20px}
+        .products-grid,.skeleton-grid{grid-template-columns:repeat(2,1fr);gap:20px}
         .filter-bar,.products-section{padding:0 24px}
+        .product-card .add-cart-btn{opacity:1;transform:translateY(0)}
     }
-    @media(max-width:550px){.products-grid{grid-template-columns:1fr}}
+    @media(max-width:550px){.products-grid,.skeleton-grid{grid-template-columns:1fr}}
 </style>
 @endpush
 
@@ -54,7 +70,15 @@
     <button class="filter-btn" data-cat="Lighting">Lighting</button>
     <button class="filter-btn" data-cat="Others">Others</button>
 </div>
-<div class="filter-info" id="filterInfo">✨ Showing all accessories</div>
+<div class="filter-info" id="filterInfo">
+    <span id="filterText">✨ Showing all accessories</span>
+    <select class="sort-select" id="sortSelect">
+        <option value="default">Sort: Default</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="name-asc">Name: A → Z</option>
+    </select>
+</div>
 
 <section class="products-section">
     <div id="productsGrid" class="products-grid">
@@ -66,13 +90,29 @@
 
 @push('scripts')
 <script>
-    function escapeHtml(str){if(!str)return'';return str.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;')}
+    let _loadedProducts = [];
+    function escapeHtml(str){if(!str)return'';return str.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
     function getCategoryFromUrl(){return new URLSearchParams(window.location.search).get('category')}
     function formatPrice(price){if(!price)return'Price upon request';return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(price)}
 
+    function sortProducts(products, sortBy){
+        const arr = [...products];
+        if(sortBy==='price-asc') arr.sort((a,b)=>(Number(a.price)||9999999)-(Number(b.price)||9999999));
+        else if(sortBy==='price-desc') arr.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
+        else if(sortBy==='name-asc') arr.sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+        return arr;
+    }
+
+    function showSkeletons(grid, count){
+        let html='<div class="skeleton-grid">';
+        for(let i=0;i<count;i++) html+='<div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div></div>';
+        html+='</div>';
+        grid.innerHTML=html;
+    }
+
     async function loadProducts(category){
         const grid=document.getElementById('productsGrid');
-        grid.innerHTML='<div class="loading">Loading accessories...</div>';
+        showSkeletons(grid, 8);
         try{
             let url='/api/accessories';
             if(category&&category!=='all')url+='?category='+encodeURIComponent(category);
@@ -81,41 +121,60 @@
             const products=await response.json();
             if(!products||products.length===0){
                 grid.innerHTML=`<div class="empty">🎒 No products found${category!=='all'?' in '+escapeHtml(category):''}.<br><small>Check back soon for new arrivals!</small></div>`;
+                document.getElementById('filterText').innerHTML='';
                 return;
             }
-            let html='';
-            for(const product of products){
-                let defaultImg=product.default_image||'https://placehold.co/600x600/eee/aaa?text=No+Image';
-                let hoverImg=product.hover_image||product.default_image||'https://placehold.co/600x600/eee/aaa?text=No+Image';
-                if(defaultImg&&!defaultImg.startsWith('http')&&!defaultImg.startsWith('/'))defaultImg='/'+defaultImg;
-                if(hoverImg&&!hoverImg.startsWith('http')&&!hoverImg.startsWith('/'))hoverImg='/'+hoverImg;
-                html+=`<a href="/product/${product.id}" class="product-card">
-                    <div class="product-image-wrapper">
-                        <img class="product-image default-img" src="${defaultImg}" alt="${escapeHtml(product.title)}" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
-                        <img class="product-image hover-img" src="${hoverImg}" alt="${escapeHtml(product.title)}" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
-                    </div>
-                    <div class="product-info">
-                        <div class="product-title">${escapeHtml(product.title)}</div>
-                        <div class="product-category">${escapeHtml(product.category||'Accessories')}</div>
-                        <div class="product-price">${formatPrice(product.price)}</div>
-                    </div>
-                </a>`;
-            }
-            grid.innerHTML=html;
+            const filterText=document.getElementById('filterText');
+            filterText.innerHTML=(category&&category!=='all'?'Showing: '+escapeHtml(category):'All accessories')+` &middot; <strong>${products.length}</strong> items`;
+            _loadedProducts = products;
+            renderGrid(products);
         }catch(error){
             console.error('Error:',error);
             grid.innerHTML='<div class="empty">⚠️ Unable to load products. Please refresh the page.</div>';
         }
     }
 
+    function renderGrid(products){
+        const grid=document.getElementById('productsGrid');
+        const sortBy=document.getElementById('sortSelect').value;
+        const sorted=sortProducts(products, sortBy);
+        if(!sorted.length){ grid.innerHTML='<div class="empty">No products found.</div>'; return; }
+            let html='';
+            for(const product of sorted){
+                let defaultImg=product.default_image||'https://placehold.co/600x600/eee/aaa?text=No+Image';
+                let hoverImg=product.hover_image||product.default_image||'https://placehold.co/600x600/eee/aaa?text=No+Image';
+                if(defaultImg&&!defaultImg.startsWith('http')&&!defaultImg.startsWith('/'))defaultImg='/'+defaultImg;
+                if(hoverImg&&!hoverImg.startsWith('http')&&!hoverImg.startsWith('/'))hoverImg='/'+hoverImg;
+                const cartBtn = product.price ? `<button type="button" class="add-cart-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${product.price}" data-image="${defaultImg}" onclick="event.preventDefault();">Add to Cart</button>` : '';
+                const isWished = window.ICWishlist && window.ICWishlist.has(product.id);
+                const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${product.price||''}" data-image="${defaultImg}">${isWished?'❤️':'🤍'}</button>`;
+                html+=`<a href="/product/${product.id}" class="product-card">
+                    <div class="product-image-wrapper">
+                        ${wishBtn}
+                        <img class="product-image default-img" src="${defaultImg}" alt="${escapeHtml(product.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
+                        <img class="product-image hover-img" src="${hoverImg}" alt="${escapeHtml(product.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">${escapeHtml(product.title)}</div>
+                        <div class="product-category">${escapeHtml(product.category||'Accessories')}</div>
+                        <div class="product-price">${formatPrice(product.price)}</div>
+                        ${cartBtn}
+                    </div>
+                </a>`;
+            }
+            grid.innerHTML=html;
+    }
+
+    document.getElementById('sortSelect').addEventListener('change', ()=>{ if(_loadedProducts.length) renderGrid(_loadedProducts); });
+
     function initFilters(){
         const buttons=document.querySelectorAll('.filter-btn');
-        const infoDiv=document.getElementById('filterInfo');
+        const filterText=document.getElementById('filterText');
         const titleEl=document.getElementById('pageTitle');
         const urlCategory=getCategoryFromUrl();
         if(urlCategory&&urlCategory!=='all'){
             buttons.forEach(btn=>btn.classList.toggle('active',btn.getAttribute('data-cat')===urlCategory));
-            infoDiv.innerHTML=`🎯 Showing: ${escapeHtml(urlCategory)} collection`;
+            filterText.innerHTML=`🎯 Showing: ${escapeHtml(urlCategory)} collection`;
             titleEl.textContent=urlCategory;
             loadProducts(urlCategory);
         }else{
@@ -129,8 +188,9 @@
                 window.history.pushState({},'',url);
                 buttons.forEach(b=>b.classList.remove('active'));
                 btn.classList.add('active');
-                infoDiv.innerHTML=cat==='all'?'✨ Showing all accessories':`🎯 Showing: ${escapeHtml(cat)} collection`;
+                filterText.innerHTML=cat==='all'?'✨ Showing all accessories':`🎯 Showing: ${escapeHtml(cat)} collection`;
                 titleEl.textContent=cat==='all'?'Accessories Collection':cat;
+                document.getElementById('sortSelect').value='default';
                 loadProducts(cat);
             });
         });

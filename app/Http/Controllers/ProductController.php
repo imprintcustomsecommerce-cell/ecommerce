@@ -121,11 +121,28 @@ class ProductController extends Controller
                 ->limit(4)
                 ->get();
 
+            // Reviews & rating summary
+            $reviews = DB::table('reviews')
+                ->join('users', 'users.id', '=', 'reviews.user_id')
+                ->where('reviews.product_id', $id)
+                ->select('reviews.*', 'users.name as reviewer_name')
+                ->orderByDesc('reviews.created_at')
+                ->get();
+            $reviewCount = $reviews->count();
+            $avgRating = $reviewCount ? round($reviews->avg('rating'), 1) : null;
+            $userReview = auth()->check()
+                ? $reviews->firstWhere('user_id', auth()->id())
+                : null;
+
             // Return product detail view
             return view('product-detail', [
-                'product' => $product,
-                'images'  => $images,
-                'related' => $related,
+                'product'      => $product,
+                'images'       => $images,
+                'related'      => $related,
+                'reviews'      => $reviews,
+                'reviewCount'  => $reviewCount,
+                'avgRating'    => $avgRating,
+                'userReview'   => $userReview,
             ]);
             
         } catch (\Exception $e) {

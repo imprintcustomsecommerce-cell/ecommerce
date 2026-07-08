@@ -295,6 +295,11 @@
     <span>Orders</span>
 </a>
 
+<a href="{{ url('/admin/coupons') }}" class="nav-item {{ request()->is('admin/coupons*') ? 'active' : '' }}">
+    <span class="icon">🏷️</span>
+    <span>Coupons</span>
+</a>
+
 <a href="{{ url('/admin/reports') }}" class="nav-item {{ request()->is('admin/reports*') ? 'active' : '' }}">
     <span class="icon">📉</span>
     <span>Reports</span>

@@ -41,13 +41,26 @@
     .product-price{font-size:.9rem;font-weight:600;color:#2c2c2c}
     .loading,.empty{text-align:center;padding:70px;font-size:1.1rem;color:#888;grid-column:1/-1}
 
-    @media(max-width:1100px){.collab-grid{grid-template-columns:repeat(3,1fr)}}
+    .skeleton-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+    .skeleton-card{border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.03)}
+    .skeleton-img{width:100%;aspect-ratio:1/1;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+    .skeleton-text{padding:18px 16px}
+    .skeleton-line{height:12px;background:linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px;margin-bottom:10px}
+    .skeleton-line:nth-child(2){width:60%}
+    .skeleton-line:nth-child(3){width:40%}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    .product-card .add-cart-btn{margin:10px 16px 0;width:calc(100% - 32px);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s,background .2s}
+    .product-card:hover .add-cart-btn{opacity:1;transform:translateY(0)}
+
+    @media(max-width:1100px){.collab-grid,.skeleton-grid{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:900px){
         .collab-section{padding:40px 24px 60px}
-        .collab-grid{grid-template-columns:repeat(2,1fr);gap:18px}
+        .collab-grid,.skeleton-grid{grid-template-columns:repeat(2,1fr);gap:18px}
         .partner-banner{padding:28px;gap:24px}
+        .product-card .add-cart-btn{opacity:1;transform:translateY(0)}
     }
-    @media(max-width:550px){.collab-grid{grid-template-columns:1fr}}
+    @media(max-width:550px){.collab-grid,.skeleton-grid{grid-template-columns:1fr}}
 </style>
 @endpush
 
@@ -105,8 +118,15 @@
 
 @push('scripts')
 <script>
-function escapeHtml(s){if(!s)return'';return s.replace(/[&<>]/g,m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;')}
+function escapeHtml(s){if(!s)return'';return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function formatPrice(p){if(!p)return'Price upon request';return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(p)}
+
+function showSkeletons(grid, count){
+    let html='<div class="skeleton-grid">';
+    for(let i=0;i<count;i++) html+='<div class="skeleton-card"><div class="skeleton-img"></div><div class="skeleton-text"><div class="skeleton-line"></div><div class="skeleton-line"></div><div class="skeleton-line"></div></div></div>';
+    html+='</div>';
+    grid.innerHTML=html;
+}
 
 function renderProducts(products, gridId){
     const grid=document.getElementById(gridId);
@@ -116,19 +136,26 @@ function renderProducts(products, gridId){
         let hov=p.hover_image||img;
         if(img&&!img.startsWith('http')&&!img.startsWith('/'))img='/'+img;
         if(hov&&!hov.startsWith('http')&&!hov.startsWith('/'))hov='/'+hov;
+        const cartBtn = p.price ? `<button type="button" class="add-cart-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.price}" data-image="${img}" onclick="event.preventDefault();">Add to Cart</button>` : '';
+        const isWished = window.ICWishlist && window.ICWishlist.has(p.id);
+        const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.price||''}" data-image="${img}">${isWished?'❤️':'🤍'}</button>`;
         return `<a href="/collaboration/${p.id}" class="product-card">
             <div class="product-image-wrapper">
-                <img class="product-image default-img" src="${img}" alt="${escapeHtml(p.title)}" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
-                <img class="product-image hover-img" src="${hov}" alt="${escapeHtml(p.title)}" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
+                ${wishBtn}
+                <img class="product-image default-img" src="${img}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
+                <img class="product-image hover-img" src="${hov}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
             </div>
             <div class="product-info">
                 <div class="product-title">${escapeHtml(p.title)}</div>
                 <div class="product-category">${escapeHtml(p.category||'Collaboration')}</div>
                 <div class="product-price">${formatPrice(p.price)}</div>
+                ${cartBtn}
             </div></a>`;
     }).join('');
 }
 async function loadCollab(brand, gridId){
+    const grid=document.getElementById(gridId);
+    showSkeletons(grid, 4);
     try{ const res=await fetch('/api/collaborations?brand='+encodeURIComponent(brand)); if(!res.ok)throw new Error(); renderProducts(await res.json(),gridId); }
     catch(e){ document.getElementById(gridId).innerHTML='<div class="empty">No products available in this collection yet.</div>'; }
 }

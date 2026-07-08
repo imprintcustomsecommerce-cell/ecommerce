@@ -5,23 +5,40 @@
 @push('styles')
 <style>
     .co-wrap{max-width:1100px;margin:32px auto 80px;padding:0 40px}
-    .co-wrap h1{font-size:2rem;font-weight:800;margin-bottom:24px}
+    .co-wrap h1{font-size:2rem;font-weight:800;margin-bottom:8px}
     .co-layout{display:grid;grid-template-columns:1fr 360px;gap:40px;align-items:start}
 
-    .co-form .field{margin-bottom:16px}
+    /* progress steps */
+    .co-steps{display:flex;align-items:center;gap:0;margin-bottom:28px}
+    .co-step{display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:#bbb}
+    .co-step.active{color:var(--gold)}
+    .co-step.done{color:#16a34a}
+    .co-step .num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;border:2px solid currentColor;flex-shrink:0}
+    .co-step.active .num{background:var(--gold);color:#fff;border-color:var(--gold)}
+    .co-step.done .num{background:#16a34a;color:#fff;border-color:#16a34a}
+    .co-step-line{width:40px;height:2px;background:#e5e5e5;margin:0 12px}
+    .co-step-line.done{background:#16a34a}
+
+    .co-form .field{margin-bottom:16px;position:relative}
     .co-form label{display:block;font-size:.78rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#6b7280;margin-bottom:7px}
     .co-form label .opt{color:#bbb;font-weight:600;text-transform:none;letter-spacing:0}
     .co-form input,.co-form textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:14px;font-family:var(--font);transition:border-color .15s,box-shadow .15s}
     .co-form textarea{min-height:90px;resize:vertical;line-height:1.5}
     .co-form input:focus,.co-form textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(165,124,76,.15)}
+    .co-form input.invalid,.co-form textarea.invalid{border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.1)}
+    .co-form .field-error{font-size:.72rem;color:#ef4444;margin-top:4px;display:none}
     .co-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
     .co-summary{background:var(--bg-soft);border-radius:20px;padding:24px;position:sticky;top:96px}
     .co-summary h3{font-size:1.05rem;font-weight:800;margin-bottom:16px}
-    .co-line{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;color:#444;margin-bottom:10px}
+    .co-line{display:flex;justify-content:space-between;gap:12px;font-size:.88rem;color:#444;margin-bottom:10px;align-items:center}
     .co-line .q{color:#999}
+    .co-line img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0}
+    .co-line-info{display:flex;align-items:center;gap:10px;min-width:0}
+    .co-line-info span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .co-sub{display:flex;justify-content:space-between;font-size:1.15rem;font-weight:800;border-top:1px solid var(--line);padding-top:14px;margin-top:8px;margin-bottom:16px}
     .co-note{font-size:.78rem;color:#999;line-height:1.5;margin-top:12px}
+    .co-secure{display:flex;align-items:center;gap:6px;font-size:.75rem;color:#666;margin-top:14px;justify-content:center}
     .btn-block{display:block;width:100%;text-align:center;border:none;cursor:pointer}
     #coMsg{display:none;padding:12px 14px;border-radius:12px;margin-bottom:14px;font-size:.9rem;font-weight:600}
 
@@ -29,7 +46,21 @@
         .co-wrap{padding:0 24px}
         .co-layout{grid-template-columns:1fr;gap:24px}
         .co-summary{position:static}
+        .co-steps{gap:0}
+        .co-step-line{width:24px;margin:0 6px}
     }
+
+    .co-coupon{margin:16px 0}
+    .co-coupon-row{display:flex;gap:8px}
+    .co-coupon-row input{flex:1;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:.85rem;font-family:var(--font);text-transform:uppercase}
+    .co-coupon-row input:focus{outline:none;border-color:var(--gold)}
+    .co-coupon-row button{padding:11px 18px;background:#0a0a0a;color:#fff;border:none;border-radius:12px;font-size:.8rem;font-weight:700;cursor:pointer;transition:background .2s}
+    .co-coupon-row button:hover{background:var(--gold)}
+    .co-coupon-msg{font-size:.78rem;margin-top:6px}
+    .co-coupon-msg.err{color:#ef4444}
+    .co-coupon-msg.ok{color:#166534}
+    .co-coupon-applied{display:flex;justify-content:space-between;align-items:center;background:#ecfdf3;border:1px solid #bbf7d0;color:#166534;border-radius:12px;padding:10px 14px;font-size:.82rem;font-weight:600;margin-top:8px}
+    .co-coupon-applied button{background:none;border:none;color:#166534;text-decoration:underline;cursor:pointer;font-size:.78rem;font-weight:600}
 </style>
 @endpush
 
@@ -38,6 +69,14 @@
 <div class="co-wrap">
     <h1>Checkout</h1>
 
+    <div class="co-steps">
+        <div class="co-step done"><span class="num">1</span> Cart</div>
+        <div class="co-step-line done"></div>
+        <div class="co-step active"><span class="num">2</span> Details</div>
+        <div class="co-step-line"></div>
+        <div class="co-step"><span class="num">3</span> Confirm</div>
+    </div>
+
     <div id="coContent" class="co-layout" style="display:none">
         <div class="co-form">
             <div id="coMsg"></div>
@@ -45,22 +84,26 @@
             <div class="co-row">
                 <div class="field">
                     <label>Full Name *</label>
-                    <input type="text" id="customer_name" autocomplete="name">
+                    <input type="text" id="customer_name" autocomplete="name" required>
+                    <div class="field-error" id="err_name">Please enter your full name</div>
                 </div>
                 <div class="field">
                     <label>Contact No. *</label>
-                    <input type="text" id="customer_phone" inputmode="tel" autocomplete="tel" placeholder="0917 123 4567">
+                    <input type="text" id="customer_phone" inputmode="tel" autocomplete="tel" placeholder="0917 123 4567" required>
+                    <div class="field-error" id="err_phone">Please enter a valid contact number</div>
                 </div>
             </div>
 
             <div class="field">
                 <label>Email *</label>
-                <input type="email" id="customer_email" inputmode="email" autocomplete="email" placeholder="you@email.com">
+                <input type="email" id="customer_email" inputmode="email" autocomplete="email" placeholder="you@email.com" required>
+                <div class="field-error" id="err_email">Please enter a valid email address</div>
             </div>
 
             <div class="field">
                 <label>Shipping Address *</label>
-                <textarea id="shipping_address" placeholder="House/Unit, Street, Barangay, City, Province, ZIP"></textarea>
+                <textarea id="shipping_address" placeholder="House/Unit, Street, Barangay, City, Province, ZIP" required></textarea>
+                <div class="field-error" id="err_address">Please enter your shipping address</div>
             </div>
 
             <div class="field">
@@ -75,9 +118,25 @@
         <div class="co-summary">
             <h3>Order Summary</h3>
             <div id="coItems"></div>
+
+            <div class="co-coupon">
+                <div class="co-coupon-row">
+                    <input type="text" id="coCouponInput" placeholder="Coupon code" autocomplete="off">
+                    <button type="button" id="coCouponApply">Apply</button>
+                </div>
+                <div id="coCouponMsg" class="co-coupon-msg"></div>
+                <div id="coCouponApplied" class="co-coupon-applied" style="display:none">
+                    <span id="coCouponAppliedText"></span>
+                    <button type="button" id="coCouponRemove">Remove</button>
+                </div>
+            </div>
+
+            <div class="co-line" id="coSubtotalLine"><span>Subtotal</span><span id="coSubtotalAmt">₱0</span></div>
+            <div class="co-line" id="coDiscountLine" style="display:none;color:#166534"><span>Discount</span><span id="coDiscountAmt">-₱0</span></div>
             <div class="co-sub"><span>Total</span><span id="coTotal">₱0</span></div>
             <button type="button" class="btn-primary btn-block" id="placeOrderBtn">Place Order</button>
             <p class="co-note">No online payment required now. We'll confirm your order, compute shipping, and arrange payment (bank transfer / cash) with you directly.</p>
+            <div class="co-secure">🔒 Your information is safe and never shared</div>
         </div>
     </div>
 
@@ -99,16 +158,77 @@
     const empty = document.getElementById('coEmpty');
     const esc = s => !s ? '' : String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 
+    function imgUrl(x){ if(!x) return 'https://placehold.co/80x80/eee/aaa?text=IC'; return (x.startsWith('http')||x.startsWith('/')) ? x : '/'+x; }
+
+    let appliedCoupon = null; // { code, discount }
+
     function renderSummary(){
         const items = C.get();
         if (!items.length){ content.style.display='none'; empty.style.display='block'; return false; }
         content.style.display='grid'; empty.style.display='none';
         document.getElementById('coItems').innerHTML = items.map(i =>
-            `<div class="co-line"><span>${esc(i.title)} <span class="q">× ${i.qty}</span></span><span>${C.peso((Number(i.price)||0)*(Number(i.qty)||0))}</span></div>`
+            `<div class="co-line"><div class="co-line-info"><img src="${imgUrl(i.image)}" alt="" onerror="this.style.display='none'"><span>${esc(i.title)} <span class="q">× ${i.qty}</span></span></div><span>${C.peso((Number(i.price)||0)*(Number(i.qty)||0))}</span></div>`
         ).join('');
-        document.getElementById('coTotal').textContent = C.peso(C.subtotal());
+
+        const subtotal = C.subtotal();
+        const discount = appliedCoupon ? appliedCoupon.discount : 0;
+        document.getElementById('coSubtotalAmt').textContent = C.peso(subtotal);
+        const discountLine = document.getElementById('coDiscountLine');
+        if (discount > 0) {
+            discountLine.style.display = 'flex';
+            document.getElementById('coDiscountAmt').textContent = '-' + C.peso(discount);
+        } else {
+            discountLine.style.display = 'none';
+        }
+        document.getElementById('coTotal').textContent = C.peso(Math.max(0, subtotal - discount));
         return true;
     }
+
+    function showCouponMsg(text, ok){
+        const m = document.getElementById('coCouponMsg');
+        m.textContent = text;
+        m.className = 'co-coupon-msg ' + (ok ? 'ok' : 'err');
+    }
+
+    const couponInput = document.getElementById('coCouponInput');
+    const couponApplyBtn = document.getElementById('coCouponApply');
+    const couponAppliedEl = document.getElementById('coCouponApplied');
+    const couponAppliedText = document.getElementById('coCouponAppliedText');
+
+    couponApplyBtn.addEventListener('click', async () => {
+        const code = couponInput.value.trim();
+        if (!code){ showCouponMsg('Please enter a coupon code.', false); return; }
+        couponApplyBtn.disabled = true; couponApplyBtn.textContent = '…';
+        try {
+            const res = await fetch('{{ route('coupon.validate') }}', {
+                method: 'POST',
+                headers: { 'Content-Type':'application/json', 'Accept':'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                body: JSON.stringify({ code, subtotal: C.subtotal() })
+            });
+            const d = await res.json().catch(()=>({}));
+            if (res.ok && d.ok) {
+                appliedCoupon = { code: d.code, discount: d.discount };
+                showCouponMsg('', true);
+                couponAppliedText.textContent = `"${d.code}" applied — -${C.peso(d.discount)}`;
+                couponAppliedEl.style.display = 'flex';
+                couponInput.value = ''; couponInput.closest('.co-coupon-row').style.display = 'none';
+                renderSummary();
+            } else {
+                showCouponMsg(d.message || 'Invalid coupon code.', false);
+            }
+        } catch(e) {
+            showCouponMsg('Network error. Please try again.', false);
+        }
+        couponApplyBtn.disabled = false; couponApplyBtn.textContent = 'Apply';
+    });
+
+    document.getElementById('coCouponRemove').addEventListener('click', () => {
+        appliedCoupon = null;
+        couponAppliedEl.style.display = 'none';
+        couponInput.closest('.co-coupon-row').style.display = 'flex';
+        showCouponMsg('', true);
+        renderSummary();
+    });
 
     function showMsg(text, ok){
         const m = document.getElementById('coMsg');
@@ -119,6 +239,28 @@
         m.scrollIntoView({behavior:'smooth', block:'center'});
     }
 
+    // inline validation
+    function validateField(id, errId, test){
+        const el=document.getElementById(id);
+        const err=document.getElementById(errId);
+        const val=el.value.trim();
+        const valid=test(val);
+        el.classList.toggle('invalid',!valid);
+        if(err) err.style.display=valid?'none':'block';
+        return valid;
+    }
+    const fields=[
+        ['customer_name','err_name',v=>v.length>=2],
+        ['customer_phone','err_phone',v=>/^[\d\s\-+()]{7,}$/.test(v)],
+        ['customer_email','err_email',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)],
+        ['shipping_address','err_address',v=>v.length>=10]
+    ];
+    fields.forEach(([id,errId,test])=>{
+        const el=document.getElementById(id);
+        el.addEventListener('blur',()=>validateField(id,errId,test));
+        el.addEventListener('input',()=>{if(el.classList.contains('invalid'))validateField(id,errId,test);});
+    });
+
     if (!renderSummary()) return;
 
     const btn = document.getElementById('placeOrderBtn');
@@ -128,8 +270,10 @@
         const email = document.getElementById('customer_email').value.trim();
         const address = document.getElementById('shipping_address').value.trim();
 
-        if (!name || !phone || !email || !address){
-            showMsg('Please fill in your name, contact number, email, and shipping address.', false);
+        let allValid=true;
+        fields.forEach(([id,errId,test])=>{ if(!validateField(id,errId,test)) allValid=false; });
+        if (!allValid){
+            showMsg('Please fix the highlighted fields above.', false);
             return;
         }
 
@@ -146,6 +290,7 @@
         fd.append('shipping_address', address);
         fd.append('notes', document.getElementById('notes').value.trim());
         fd.append('items', JSON.stringify(items));
+        if (appliedCoupon) fd.append('coupon_code', appliedCoupon.code);
 
         try {
             const res = await fetch('{{ url('/checkout') }}', {

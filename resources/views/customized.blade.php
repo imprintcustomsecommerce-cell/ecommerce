@@ -101,6 +101,16 @@
         .tl-icon{width:56px;height:56px;font-size:1.4rem}
         .tl-step{gap:18px}
     }
+
+    /* Scroll-reveal */
+    .reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease,transform .7s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+
+    /* Smooth FAQ accordion */
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .4s ease;padding:0 24px}
+    .faq-item.open .faq-a{max-height:600px;padding:16px 24px 20px}
+    .faq-item.open .faq-tog{transform:rotate(45deg)}
+    .faq-tog{transition:transform .3s ease;display:inline-block}
 </style>
 @endpush
 
@@ -122,7 +132,7 @@
 </div>
 
 <!-- PRINTING TECHNIQUES -->
-<div class="section">
+<div class="section reveal">
     <div class="section-head">
         <div class="eyebrow">What We Do</div>
         <h2>Our Printing Techniques</h2>
@@ -140,7 +150,7 @@
 </div>
 
 <!-- ORDER PROCESS TIMELINE -->
-<div class="timeline-section" id="order-process">
+<div class="timeline-section reveal" id="order-process">
     <div class="section-head">
         <div class="eyebrow">Timeline</div>
         <h2>Order Process</h2>
@@ -186,7 +196,7 @@
 </div>
 
 <!-- 4 WAYS TO ORDER -->
-<div class="section">
+<div class="section reveal">
     <div class="section-head">
         <div class="eyebrow">Get Started</div>
         <h2>4 Ways to Place Your Order</h2>
@@ -217,7 +227,7 @@
 </div>
 
 <!-- FAQ -->
-<div class="section">
+<div class="section reveal">
     <div class="section-head">
         <div class="eyebrow">Good to Know</div>
         <h2>Customized Merch FAQs</h2>
@@ -297,7 +307,7 @@
 </div>
 
 <!-- CTA -->
-<div class="cta-section">
+<div class="cta-section reveal">
     <h2>Ready to Start Your Custom Order?</h2>
     <p>Send us your idea and we'll take it from design to delivery.</p>
     <div class="cta-btns">
@@ -310,9 +320,21 @@
 
 @push('scripts')
 <script>
-// FAQ accordion
+// FAQ accordion — single-open
 document.querySelectorAll('.faq-q').forEach(q => {
-    q.addEventListener('click', () => q.closest('.faq-item').classList.toggle('open'));
+    q.addEventListener('click', () => {
+        const item = q.closest('.faq-item');
+        const wasOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+        if (!wasOpen) item.classList.add('open');
+    });
 });
+
+// Scroll-reveal
+const revealEls = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
+}, { threshold: 0.15 });
+revealEls.forEach(el => revealObs.observe(el));
 </script>
 @endpush

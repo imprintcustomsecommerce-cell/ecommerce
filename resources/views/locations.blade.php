@@ -2,6 +2,37 @@
 
 @section('title', 'Locations — Imprint Customs')
 
+@push('meta')
+<meta name="description" content="Find Imprint Customs store locations, authorized dealers, and retailers across the Philippines. Visit our flagship store in Antipolo City.">
+<link rel="canonical" href="{{ url('/locations') }}">
+@verbatim
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Imprint Customs HQ",
+    "description": "Motorcycle and lifestyle apparel company — custom printing, quality fabric, classic designs since 2013.",
+    "image": "https://imprintcustoms.ph/logoic.png",
+    "telephone": "+639171336688",
+    "email": "sales@imprintcustoms.ph",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "322-B Marcos Highway, Brgy. Mayamot",
+        "addressLocality": "Antipolo City",
+        "addressRegion": "Rizal",
+        "addressCountry": "PH"
+    },
+    "openingHoursSpecification": [
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday"], "opens": "09:00", "closes": "21:00"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday","Saturday","Sunday"], "opens": "08:00", "closes": "22:00"}
+    ],
+    "url": "https://imprintcustoms.ph",
+    "priceRange": "₱₱"
+}
+</script>
+@endverbatim
+@endpush
+
 @push('styles')
 <style>
     .locations-section{max-width:1100px;margin:60px auto 80px;padding:0 40px}
@@ -39,6 +70,23 @@
     .dealer-table td.name{font-weight:700;width:34%;text-align:center;color:#fff}
     .dealer-table td.addr{color:rgba(255,255,255,.8)}
 
+    /* open/closed status */
+    .store-status{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:5px 12px;border-radius:20px;margin-bottom:14px}
+    .store-status.open{background:#ecfdf3;color:#166534}
+    .store-status.closed{background:#fef2f2;color:#991b1b}
+    .store-status .dot{width:8px;height:8px;border-radius:50%;animation:pulse 2s infinite}
+    .store-status.open .dot{background:#16a34a}
+    .store-status.closed .dot{background:#dc2626}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+    /* dealer search */
+    .dealer-search{max-width:480px;margin:0 auto 40px;position:relative}
+    .dealer-search input{width:100%;padding:12px 18px 12px 44px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font-size:14px;font-family:var(--font)}
+    .dealer-search input::placeholder{color:rgba(255,255,255,.4)}
+    .dealer-search input:focus{outline:none;border-color:#f5c518;box-shadow:0 0 0 3px rgba(245,197,24,.15)}
+    .dealer-search .s-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.4)}
+    .dealer-no-results{text-align:center;color:rgba(255,255,255,.5);padding:24px;display:none}
+
     /* dark dealers block sits flush against the dark footer */
     .dealers + .ic-footer{margin-top:0}
 
@@ -72,6 +120,7 @@
             </div>
             <div class="location-body">
                 <div class="location-badge">Headquarters</div>
+                <div class="store-status" id="storeStatus"><span class="dot"></span> <span id="statusText">Checking...</span></div>
                 <h3>Imprint Customs HQ</h3>
                 <div class="location-info">
                     <div class="location-info-row">
@@ -141,6 +190,12 @@
             <a class="handle" href="https://www.instagram.com/imprintcustoms" target="_blank">@imprintcustoms</a>
         </div>
 
+        <div class="dealer-search">
+            <span class="s-ico">🔍</span>
+            <input type="text" id="dealerSearch" placeholder="Search dealers by name or location...">
+        </div>
+        <div class="dealer-no-results" id="dealerNoResults">No dealers found matching your search.</div>
+
         <div class="region">
             <div class="region-title">LUZON</div>
             <table class="dealer-table">
@@ -178,3 +233,47 @@
 </section>
 
 @endsection
+
+@push('scripts')
+<script>
+// Store open/closed status (Philippine time)
+(function(){
+    const el = document.getElementById('storeStatus');
+    const txt = document.getElementById('statusText');
+    const now = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Manila'}));
+    const day = now.getDay(); // 0=Sun
+    const hour = now.getHours();
+    const min = now.getMinutes();
+    const t = hour + min/60;
+
+    let isOpen = false;
+    if(day >= 1 && day <= 4) isOpen = t >= 9 && t < 21; // Mon-Thu 9am-9pm
+    else if(day >= 5 || day === 0) isOpen = t >= 8 && t < 22; // Fri-Sun 8am-10pm
+
+    el.classList.add(isOpen ? 'open' : 'closed');
+    txt.textContent = isOpen ? 'Open Now' : 'Closed';
+})();
+
+// Dealer search
+document.getElementById('dealerSearch').addEventListener('input', function(){
+    const q = this.value.trim().toLowerCase();
+    const rows = document.querySelectorAll('.dealer-table tr');
+    const regions = document.querySelectorAll('.region');
+    let totalVisible = 0;
+
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const match = !q || text.includes(q);
+        row.style.display = match ? '' : 'none';
+        if(match) totalVisible++;
+    });
+
+    regions.forEach(region => {
+        const visibleRows = region.querySelectorAll('tr:not([style*="display: none"])');
+        region.style.display = visibleRows.length ? '' : 'none';
+    });
+
+    document.getElementById('dealerNoResults').style.display = totalVisible === 0 ? 'block' : 'none';
+});
+</script>
+@endpush
