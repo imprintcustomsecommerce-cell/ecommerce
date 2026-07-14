@@ -36,6 +36,31 @@
             inset: 0 auto 0 0;
             overflow-y: auto;
             border-right: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-footer {
+            margin-top: auto; /* pin to the bottom of the sidebar */
+            padding: 16px 18px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar-footer .admin-avatar {
+            flex-shrink: 0;
+            background: #a57c4c;
+        }
+        .sidebar-footer .sf-name {
+            flex: 1;
+            min-width: 0;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #e5e7eb;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .sidebar-header {
@@ -247,6 +272,16 @@
                 padding: 14px 8px;
             }
 
+            .sidebar-footer {
+                flex-wrap: wrap;
+                justify-content: center;
+                padding: 14px 8px;
+            }
+
+            .sidebar-footer .sf-name {
+                display: none;
+            }
+
             .main-content {
                 margin-left: 78px;
                 padding: 16px;
@@ -334,6 +369,19 @@
                     <span>Settings</span>
                 </a>
             </nav>
+
+            @php
+                $adminName = session('admin_name', 'Admin');
+                $initials = collect(explode(' ', trim($adminName)))->filter()->take(2)->map(fn($w) => strtoupper($w[0]))->implode('');
+            @endphp
+            <div class="sidebar-footer">
+                <div class="admin-avatar">{{ $initials ?: 'AD' }}</div>
+                <span class="sf-name">{{ $adminName }}</span>
+                <form method="POST" action="{{ url('/admin/logout') }}">
+                    @csrf
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
         </aside>
 
         <main class="main-content">
@@ -341,20 +389,6 @@
                 <div>
                     <h1 class="page-title">@yield('title', 'Dashboard')</h1>
                     <p class="page-subtitle">@yield('subtitle', 'Manage your website content and store data')</p>
-                </div>
-
-                @php
-                    $adminName = session('admin_name', 'Admin');
-                    $initials = collect(explode(' ', trim($adminName)))->filter()->take(2)->map(fn($w) => strtoupper($w[0]))->implode('');
-                @endphp
-                <div class="user-info">
-                    <div class="admin-avatar">{{ $initials ?: 'AD' }}</div>
-                    <span class="admin-name">{{ $adminName }}</span>
-
-                    <form method="POST" action="{{ url('/admin/logout') }}">
-                        @csrf
-                        <button type="submit" class="logout-btn">Logout</button>
-                    </form>
                 </div>
             </div>
 

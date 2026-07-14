@@ -1674,8 +1674,8 @@ body {
             <div class="footer-socials">
                 <a href="https://www.facebook.com/imprintcustomsph" target="_blank" title="Facebook">&#128216;</a>
                 <a href="https://www.instagram.com/imprintcustomsph" target="_blank" title="Instagram">&#128247;</a>
-                <a href="https://www.youtube.com/@@imprintcustomsph" target="_blank" title="YouTube">&#9654;&#65039;</a>
-                <a href="https://www.tiktok.com/@@imprintcustomsph" target="_blank" title="TikTok">&#127925;</a>
+                <a href="https://www.youtube.com/@@imprintcustoms" target="_blank" title="YouTube">&#9654;&#65039;</a>
+                <a href="https://www.tiktok.com/@@imprintcustoms" target="_blank" title="TikTok">&#127925;</a>
             </div>
         </div>
     </div>
@@ -2107,8 +2107,8 @@ document.addEventListener("DOMContentLoaded", () => {
     "sameAs": [
         "https://www.facebook.com/imprintcustomsph",
         "https://www.instagram.com/imprintcustomsph",
-        "https://www.youtube.com/@imprintcustomsph",
-        "https://www.tiktok.com/@imprintcustomsph"
+        "https://www.youtube.com/@imprintcustoms",
+        "https://www.tiktok.com/@imprintcustoms"
     ]
 }
 @endverbatim

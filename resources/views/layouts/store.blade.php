@@ -509,8 +509,8 @@
             <div class="ic-footer-socials">
                 <a href="https://www.facebook.com/imprintcustomsph" target="_blank" title="Facebook">📘</a>
                 <a href="https://www.instagram.com/imprintcustomsph" target="_blank" title="Instagram">📷</a>
-                <a href="https://www.youtube.com/@imprintcustomsph" target="_blank" title="YouTube">▶️</a>
-                <a href="https://www.tiktok.com/@imprintcustomsph" target="_blank" title="TikTok">🎵</a>
+                <a href="https://www.youtube.com/@imprintcustoms" target="_blank" title="YouTube">▶️</a>
+                <a href="https://www.tiktok.com/@imprintcustoms" target="_blank" title="TikTok">🎵</a>
             </div>
         </div>
     </div>

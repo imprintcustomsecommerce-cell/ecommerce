@@ -163,11 +163,11 @@
                     </div>
                     <div class="location-info-row">
                         <span class="ico">🎵</span>
-                        <a href="https://www.tiktok.com/@imprintcustomsph" target="_blank">@imprintcustomsph</a>
+                        <a href="https://www.tiktok.com/@imprintcustoms" target="_blank">@imprintcustoms</a>
                     </div>
                     <div class="location-info-row">
                         <span class="ico">▶️</span>
-                        <a href="https://www.youtube.com/@imprintcustomsph" target="_blank">Imprint Customs PH</a>
+                        <a href="https://www.youtube.com/@imprintcustoms" target="_blank">Imprint Customs</a>
                     </div>
                     <div class="location-divider"></div>
                     <div class="location-info-row">
