@@ -357,7 +357,7 @@
 </main>
 
 <!-- Floating Chat Button -->
-<a href="https://m.me/imprintcustomsph" target="_blank" class="fab-chat" title="Chat with us on Messenger" aria-label="Message us on Facebook Messenger">
+<a href="https://www.facebook.com/messages/t/207056932827392" target="_blank" class="fab-chat" title="Chat with us on Messenger" aria-label="Message us on Facebook Messenger">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.908 1.434 5.503 3.678 7.2V22l3.378-1.855c.9.25 1.855.384 2.944.384 5.523 0 10-4.145 10-9.243S17.523 2 12 2z" fill="#fff"/><path d="M13.25 14.5l-2.5-2.667L6 14.5l5.25-5.583 2.563 2.667L18.5 8.917 13.25 14.5z" fill="#0084FF"/></svg>
 </a>
 
