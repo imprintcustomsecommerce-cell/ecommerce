@@ -31,6 +31,7 @@
                         <th>Ship To</th>
                         <th>Items</th>
                         <th>Total</th>
+                        <th>Payment</th>
                         <th>Status</th>
                     </tr>
                 </thead>
@@ -48,6 +49,14 @@
                             <td class="addr">{{ $o->shipping_address }}@if($o->notes)<br><span class="muted">📝 {{ $o->notes }}</span>@endif</td>
                             <td class="nowrap">{{ $o->item_count }} pc/s</td>
                             <td class="nowrap"><strong>₱{{ number_format($o->total, 0) }}</strong></td>
+                            <td class="nowrap">
+                                @if($o->payment_status === 'paid')
+                                    <span class="pay-badge pay-paid">Paid</span>
+                                @else
+                                    <span class="pay-badge pay-pending">Pending</span>
+                                @endif
+                                <br><span class="muted" style="font-size:.78rem">{{ $o->payment_method }}</span>
+                            </td>
                             <td>
                                 <form method="POST" action="{{ url('/admin/orders/'.$o->id.'/status') }}">
                                     @csrf
@@ -107,6 +116,9 @@
 .status-shipped{background:#f5f3ff;color:#7c3aed;border-color:#ddd6fe}
 .status-delivered{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
 .status-cancelled{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.pay-badge{display:inline-block;padding:5px 10px;border-radius:999px;font-weight:700;font-size:.75rem}
+.pay-paid{background:#ecfdf5;color:#047857}
+.pay-pending{background:#f3f4f6;color:#6b7280}
 .pager{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 0}
 .pager-btn{padding:9px 18px;border:1px solid #d1d5db;border-radius:10px;font-weight:600;font-size:.85rem;color:#111;text-decoration:none;background:#fff}
 .pager-btn:hover{border-color:#a57c4c;color:#a57c4c}

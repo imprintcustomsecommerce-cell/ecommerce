@@ -61,6 +61,19 @@
     .co-coupon-msg.ok{color:#166534}
     .co-coupon-applied{display:flex;justify-content:space-between;align-items:center;background:#ecfdf3;border:1px solid #bbf7d0;color:#166534;border-radius:12px;padding:10px 14px;font-size:.82rem;font-weight:600;margin-top:8px}
     .co-coupon-applied button{background:none;border:none;color:#166534;text-decoration:underline;cursor:pointer;font-size:.78rem;font-weight:600}
+
+    .co-pay-options{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+    .co-pay-option{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s}
+    .co-pay-option:has(input:checked){border-color:var(--gold);background:rgba(165,124,76,.06)}
+    .co-pay-option input{margin-top:3px}
+    .co-pay-label{font-size:.88rem;font-weight:700;display:flex;flex-direction:column;gap:2px}
+    .co-pay-sub{font-size:.76rem;font-weight:500;color:#888}
+
+    .co-pending-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:14px 18px;margin-bottom:22px;font-size:.85rem}
+    .co-pending-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .co-pending-actions button{padding:8px 14px;border-radius:10px;font-size:.78rem;font-weight:700;cursor:pointer;border:1.5px solid #92400e;background:#fff;color:#92400e}
+    .co-pending-actions button:hover{background:#92400e;color:#fff}
+    .co-pending-actions button:disabled{opacity:.6;cursor:default}
 </style>
 @endpush
 
@@ -75,6 +88,14 @@
         <div class="co-step active"><span class="num">2</span> Details</div>
         <div class="co-step-line"></div>
         <div class="co-step"><span class="num">3</span> Confirm</div>
+    </div>
+
+    <div id="coPendingBanner" class="co-pending-banner" style="display:none">
+        <div id="coPendingText">You have a previous order still awaiting payment confirmation.</div>
+        <div class="co-pending-actions">
+            <button type="button" id="coPendingView">View that order</button>
+            <button type="button" id="coPendingDiscard">Discard &amp; start a new order</button>
+        </div>
     </div>
 
     <div id="coContent" class="co-layout" style="display:none">
@@ -134,8 +155,28 @@
             <div class="co-line" id="coSubtotalLine"><span>Subtotal</span><span id="coSubtotalAmt">₱0</span></div>
             <div class="co-line" id="coDiscountLine" style="display:none;color:#166534"><span>Discount</span><span id="coDiscountAmt">-₱0</span></div>
             <div class="co-sub"><span>Total</span><span id="coTotal">₱0</span></div>
+
+            @if($payOnlineAvailable)
+                <div class="co-pay-options">
+                    <label class="co-pay-option">
+                        <input type="radio" name="pay_method" value="online" checked>
+                        <span class="co-pay-label">Pay Online Now <span class="co-pay-sub">Card, GCash, or QR Ph via PayMongo</span></span>
+                    </label>
+                    <label class="co-pay-option">
+                        <input type="radio" name="pay_method" value="manual">
+                        <span class="co-pay-label">Arrange Payment Later <span class="co-pay-sub">Bank transfer or cash — we'll confirm with you</span></span>
+                    </label>
+                </div>
+            @endif
+
             <button type="button" class="btn-primary btn-block" id="placeOrderBtn">Place Order</button>
-            <p class="co-note">No online payment required now. We'll confirm your order, compute shipping, and arrange payment (bank transfer / cash) with you directly.</p>
+            <p class="co-note" id="coPayNote">
+                @if($payOnlineAvailable)
+                    You'll be redirected to a secure PayMongo payment page to complete your order.
+                @else
+                    No online payment required now. We'll confirm your order, compute shipping, and arrange payment (bank transfer / cash) with you directly.
+                @endif
+            </p>
             <div class="co-secure">🔒 Your information is safe and never shared</div>
         </div>
     </div>
@@ -161,6 +202,67 @@
     function imgUrl(x){ if(!x) return 'https://placehold.co/80x80/eee/aaa?text=IC'; return (x.startsWith('http')||x.startsWith('/')) ? x : '/'+x; }
 
     let appliedCoupon = null; // { code, discount }
+
+    // Guards against a duplicate order if the customer hits browser Back after
+    // being sent to PayMongo: the cart is intentionally kept intact for that
+    // trip, so on return we block re-checkout until they resolve the pending one.
+    const PENDING_KEY = 'ic_pending_order';
+    const placeOrderBtn = document.getElementById('placeOrderBtn');
+    const pendingBanner = document.getElementById('coPendingBanner');
+    let pendingBlock = false;
+
+    function getPendingOrder(){
+        try { return JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); } catch(e){ return null; }
+    }
+    function clearPendingOrder(){
+        localStorage.removeItem(PENDING_KEY);
+        pendingBlock = false;
+        pendingBanner.style.display = 'none';
+        placeOrderBtn.disabled = false;
+    }
+    function showPendingBanner(orderNumber){
+        pendingBlock = true;
+        document.getElementById('coPendingText').innerHTML =
+            `You have a previous order <strong>${esc(orderNumber)}</strong> still awaiting payment confirmation.`;
+        pendingBanner.style.display = 'flex';
+        placeOrderBtn.disabled = true;
+    }
+
+    const pending = getPendingOrder();
+    if (pending && pending.order_number) {
+        fetch(`/order/${encodeURIComponent(pending.order_number)}/payment-status`, { headers: { 'Accept':'application/json' } })
+            .then(r => r.ok ? r.json() : null)
+            .then(d => {
+                if (d && d.paid) {
+                    // They already paid (e.g. finished on another tab) — safe to clear now.
+                    C.clear();
+                    clearPendingOrder();
+                    renderSummary();
+                } else {
+                    showPendingBanner(pending.order_number);
+                }
+            })
+            .catch(() => showPendingBanner(pending.order_number));
+    }
+
+    document.getElementById('coPendingView').addEventListener('click', () => {
+        const p = getPendingOrder();
+        if (p) window.location.href = `/order/${encodeURIComponent(p.order_number)}`;
+    });
+
+    document.getElementById('coPendingDiscard').addEventListener('click', async () => {
+        const p = getPendingOrder();
+        if (!p) { clearPendingOrder(); return; }
+        const btns = pendingBanner.querySelectorAll('button');
+        btns.forEach(b => b.disabled = true);
+        try {
+            await fetch(`/order/${encodeURIComponent(p.order_number)}/cancel-pending`, {
+                method: 'POST',
+                headers: { 'Accept':'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content }
+            });
+        } catch(e) { /* the scheduled cleanup will still release stock later */ }
+        clearPendingOrder();
+    });
 
     function renderSummary(){
         const items = C.get();
@@ -261,10 +363,23 @@
         el.addEventListener('input',()=>{if(el.classList.contains('invalid'))validateField(id,errId,test);});
     });
 
+    const payRadios = document.querySelectorAll('input[name="pay_method"]');
+    const payNote = document.getElementById('coPayNote');
+    payRadios.forEach(r => r.addEventListener('change', () => {
+        payNote.textContent = r.checked && r.value === 'online'
+            ? "You'll be redirected to a secure PayMongo payment page to complete your order."
+            : "No online payment required now. We'll confirm your order, compute shipping, and arrange payment (bank transfer / cash) with you directly.";
+    }));
+
     if (!renderSummary()) return;
 
-    const btn = document.getElementById('placeOrderBtn');
+    const btn = placeOrderBtn;
     btn.addEventListener('click', async () => {
+        if (pendingBlock){
+            showMsg('Please resolve your pending order above first.', false);
+            return;
+        }
+
         const name = document.getElementById('customer_name').value.trim();
         const phone = document.getElementById('customer_phone').value.trim();
         const email = document.getElementById('customer_email').value.trim();
@@ -291,6 +406,8 @@
         fd.append('notes', document.getElementById('notes').value.trim());
         fd.append('items', JSON.stringify(items));
         if (appliedCoupon) fd.append('coupon_code', appliedCoupon.code);
+        const selectedPayMethod = document.querySelector('input[name="pay_method"]:checked');
+        if (selectedPayMethod && selectedPayMethod.value === 'online') fd.append('pay_online', '1');
 
         try {
             const res = await fetch('{{ url('/checkout') }}', {
@@ -300,7 +417,16 @@
             });
             const d = await res.json().catch(()=>({}));
             if (res.ok && d.ok){
-                C.clear();
+                // Only clear the cart once the order is actually placed. If we're
+                // sending the customer to PayMongo, keep the cart intact in case
+                // they cancel and come back — they shouldn't lose their order.
+                // The pending-order flag is what stops them re-submitting that same
+                // cart into a second order if they land back on this page.
+                if (!d.awaiting_payment) {
+                    C.clear();
+                } else {
+                    localStorage.setItem(PENDING_KEY, JSON.stringify({ order_number: d.order_number, ts: Date.now() }));
+                }
                 window.location.href = d.redirect || '{{ url('/') }}';
             } else if (res.status === 429){
                 showMsg('Too many attempts. Please wait a minute and try again.', false);

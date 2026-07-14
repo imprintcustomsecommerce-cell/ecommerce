@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Admin Dashboard - @yield('title', 'Dashboard')</title>
+    <link rel="icon" type="image/png" href="{{ asset('logoic.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -43,6 +47,7 @@
             width: 48px;
             height: 48px;
             border-radius: 14px;
+            overflow: hidden;
             background: linear-gradient(135deg, #a57c4c, #d2a15f);
             display: flex;
             align-items: center;
@@ -50,6 +55,13 @@
             font-weight: 800;
             color: #111;
             margin-bottom: 12px;
+            box-shadow: 0 8px 20px rgba(165,124,76,.3);
+        }
+
+        .brand-mark img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .sidebar-header h2 {
@@ -262,7 +274,7 @@
     <div class="admin-container">
         <aside class="sidebar">
             <div class="sidebar-header">
-                <div class="brand-mark">IC</div>
+                <div class="brand-mark"><img src="{{ asset('logoic.png') }}" alt="Imprint Customs"></div>
                 <h2>Imprint Customs</h2>
                 <p>Admin Management Panel</p>
             </div>
@@ -303,6 +315,11 @@
 <a href="{{ url('/admin/reports') }}" class="nav-item {{ request()->is('admin/reports*') ? 'active' : '' }}">
     <span class="icon">📉</span>
     <span>Reports</span>
+</a>
+
+<a href="{{ url('/admin/pancake') }}" class="nav-item {{ request()->is('admin/pancake*') ? 'active' : '' }}">
+    <span class="icon">🥞</span>
+    <span>Pancake</span>
 </a>
 
 <div class="nav-label">System</div>

@@ -6,6 +6,9 @@
 <style>
     .auth-wrap{max-width:440px;margin:60px auto 100px;padding:0 24px}
     .auth-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:40px 36px;box-shadow:0 8px 30px rgba(0,0,0,.04)}
+    .auth-head{text-align:center}
+    .auth-badge{width:56px;height:56px;border-radius:16px;overflow:hidden;margin:0 auto 16px;background:#0a0a0a;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(165,124,76,.25)}
+    .auth-badge img{width:100%;height:100%;object-fit:cover}
     .auth-card h1{font-size:1.6rem;font-weight:800;margin-bottom:6px}
     .auth-card .sub{color:var(--muted);font-size:.9rem;margin-bottom:28px}
     .auth-errors{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:12px 16px;border-radius:12px;font-size:.85rem;margin-bottom:20px}
@@ -28,8 +31,11 @@
 
 <div class="auth-wrap">
     <div class="auth-card">
-        <h1>Choose a New Password</h1>
-        <p class="sub">Make sure it's at least 8 characters.</p>
+        <div class="auth-head">
+            <div class="auth-badge"><img src="{{ asset('logoic.png') }}" alt="Imprint Customs"></div>
+            <h1>Choose a New Password</h1>
+            <p class="sub">Make sure it's at least 8 characters.</p>
+        </div>
 
         @if ($errors->any())
             <div class="auth-errors">

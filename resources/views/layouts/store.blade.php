@@ -89,6 +89,10 @@
         .drawer-nav{display:flex;flex-direction:column;gap:6px}
         .drawer-nav a{color:#fff;text-decoration:none;padding:14px 0;font-size:18px;font-weight:450;border-bottom:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;transition:padding-left .2s}
         .drawer-nav a:active{padding-left:6px;background:rgba(255,255,255,.05)}
+        .drawer-logout-btn{width:100%;text-align:left;background:none;border:none;color:#ff8080;text-decoration:none;padding:14px 0;font-size:18px;font-weight:450;font-family:var(--font);border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer;transition:padding-left .2s}
+        .drawer-logout-btn:active{padding-left:6px;background:rgba(255,255,255,.05)}
+        .drawer-account{margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;text-align:left}
+        .drawer-account a{color:#fff;text-decoration:none;padding:14px 0;font-size:18px;font-weight:450}
         .sub-link{font-size:20px;font-weight:300;opacity:.7}
         .submenu-items{display:flex;flex-direction:column;gap:2px;margin-top:12px}
         .submenu-items a{padding:14px 0 14px 12px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.06);justify-content:flex-start;gap:12px;color:#fff;text-decoration:none;display:flex;transition:background .2s}
@@ -146,6 +150,18 @@
         .add-cart-btn{margin-top:12px;width:100%;padding:10px;background:#0a0a0a;color:#fff;border:none;border-radius:30px;font-size:.75rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .15s;font-family:var(--font)}
         .add-cart-btn:hover{background:var(--gold);transform:translateY(-1px)}
         .add-cart-btn.added{background:#166534}
+        .add-cart-btn:disabled{background:#ddd;color:#888;cursor:not-allowed}
+        .add-cart-btn:disabled:hover{background:#ddd;transform:none}
+
+        /* ===== OUT OF STOCK BADGE (global) ===== */
+        .oos-badge{position:absolute;top:12px;left:12px;background:#111;color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:5px 12px;border-radius:20px;z-index:4}
+        .product-card.oos .product-image{opacity:.55}
+
+        /* ===== SALE / DISCOUNT (global) ===== */
+        .pct-badge{position:absolute;top:12px;left:12px;background:#dc2626;color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.3px;padding:5px 11px;border-radius:20px;z-index:4;box-shadow:0 2px 8px rgba(220,38,38,.35)}
+        .product-price-wrap{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap}
+        .product-price.sale{color:#dc2626}
+        .product-price-orig{font-size:.82rem;font-weight:500;color:#aaa;text-decoration:line-through}
 
         /* ===== WISHLIST BUTTON ===== */
         .wishlist-btn{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;z-index:4;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s,background .2s;box-shadow:0 2px 8px rgba(0,0,0,.1)}
@@ -165,6 +181,52 @@
         .ic-toast-icon{color:#22c55e;font-size:16px;font-weight:700}
         .ic-toast-action{margin-left:8px;background:var(--gold);color:#fff;padding:5px 14px;border-radius:20px;text-decoration:none;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;transition:background .2s}
         .ic-toast-action:hover{background:#8a6538}
+
+        /* ===== QUICK VIEW ===== */
+        .qv-btn{position:absolute;left:12px;bottom:12px;right:12px;background:rgba(10,10,10,.92);color:#fff;border:none;border-radius:24px;padding:10px;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;z-index:4;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s,background .2s;font-family:var(--font)}
+        .product-card:hover .qv-btn{opacity:1;transform:translateY(0)}
+        .qv-btn:hover{background:var(--gold)}
+        @media(max-width:900px){.qv-btn{opacity:1;transform:translateY(0)}}
+
+        .qv-modal{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+        .qv-modal.active{opacity:1;visibility:visible}
+        .qv-card{background:#fff;border-radius:26px;width:min(880px,100%);max-height:90vh;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;transform:translateY(18px) scale(.98);transition:transform .28s cubic-bezier(.2,.9,.4,1.05);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+        .qv-modal.active .qv-card{transform:translateY(0) scale(1)}
+        .qv-media{position:relative;background:#fafaf8;aspect-ratio:1/1;overflow:hidden}
+        .qv-media img{width:100%;height:100%;object-fit:cover;display:block}
+        .qv-thumbs{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}
+        .qv-thumb{width:46px;height:46px;border-radius:10px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:#fff;padding:0;transition:border-color .18s}
+        .qv-thumb.active{border-color:var(--gold)}
+        .qv-thumb img{width:100%;height:100%;object-fit:cover}
+        .qv-body{padding:32px 30px;display:flex;flex-direction:column;overflow-y:auto}
+        .qv-cat{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);font-weight:700;margin-bottom:8px}
+        .qv-title{font-size:1.5rem;font-weight:800;line-height:1.2;margin-bottom:10px}
+        .qv-price{font-size:1.35rem;font-weight:800;color:var(--ink);margin-bottom:14px}
+        .qv-stock{font-size:.78rem;font-weight:600;margin-bottom:16px}
+        .qv-stock.in{color:#166534}.qv-stock.low{color:#b45309}.qv-stock.out{color:#dc2626}
+        .qv-desc{font-size:.9rem;color:#555;line-height:1.6;margin-bottom:20px;max-height:120px;overflow-y:auto}
+        .qv-qty{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+        .qv-qty label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888}
+        .qv-stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:30px;overflow:hidden}
+        .qv-stepper button{width:38px;height:38px;background:#fff;border:none;font-size:18px;cursor:pointer;color:#333;transition:background .15s}
+        .qv-stepper button:hover{background:var(--bg-soft)}
+        .qv-stepper input{width:44px;text-align:center;border:none;font-size:15px;font-weight:700;font-family:var(--font);outline:none;-moz-appearance:textfield}
+        .qv-stepper input::-webkit-outer-spin-button,.qv-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+        .qv-actions{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+        .qv-add{background:#0a0a0a;color:#fff;border:none;border-radius:30px;padding:14px;font-size:.82rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .15s;font-family:var(--font)}
+        .qv-add:hover{background:var(--gold);transform:translateY(-1px)}
+        .qv-add.added{background:#166534}
+        .qv-add:disabled{background:#ddd;color:#888;cursor:not-allowed;transform:none}
+        .qv-details-link{text-align:center;font-size:.82rem;font-weight:600;color:var(--gold);text-decoration:none;padding:6px}
+        .qv-details-link:hover{text-decoration:underline}
+        .qv-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);border:none;font-size:20px;cursor:pointer;z-index:6;display:flex;align-items:center;justify-content:center;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:background .15s,transform .15s}
+        .qv-close:hover{background:#fff;transform:scale(1.08)}
+        @media(max-width:680px){
+            .qv-card{grid-template-columns:1fr;max-height:92vh}
+            .qv-media{aspect-ratio:4/3}
+            .qv-body{padding:22px 20px}
+            .qv-title{font-size:1.25rem}
+        }
 
         /* ===== SCROLL PROGRESS ===== */
         .scroll-progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);z-index:9999;width:0;transition:width .1s linear;pointer-events:none}
@@ -288,6 +350,17 @@
                 <a href="#" data-submenu="collabSub">Collaboration <span class="sub-link">›</span></a>
                 <a href="#" data-submenu="moreSub">More <span class="sub-link">›</span></a>
             </nav>
+            <div class="drawer-account">
+                @auth
+                    <a href="{{ route('account') }}">My Account</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="drawer-logout-btn">Log Out</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}">Log In / Sign Up</a>
+                @endauth
+            </div>
         </div>
         <div class="drawer-view" id="apparelSub">
             <div class="drawer-header"><span class="back-btn" data-back>← Back</span><span class="close-drawer-x close-sub-x">✕</span></div>
@@ -347,6 +420,36 @@
         </div>
         <div id="icSearchResults" class="search-results">
             <div class="no-results">🔍 Start typing to search products...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick View Modal -->
+<div class="qv-modal" id="icQuickView" role="dialog" aria-label="Product quick view" aria-modal="true">
+    <div class="qv-card">
+        <button class="qv-close" id="qvClose" aria-label="Close quick view">✕</button>
+        <div class="qv-media">
+            <img id="qvImage" src="" alt="">
+            <div class="qv-thumbs" id="qvThumbs"></div>
+        </div>
+        <div class="qv-body">
+            <div class="qv-cat" id="qvCat"></div>
+            <h2 class="qv-title" id="qvTitle"></h2>
+            <div class="qv-price" id="qvPrice"></div>
+            <div class="qv-stock" id="qvStock"></div>
+            <div class="qv-desc" id="qvDesc"></div>
+            <div class="qv-qty">
+                <label>Qty</label>
+                <div class="qv-stepper">
+                    <button type="button" id="qvMinus" aria-label="Decrease quantity">−</button>
+                    <input type="number" id="qvQty" value="1" min="1" inputmode="numeric">
+                    <button type="button" id="qvPlus" aria-label="Increase quantity">+</button>
+                </div>
+            </div>
+            <div class="qv-actions">
+                <button type="button" class="qv-add" id="qvAdd">Add to Cart</button>
+                <a href="#" class="qv-details-link" id="qvDetails">View full details →</a>
+            </div>
         </div>
     </div>
 </div>
@@ -436,10 +539,23 @@ window.ICCart = {
     },
     remove(id){ this.save(this.get().filter(i=>String(i.id)!==String(id))); },
     clear(){ this.save([]); },
-    peso(p){ return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(Number(p)||0); },
+    peso(p){ return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(p)||0); },
     updateBadge(){ const b=document.getElementById('cartBadge'); if(!b)return; const c=this.count(); b.textContent=c; b.style.display=c>0?'flex':'none'; }
 };
 document.addEventListener('DOMContentLoaded', ()=>window.ICCart.updateBadge());
+
+/* ---------- SALE PRICING HELPERS (global) ---------- */
+window.ICSale = {
+    onSale(p){ return p && p.sale_price != null && p.sale_price !== '' && Number(p.sale_price) > 0 && Number(p.sale_price) < Number(p.price); },
+    effective(p){ return this.onSale(p) ? p.sale_price : p.price; },
+    pct(p){ return Math.round((1 - Number(p.sale_price)/Number(p.price)) * 100); },
+    badgeHtml(p){ return this.onSale(p) ? `<div class="pct-badge">-${this.pct(p)}%</div>` : ''; },
+    priceHtml(p, fmt){
+        return this.onSale(p)
+            ? `<div class="product-price-wrap"><span class="product-price sale">${fmt(this.effective(p))}</span><span class="product-price-orig">${fmt(p.price)}</span></div>`
+            : `<div class="product-price">${fmt(p.price)}</div>`;
+    }
+};
 
 (function(){
     /* ---------- DROPDOWNS (desktop) ---------- */
@@ -492,7 +608,7 @@ document.addEventListener('DOMContentLoaded', ()=>window.ICCart.updateBadge());
     const input = document.getElementById('icSearchInput');
     const results = document.getElementById('icSearchResults');
     const esc = s => !s ? '' : s.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;');
-    const peso = p => !p ? 'Price upon request' : new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(p);
+    const peso = p => !p ? 'Price upon request' : new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(p);
     async function fetchProducts(){
         try { const r = await fetch('/api/products'); allProducts = (await r.json()) || []; } catch(e){ allProducts = []; }
     }
@@ -580,6 +696,100 @@ document.addEventListener('DOMContentLoaded', ()=>window.ICCart.updateBadge());
         btn.textContent = added ? '❤️' : '🤍';
         window.showCartToast(added ? 'Added to wishlist' : 'Removed from wishlist');
     });
+
+    /* ---------- QUICK VIEW (global) ---------- */
+    const qv = document.getElementById('icQuickView');
+    if (qv) {
+        const qvEsc = s => !s ? '' : String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+        const qvPeso = p => !p ? 'Price upon request'
+            : new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(p));
+        const qvImg = document.getElementById('qvImage');
+        const qvThumbs = document.getElementById('qvThumbs');
+        const qvQty = document.getElementById('qvQty');
+        const qvAdd = document.getElementById('qvAdd');
+        const qvDetails = document.getElementById('qvDetails');
+        let qvCurrent = null;
+
+        function openQuickView(d){
+            qvCurrent = d;
+            document.getElementById('qvCat').textContent = d.category || 'Collection';
+            document.getElementById('qvTitle').textContent = d.title || '';
+            document.getElementById('qvPrice').textContent = qvPeso(d.price);
+            qvImg.src = d.image || 'https://placehold.co/600x600/eee/aaa?text=IC';
+            qvImg.alt = d.title || '';
+            qvDetails.href = d.url || ('/product/' + d.id);
+
+            // Thumbnails from default + hover images (dedup, skip empties)
+            const imgs = [d.image, d.hover].filter((v,i,a) => v && a.indexOf(v) === i);
+            qvThumbs.innerHTML = imgs.length > 1 ? imgs.map((src,i) =>
+                `<button type="button" class="qv-thumb${i===0?' active':''}" data-src="${qvEsc(src)}"><img src="${qvEsc(src)}" alt=""></button>`
+            ).join('') : '';
+
+            // Stock state
+            const stockEl = document.getElementById('qvStock');
+            const stock = d.stock;
+            if (stock === '' || stock === null || stock === undefined || isNaN(Number(stock))) {
+                stockEl.textContent = ''; stockEl.className = 'qv-stock';
+                qvAdd.disabled = false;
+            } else if (Number(stock) <= 0) {
+                stockEl.textContent = 'Out of stock'; stockEl.className = 'qv-stock out';
+                qvAdd.disabled = true;
+            } else if (Number(stock) <= 5) {
+                stockEl.textContent = `Only ${Number(stock)} left in stock`; stockEl.className = 'qv-stock low';
+                qvAdd.disabled = false;
+            } else {
+                stockEl.textContent = 'In stock'; stockEl.className = 'qv-stock in';
+                qvAdd.disabled = false;
+            }
+
+            const descEl = document.getElementById('qvDesc');
+            descEl.textContent = d.desc || '';
+            descEl.style.display = d.desc ? 'block' : 'none';
+
+            qvQty.value = 1;
+            qvAdd.disabled ? (qvAdd.textContent = 'Out of Stock') : (qvAdd.textContent = 'Add to Cart');
+            qvAdd.classList.remove('added');
+
+            qv.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function shutQuickView(){ qv.classList.remove('active'); document.body.style.overflow=''; }
+
+        // Trigger from any .qv-btn on a product card
+        document.addEventListener('click', function(e){
+            const btn = e.target.closest('.qv-btn');
+            if (!btn) return;
+            e.preventDefault(); e.stopPropagation();
+            openQuickView({
+                id: btn.dataset.id, title: btn.dataset.title, price: btn.dataset.price,
+                image: btn.dataset.image, hover: btn.dataset.hover, category: btn.dataset.category,
+                desc: btn.dataset.desc, stock: btn.dataset.stock, url: btn.dataset.url
+            });
+        });
+
+        qvThumbs.addEventListener('click', function(e){
+            const t = e.target.closest('.qv-thumb');
+            if (!t) return;
+            qvImg.src = t.dataset.src;
+            qvThumbs.querySelectorAll('.qv-thumb').forEach(x => x.classList.toggle('active', x === t));
+        });
+
+        document.getElementById('qvMinus').addEventListener('click', () => { qvQty.value = Math.max(1, (parseInt(qvQty.value)||1) - 1); });
+        document.getElementById('qvPlus').addEventListener('click', () => { qvQty.value = (parseInt(qvQty.value)||1) + 1; });
+
+        qvAdd.addEventListener('click', () => {
+            if (!qvCurrent || qvAdd.disabled) return;
+            const qty = Math.max(1, parseInt(qvQty.value)||1);
+            window.ICCart.add({id:qvCurrent.id, title:qvCurrent.title, price:qvCurrent.price, image:qvCurrent.image}, qty);
+            qvAdd.textContent = 'Added ✓'; qvAdd.classList.add('added');
+            window.showCartToast(qvCurrent.title);
+            setTimeout(shutQuickView, 700);
+        });
+
+        document.getElementById('qvClose').addEventListener('click', shutQuickView);
+        qv.addEventListener('click', e => { if (e.target === qv) shutQuickView(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && qv.classList.contains('active')) shutQuickView(); });
+    }
 })();
 </script>
 @stack('scripts')

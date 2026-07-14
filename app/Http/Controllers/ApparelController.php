@@ -28,8 +28,10 @@ class ApparelController extends Controller
                 'products.product_code',
                 'products.title',
                 'products.price',
+                'products.sale_price',
                 'products.category',
                 'products.description',
+                'products.stock_quantity',
                 'product_image_pairs.image_url_default as default_image',
                 'product_image_pairs.image_url_hover as hover_image',
                 'product_image_pairs.alt_text'

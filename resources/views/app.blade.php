@@ -1267,6 +1267,57 @@ body {
     .offer-section, .newsletter-section { padding: 0 16px; }
     .announcement-bar { font-size: 11px; padding: 8px 36px 8px 16px; }
 }
+
+/* ===== SALE / DISCOUNT ===== */
+.pct-badge{position:absolute;top:12px;left:12px;background:#dc2626;color:#fff;font-size:.72rem;font-weight:800;letter-spacing:.3px;padding:5px 11px;border-radius:20px;z-index:4;box-shadow:0 2px 8px rgba(220,38,38,.35)}
+.product-price-wrap{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap}
+.product-price.sale{color:#dc2626}
+.product-price-orig{font-size:.82rem;font-weight:500;color:#aaa;text-decoration:line-through}
+
+/* ===== QUICK VIEW ===== */
+.qv-btn{position:absolute;left:12px;bottom:12px;right:12px;background:rgba(10,10,10,.92);color:#fff;border:none;border-radius:24px;padding:10px;font-size:.72rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;z-index:4;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s,background .2s;font-family:var(--font)}
+.product-card:hover .qv-btn{opacity:1;transform:translateY(0)}
+.qv-btn:hover{background:var(--gold)}
+@media(max-width:900px){.qv-btn{opacity:1;transform:translateY(0)}}
+.qv-modal{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+.qv-modal.active{opacity:1;visibility:visible}
+.qv-card{background:#fff;border-radius:26px;width:min(880px,100%);max-height:90vh;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;transform:translateY(18px) scale(.98);transition:transform .28s var(--ease-out);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.qv-modal.active .qv-card{transform:translateY(0) scale(1)}
+.qv-media{position:relative;background:var(--bg-soft);aspect-ratio:1/1;overflow:hidden}
+.qv-media img{width:100%;height:100%;object-fit:cover;display:block}
+.qv-thumbs{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}
+.qv-thumb{width:46px;height:46px;border-radius:10px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:#fff;padding:0;transition:border-color .18s}
+.qv-thumb.active{border-color:var(--gold)}
+.qv-thumb img{width:100%;height:100%;object-fit:cover}
+.qv-body{padding:32px 30px;display:flex;flex-direction:column;overflow-y:auto}
+.qv-cat{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);font-weight:700;margin-bottom:8px}
+.qv-title{font-size:1.5rem;font-weight:800;line-height:1.2;margin-bottom:10px}
+.qv-price{font-size:1.35rem;font-weight:800;color:var(--ink);margin-bottom:14px}
+.qv-stock{font-size:.78rem;font-weight:600;margin-bottom:16px}
+.qv-stock.in{color:#166534}.qv-stock.low{color:#b45309}.qv-stock.out{color:#dc2626}
+.qv-desc{font-size:.9rem;color:#555;line-height:1.6;margin-bottom:20px;max-height:120px;overflow-y:auto}
+.qv-qty{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.qv-qty label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#888}
+.qv-stepper{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:30px;overflow:hidden}
+.qv-stepper button{width:38px;height:38px;background:#fff;border:none;font-size:18px;cursor:pointer;color:#333;transition:background .15s}
+.qv-stepper button:hover{background:var(--bg-soft)}
+.qv-stepper input{width:44px;text-align:center;border:none;font-size:15px;font-weight:700;font-family:var(--font);outline:none;-moz-appearance:textfield}
+.qv-stepper input::-webkit-outer-spin-button,.qv-stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qv-actions{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.qv-add{background:#0a0a0a;color:#fff;border:none;border-radius:30px;padding:14px;font-size:.82rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .15s;font-family:var(--font)}
+.qv-add:hover{background:var(--gold);transform:translateY(-1px)}
+.qv-add.added{background:#166534}
+.qv-add:disabled{background:#ddd;color:#888;cursor:not-allowed;transform:none}
+.qv-details-link{text-align:center;font-size:.82rem;font-weight:600;color:var(--gold);text-decoration:none;padding:6px}
+.qv-details-link:hover{text-decoration:underline}
+.qv-close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);border:none;font-size:20px;cursor:pointer;z-index:6;display:flex;align-items:center;justify-content:center;color:#333;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:background .15s,transform .15s}
+.qv-close:hover{background:#fff;transform:scale(1.08)}
+@media(max-width:680px){
+    .qv-card{grid-template-columns:1fr;max-height:92vh}
+    .qv-media{aspect-ratio:4/3}
+    .qv-body{padding:22px 20px}
+    .qv-title{font-size:1.25rem}
+}
 </style>
 </head>
 <body>
@@ -1557,6 +1608,36 @@ body {
     <a href="{{ url('/cart') }}" class="toast-action">View Cart</a>
 </div>
 
+<!-- Quick View Modal -->
+<div class="qv-modal" id="icQuickView" role="dialog" aria-label="Product quick view" aria-modal="true">
+    <div class="qv-card">
+        <button class="qv-close" id="qvClose" aria-label="Close quick view">✕</button>
+        <div class="qv-media">
+            <img id="qvImage" src="" alt="">
+            <div class="qv-thumbs" id="qvThumbs"></div>
+        </div>
+        <div class="qv-body">
+            <div class="qv-cat" id="qvCat"></div>
+            <h2 class="qv-title" id="qvTitle"></h2>
+            <div class="qv-price" id="qvPrice"></div>
+            <div class="qv-stock" id="qvStock"></div>
+            <div class="qv-desc" id="qvDesc"></div>
+            <div class="qv-qty">
+                <label>Qty</label>
+                <div class="qv-stepper">
+                    <button type="button" id="qvMinus" aria-label="Decrease quantity">−</button>
+                    <input type="number" id="qvQty" value="1" min="1" inputmode="numeric">
+                    <button type="button" id="qvPlus" aria-label="Increase quantity">+</button>
+                </div>
+            </div>
+            <div class="qv-actions">
+                <button type="button" class="qv-add" id="qvAdd">Add to Cart</button>
+                <a href="#" class="qv-details-link" id="qvDetails">View full details →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Back to Top -->
 <button class="back-to-top" id="backToTop" aria-label="Back to top">&uarr;</button>
 
@@ -1629,6 +1710,20 @@ function showCartToast(title) {
 }
 
 document.addEventListener('DOMContentLoaded', ()=>window.ICCart.updateBadge());
+
+/* ---------- SALE PRICING HELPERS ---------- */
+window.ICSale = {
+    onSale(p){ return p && p.sale_price != null && p.sale_price !== '' && Number(p.sale_price) > 0 && Number(p.sale_price) < Number(p.price); },
+    effective(p){ return this.onSale(p) ? p.sale_price : p.price; },
+    pct(p){ return Math.round((1 - Number(p.sale_price)/Number(p.price)) * 100); },
+    badgeHtml(p){ return this.onSale(p) ? `<div class="pct-badge">-${this.pct(p)}%</div>` : ''; },
+    priceHtml(p, fmt){
+        return this.onSale(p)
+            ? `<div class="product-price-wrap"><span class="product-price sale">${fmt(this.effective(p))}</span><span class="product-price-orig">${fmt(p.price)}</span></div>`
+            : `<div class="product-price">${fmt(p.price)}</div>`;
+    }
+};
+
 document.addEventListener('click', function(e){
     const b = e.target.closest('.add-cart-btn');
     if (!b) return;
@@ -1637,6 +1732,88 @@ document.addEventListener('click', function(e){
     const t = b.textContent; b.textContent = 'Added ✓'; b.classList.add('added');
     setTimeout(()=>{ b.textContent = t; b.classList.remove('added'); }, 1200);
 });
+
+/* ---------- QUICK VIEW (homepage) ---------- */
+(function(){
+    const qv = document.getElementById('icQuickView');
+    if (!qv) return;
+    const esc = s => !s ? '' : String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+    const peso = p => !p ? 'Price upon request'
+        : new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(p));
+    const qvImg = document.getElementById('qvImage');
+    const qvThumbs = document.getElementById('qvThumbs');
+    const qvQty = document.getElementById('qvQty');
+    const qvAdd = document.getElementById('qvAdd');
+    const qvDetails = document.getElementById('qvDetails');
+    let current = null;
+
+    function open(d){
+        current = d;
+        document.getElementById('qvCat').textContent = d.category || 'Collection';
+        document.getElementById('qvTitle').textContent = d.title || '';
+        document.getElementById('qvPrice').textContent = peso(d.price);
+        qvImg.src = d.image || 'https://placehold.co/600x600/eee/aaa?text=IC';
+        qvImg.alt = d.title || '';
+        qvDetails.href = '/product/' + d.id;
+
+        const imgs = [d.image, d.hover].filter((v,i,a) => v && a.indexOf(v) === i);
+        qvThumbs.innerHTML = imgs.length > 1 ? imgs.map((src,i) =>
+            `<button type="button" class="qv-thumb${i===0?' active':''}" data-src="${esc(src)}"><img src="${esc(src)}" alt=""></button>`
+        ).join('') : '';
+
+        const stockEl = document.getElementById('qvStock');
+        const stock = d.stock;
+        if (stock === '' || stock === null || stock === undefined || isNaN(Number(stock))) {
+            stockEl.textContent = ''; stockEl.className = 'qv-stock'; qvAdd.disabled = false;
+        } else if (Number(stock) <= 0) {
+            stockEl.textContent = 'Out of stock'; stockEl.className = 'qv-stock out'; qvAdd.disabled = true;
+        } else if (Number(stock) <= 5) {
+            stockEl.textContent = `Only ${Number(stock)} left in stock`; stockEl.className = 'qv-stock low'; qvAdd.disabled = false;
+        } else {
+            stockEl.textContent = 'In stock'; stockEl.className = 'qv-stock in'; qvAdd.disabled = false;
+        }
+
+        const descEl = document.getElementById('qvDesc');
+        descEl.textContent = d.desc || '';
+        descEl.style.display = d.desc ? 'block' : 'none';
+
+        qvQty.value = 1;
+        qvAdd.textContent = qvAdd.disabled ? 'Out of Stock' : 'Add to Cart';
+        qvAdd.classList.remove('added');
+        qv.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    function shut(){ qv.classList.remove('active'); document.body.style.overflow=''; }
+
+    document.addEventListener('click', function(e){
+        const btn = e.target.closest('.qv-btn');
+        if (!btn) return;
+        e.preventDefault(); e.stopPropagation();
+        open({
+            id: btn.dataset.id, title: btn.dataset.title, price: btn.dataset.price,
+            image: btn.dataset.image, hover: btn.dataset.hover, category: btn.dataset.category,
+            desc: btn.dataset.desc, stock: btn.dataset.stock
+        });
+    });
+    qvThumbs.addEventListener('click', function(e){
+        const t = e.target.closest('.qv-thumb');
+        if (!t) return;
+        qvImg.src = t.dataset.src;
+        qvThumbs.querySelectorAll('.qv-thumb').forEach(x => x.classList.toggle('active', x === t));
+    });
+    document.getElementById('qvMinus').addEventListener('click', () => { qvQty.value = Math.max(1, (parseInt(qvQty.value)||1) - 1); });
+    document.getElementById('qvPlus').addEventListener('click', () => { qvQty.value = (parseInt(qvQty.value)||1) + 1; });
+    qvAdd.addEventListener('click', () => {
+        if (!current || qvAdd.disabled) return;
+        const qty = Math.max(1, parseInt(qvQty.value)||1);
+        window.ICCart.add({id:current.id, title:current.title, price:current.price, image:current.image}, qty);
+        qvAdd.textContent = 'Added ✓'; qvAdd.classList.add('added');
+        setTimeout(shut, 700);
+    });
+    document.getElementById('qvClose').addEventListener('click', shut);
+    qv.addEventListener('click', e => { if (e.target === qv) shut(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && qv.classList.contains('active')) shut(); });
+})();
 
 let allProducts = [];
 
@@ -1665,21 +1842,23 @@ function renderProductCards(products, container) {
         if (defaultImg && !defaultImg.startsWith('http') && !defaultImg.startsWith('/')) defaultImg = '/' + defaultImg;
         if (hoverImg && !hoverImg.startsWith('http') && !hoverImg.startsWith('/')) hoverImg = '/' + hoverImg;
         const altText = product.alt_text || product.title;
-        let priceFormatted = product.price
-            ? new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(product.price)
-            : 'Price upon request';
+        const peso = v => new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(v));
+        const priceBlock = product.price ? window.ICSale.priceHtml(product, peso) : '<div class="product-price">Price upon request</div>';
+        const effPrice = window.ICSale.effective(product);
         const categoryDisplay = product.category_name || product.category || 'Collection';
         html += `
             <a href="/product/${product.id}" class="product-card">
                 <div class="product-image-wrapper">
+                    ${window.ICSale.badgeHtml(product)}
                     <img class="product-image default-img" src="${defaultImg}" alt="${escapeHtml(altText)}" loading="lazy">
                     <img class="product-image hover-img" src="${hoverImg}" alt="${escapeHtml(altText)} - hover" loading="lazy">
+                    <button type="button" class="qv-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${effPrice||''}" data-image="${defaultImg}" data-hover="${hoverImg}" data-category="${escapeHtml(categoryDisplay)}" data-desc="${escapeHtml(product.description||'')}" data-stock="${product.stock_quantity??''}">Quick View</button>
                 </div>
                 <div class="product-info">
                     <div class="product-title">${escapeHtml(product.title)}</div>
-                    <div class="product-price">${priceFormatted}</div>
+                    ${priceBlock}
                     <div class="product-category">${escapeHtml(categoryDisplay)}</div>
-                    ${product.price ? `<button type="button" class="add-cart-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${product.price}" data-image="${defaultImg}">Add to Cart</button>` : ''}
+                    ${product.price ? `<button type="button" class="add-cart-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${effPrice}" data-image="${defaultImg}">Add to Cart</button>` : ''}
                 </div>
             </a>`;
     });
@@ -1756,7 +1935,7 @@ function performSearch(query) {
     filtered.slice(0, 10).forEach(p => {
         let img = p.default_image || p.image || 'https://placehold.co/60x60/eee/aaa?text=IC';
         if (img && !img.startsWith('http') && !img.startsWith('/')) img = '/' + img;
-        let price = p.price ? new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(p.price) : 'Price upon request';
+        let price = p.price ? new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(p.price) : 'Price upon request';
         html += `<a href="/product/${p.id}" class="search-result-item">
             <img class="search-result-image" src="${img}" alt="${escapeHtml(p.title)}" onerror="this.src='https://placehold.co/60x60/eee/aaa?text=IC'">
             <div class="search-result-info"><h4>${escapeHtml(p.title)}</h4><p>${escapeHtml(p.category_name||p.category||'Collection')}</p></div>

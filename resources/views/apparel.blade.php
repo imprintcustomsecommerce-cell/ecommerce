@@ -93,13 +93,14 @@
 <script>
     let _loadedProducts = [];
     function getCategoryFromUrl(){return new URLSearchParams(window.location.search).get('category')}
-    function formatPrice(price){if(!price)return'Price upon request';return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(price)}
+    function formatPrice(price){if(!price)return'Price upon request';return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(price)}
     function escapeHtml(str){if(!str)return'';return str.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
     function sortProducts(products, sortBy){
         const arr = [...products];
-        if(sortBy==='price-asc') arr.sort((a,b)=>(Number(a.price)||9999999)-(Number(b.price)||9999999));
-        else if(sortBy==='price-desc') arr.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
+        const eff = p => Number(window.ICSale.effective(p));
+        if(sortBy==='price-asc') arr.sort((a,b)=>(eff(a)||9999999)-(eff(b)||9999999));
+        else if(sortBy==='price-desc') arr.sort((a,b)=>(eff(b)||0)-(eff(a)||0));
         else if(sortBy==='name-asc') arr.sort((a,b)=>(a.title||'').localeCompare(b.title||''));
         return arr;
     }
@@ -146,19 +147,26 @@
                 let hoverImg=product.hover_image||product.default_image||'https://placehold.co/600x600/eee/aaa?text=No+Image';
                 if(defaultImg&&!defaultImg.startsWith('http')&&!defaultImg.startsWith('/'))defaultImg='/'+defaultImg;
                 if(hoverImg&&!hoverImg.startsWith('http')&&!hoverImg.startsWith('/'))hoverImg='/'+hoverImg;
-                const cartBtn = product.price ? `<button type="button" class="add-cart-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${product.price}" data-image="${defaultImg}" onclick="event.preventDefault();">Add to Cart</button>` : '';
+                const outOfStock = product.stock_quantity !== null && product.stock_quantity !== undefined && Number(product.stock_quantity) <= 0;
+                const effPrice = window.ICSale.effective(product);
+                const cartBtn = outOfStock
+                    ? `<button type="button" class="add-cart-btn" disabled>Out of Stock</button>`
+                    : (product.price ? `<button type="button" class="add-cart-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${effPrice}" data-image="${defaultImg}" onclick="event.preventDefault();">Add to Cart</button>` : '');
                 const isWished = window.ICWishlist && window.ICWishlist.has(product.id);
-                const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${product.price||''}" data-image="${defaultImg}">${isWished?'❤️':'🤍'}</button>`;
-                html+=`<a href="/product/${product.id}" class="product-card">
+                const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${effPrice||''}" data-image="${defaultImg}">${isWished?'❤️':'🤍'}</button>`;
+                const qvBtn = `<button type="button" class="qv-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${effPrice||''}" data-image="${defaultImg}" data-hover="${hoverImg}" data-category="${escapeHtml(product.category||'Apparel')}" data-desc="${escapeHtml(product.description||'')}" data-stock="${product.stock_quantity??''}">Quick View</button>`;
+                html+=`<a href="/product/${product.id}" class="product-card${outOfStock?' oos':''}">
                     <div class="product-image-wrapper">
+                        ${outOfStock ? '<div class="oos-badge">Out of Stock</div>' : window.ICSale.badgeHtml(product)}
                         ${wishBtn}
                         <img class="product-image default-img" src="${defaultImg}" alt="${escapeHtml(product.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
                         <img class="product-image hover-img" src="${hoverImg}" alt="${escapeHtml(product.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
+                        ${qvBtn}
                     </div>
                     <div class="product-info">
                         <div class="product-title">${escapeHtml(product.title)}</div>
                         <div class="product-category">${escapeHtml(product.category||'Apparel')}</div>
-                        <div class="product-price">${formatPrice(product.price)}</div>
+                        ${window.ICSale.priceHtml(product, formatPrice)}
                         ${cartBtn}
                     </div>
                 </a>`;

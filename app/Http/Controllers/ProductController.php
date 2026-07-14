@@ -22,16 +22,24 @@ class ProductController extends Controller
         // Check if this is an API request
         if ($request->wantsJson() || $request->is('api/*')) {
             // Return JSON for API requests
-            $products = DB::table('products')
+            $query = DB::table('products')
                 ->leftJoin('product_image_pairs', 'products.id', '=', 'product_image_pairs.product_id')
                 ->select(
                     'products.*',
                     'product_image_pairs.image_url_default',
                     'product_image_pairs.image_url_hover',
                     'product_image_pairs.alt_text'
-                )
-                ->get();
-            
+                );
+
+            // The Sale page requests ?sale=1 — only products with a real markdown
+            // (a sale_price set and genuinely lower than the regular price).
+            if ($request->boolean('sale')) {
+                $query->whereNotNull('products.sale_price')
+                      ->whereColumn('products.sale_price', '<', 'products.price');
+            }
+
+            $products = $query->get();
+
             return response()->json($products->map(function($product) {
                 $defaultImage = $product->image_url_default;
                 $hoverImage = $product->image_url_hover;
@@ -47,12 +55,14 @@ class ProductController extends Controller
                     'id' => $product->id,
                     'title' => $product->title ?? 'Untitled',
                     'price' => $product->price,
+                    'sale_price' => $product->sale_price,
                     'description' => $product->description ?? '',
                     'default_image' => $defaultImage,
                     'hover_image' => $hoverImage,
                     'alt_text' => $product->alt_text ?? '',
                     'category_name' => null,
                     'category' => $product->category ?? null,
+                    'stock_quantity' => $product->stock_quantity,
                 ];
             }));
         }

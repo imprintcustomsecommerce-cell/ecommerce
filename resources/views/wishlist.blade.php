@@ -74,7 +74,7 @@
 
     function esc(s){ return !s ? '' : String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function imgUrl(x){ if(!x) return 'https://placehold.co/600x600/eee/aaa?text=IC'; return (x.startsWith('http')||x.startsWith('/')) ? x : '/'+x; }
-    function peso(p){ return !p ? 'Price upon request' : new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(p); }
+    function peso(p){ return !p ? 'Price upon request' : new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(p); }
 
     function render(){
         const items = W.get();

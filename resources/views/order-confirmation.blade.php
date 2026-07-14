@@ -48,11 +48,24 @@
 
 @section('content')
 
+@php
+    $isPaid = $order->payment_status === 'paid';
+    $isPendingOnline = $order->payment_method === 'PayMongo' && !$isPaid;
+@endphp
+
 <div class="oc-wrap">
     <div class="oc-head">
-        <div class="oc-check">✓</div>
-        <h1>Thank you for your order!</h1>
-        <p>We've received your order and emailed a copy to <b>{{ $order->customer_email }}</b>.<br>Our team will reach out shortly to confirm details, shipping fee, and payment.</p>
+        <div class="oc-check">{{ $isPendingOnline ? '⏳' : '✓' }}</div>
+        @if($isPaid)
+            <h1>Payment received — thank you!</h1>
+            <p>Your order is confirmed and being prepared. We've emailed a receipt to <b>{{ $order->customer_email }}</b>.</p>
+        @elseif($isPendingOnline)
+            <h1>Confirming your payment…</h1>
+            <p>We're waiting for PayMongo to confirm your payment — this usually takes a few seconds. We've emailed your order details to <b>{{ $order->customer_email }}</b>; refresh this page shortly if the status doesn't update.</p>
+        @else
+            <h1>Thank you for your order!</h1>
+            <p>We've received your order and emailed a copy to <b>{{ $order->customer_email }}</b>.<br>Our team will reach out shortly to confirm details, shipping fee, and payment.</p>
+        @endif
         <div class="oc-num">Order {{ $order->order_number }} <button class="oc-copy" id="copyOrder" title="Copy order number">📋</button></div>
     </div>
 
@@ -82,9 +95,19 @@
     <div class="oc-next">
         <h3>What's Next?</h3>
         <div class="oc-steps">
-            <div class="oc-step"><div class="oc-step-num">1</div><div>Our team will review your order and reach out via phone/email to confirm details and shipping fee.</div></div>
-            <div class="oc-step"><div class="oc-step-num">2</div><div>Once confirmed, we'll send payment instructions (GCash, BPI, BDO, or COD if available in your area).</div></div>
-            <div class="oc-step"><div class="oc-step-num">3</div><div>Your order will be packed and shipped within 1–3 business days after payment confirmation.</div></div>
+            @if($isPaid)
+                <div class="oc-step"><div class="oc-step-num">1</div><div>Your payment has been confirmed — no further action needed from you.</div></div>
+                <div class="oc-step"><div class="oc-step-num">2</div><div>Our team will pack your order and confirm shipping details with you.</div></div>
+                <div class="oc-step"><div class="oc-step-num">3</div><div>Your order will ship within 1–3 business days.</div></div>
+            @elseif($isPendingOnline)
+                <div class="oc-step"><div class="oc-step-num">1</div><div>PayMongo is confirming your payment — this page will update automatically once it's done (refresh if needed).</div></div>
+                <div class="oc-step"><div class="oc-step-num">2</div><div>Once confirmed, our team will pack your order and confirm shipping details with you.</div></div>
+                <div class="oc-step"><div class="oc-step-num">3</div><div>Your order will ship within 1–3 business days.</div></div>
+            @else
+                <div class="oc-step"><div class="oc-step-num">1</div><div>Our team will review your order and reach out via phone/email to confirm details and shipping fee.</div></div>
+                <div class="oc-step"><div class="oc-step-num">2</div><div>Once confirmed, we'll send payment instructions (GCash, BPI, BDO, or COD if available in your area).</div></div>
+                <div class="oc-step"><div class="oc-step-num">3</div><div>Your order will be packed and shipped within 1–3 business days after payment confirmation.</div></div>
+            @endif
         </div>
     </div>
 
@@ -99,12 +122,43 @@
 @push('scripts')
 <script>
 (function(){
+    // Reaching this page means the order was placed either way — clear the cart.
+    // (For online payments the cart is deliberately kept until now, in case the
+    // customer cancels on PayMongo's page and comes back.)
+    if (window.ICCart) window.ICCart.clear();
+
+    // This order made it back from PayMongo's flow, so the duplicate-order guard
+    // on the checkout page no longer needs to track it.
+    try {
+        const pending = JSON.parse(localStorage.getItem('ic_pending_order') || 'null');
+        if (pending && pending.order_number === '{{ $order->order_number }}') {
+            localStorage.removeItem('ic_pending_order');
+        }
+    } catch (e) {}
+
     // Copy order number
     document.getElementById('copyOrder').addEventListener('click', function(){
         navigator.clipboard.writeText('{{ $order->order_number }}').then(()=>{
             this.textContent='✓'; setTimeout(()=>{ this.textContent='📋'; },1500);
         });
     });
+
+    @if($isPendingOnline)
+    // Poll for the PayMongo webhook landing, then reload to show the paid state.
+    let pollAttempts = 0;
+    const pollTimer = setInterval(async () => {
+        pollAttempts++;
+        if (pollAttempts > 20) { clearInterval(pollTimer); return; } // ~1 minute
+        try {
+            const res = await fetch('{{ route('order.payment-status', $order->order_number) }}');
+            const d = await res.json();
+            if (d.paid) {
+                clearInterval(pollTimer);
+                window.location.reload();
+            }
+        } catch (e) {}
+    }, 3000);
+    @endif
 
     // Confetti burst
     const colors = ['#a57c4c','#f4d03f','#e74c3c','#3498db','#2ecc71','#9b59b6'];

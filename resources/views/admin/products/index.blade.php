@@ -35,6 +35,7 @@
                         <th>Code</th>
                         <th>Category</th>
                         <th>Price</th>
+                        <th>Stock</th>
                         <th>Featured</th>
                         <th>Actions</th>
                     </tr>
@@ -65,6 +66,18 @@
                             </td>
 
                             <td>₱{{ number_format($product->price, 2) }}</td>
+
+                            <td>
+                                @if(is_null($product->stock_quantity))
+                                    <span class="no">Unlimited</span>
+                                @elseif($product->stock_quantity <= 0)
+                                    <span class="stock-out">Out of Stock</span>
+                                @elseif($product->stock_quantity <= 5)
+                                    <span class="stock-low">{{ $product->stock_quantity }} left</span>
+                                @else
+                                    <span class="yes">{{ $product->stock_quantity }}</span>
+                                @endif
+                            </td>
 
                             <td>
                                 @if($product->is_featured)
@@ -226,6 +239,24 @@ td p {
 .no {
     color: #6b7280;
     background: #f3f4f6;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+
+.stock-out {
+    color: #b91c1c;
+    background: #fef2f2;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+
+.stock-low {
+    color: #c2410c;
+    background: #ffedd5;
     padding: 6px 10px;
     border-radius: 999px;
     font-weight: 700;

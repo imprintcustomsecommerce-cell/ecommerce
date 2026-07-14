@@ -11,6 +11,8 @@ use App\Http\Controllers\DesignRequestController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\CouponController;
+use App\Http\Controllers\PancakeWebhookController;
+use App\Http\Controllers\PaymongoWebhookController;
 
 use App\Http\Controllers\admin\AdminController;
 use App\Http\Controllers\admin\AdminAuthController;
@@ -58,6 +60,12 @@ Route::get('/cart', [OrderController::class, 'cart'])->name('cart');
 Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
 Route::post('/checkout', [OrderController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/order/{orderNumber}', [OrderController::class, 'confirmation'])->name('order.confirmation');
+Route::get('/order/{orderNumber}/payment-status', [OrderController::class, 'paymentStatus'])
+    ->middleware('throttle:30,1')
+    ->name('order.payment-status');
+Route::post('/order/{orderNumber}/cancel-pending', [OrderController::class, 'cancelPending'])
+    ->middleware('throttle:20,1')
+    ->name('order.cancel-pending');
 Route::post('/coupon/validate', [CouponController::class, 'validateCode'])
     ->middleware('throttle:20,1')
     ->name('coupon.validate');
@@ -88,7 +96,7 @@ Route::middleware(AdminMiddleware::class)->group(function () {
         $totalProducts = DB::table('products')->count();
         $totalCollaborations = DB::table('collaborations')->count();
         $totalOrders = DB::table('orders')->count();
-        $pendingOrders = DB::table('orders')->where('status', 'pending')->count();
+        $pendingOrders = DB::table('orders')->where('order_status', 'pending')->count();
         $designRequests = DB::table('design_requests')->count();
         $newDesignRequests = DB::table('design_requests')->where('status', 'new')->count();
         $recentDesignRequests = DB::table('design_requests')
@@ -139,7 +147,20 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     // Account
     Route::get('/admin/password', [AdminAuthController::class, 'showChangePassword'])->name('admin.password');
     Route::post('/admin/password', [AdminAuthController::class, 'updatePassword']);
+
+    // Settings
+    Route::get('/admin/settings', [AdminController::class, 'settings']);
+    Route::post('/admin/settings', [AdminController::class, 'updateSettings']);
+
+    // Pancake connection
+    Route::get('/admin/pancake', [AdminController::class, 'pancakeLogs']);
 });
+
+// Pancake webhook receiver (external — no CSRF, excluded in bootstrap/app.php)
+Route::post('/webhooks/pancake', [PancakeWebhookController::class, 'handle']);
+
+// PayMongo webhook receiver (external — no CSRF, excluded in bootstrap/app.php)
+Route::post('/webhooks/paymongo', [PaymongoWebhookController::class, 'handle']);
 
 // Sitemap for SEO
 Route::get('/sitemap.xml', function () {

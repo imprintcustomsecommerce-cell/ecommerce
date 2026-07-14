@@ -97,7 +97,7 @@
 @push('scripts')
 <script>
 function escapeHtml(str){if(!str)return'';return str.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-function formatPrice(p){if(!p)return'Price upon request';return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0}).format(p)}
+function formatPrice(p){if(!p)return'Price upon request';return new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP',minimumFractionDigits:0,maximumFractionDigits:0}).format(p)}
 
 function showSkeletons(grid, count){
     let html='<div class="skeleton-grid">';
@@ -148,15 +148,21 @@ async function loadSaleProducts(){
             let hov=p.hover_image||img;
             if(img&&!img.startsWith('http')&&!img.startsWith('/'))img='/'+img;
             if(hov&&!hov.startsWith('http')&&!hov.startsWith('/'))hov='/'+hov;
-            const cartBtn = p.price ? `<button type="button" class="add-cart-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price}" data-image="${img}" onclick="event.preventDefault();">Add to Cart</button>` : '';
+            const outOfStock = p.stock_quantity !== null && p.stock_quantity !== undefined && Number(p.stock_quantity) <= 0;
+            const cartBtn = outOfStock
+                ? `<button type="button" class="add-cart-btn" disabled>Out of Stock</button>`
+                : (p.price ? `<button type="button" class="add-cart-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price}" data-image="${img}" onclick="event.preventDefault();">Add to Cart</button>` : '');
             const isWished = window.ICWishlist && window.ICWishlist.has(p.id);
             const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price||''}" data-image="${img}">${isWished?'❤️':'🤍'}</button>`;
-            html+=`<a href="/product/${p.id}" class="product-card">
-                <div class="sale-badge">Sale</div>
+            const qvBtn = `<button type="button" class="qv-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price||''}" data-image="${img}" data-hover="${hov}" data-category="${escapeHtml(p.category||'Collection')}" data-desc="${escapeHtml(p.description||'')}" data-stock="${p.stock_quantity??''}">Quick View</button>`;
+            const saleLabel = outOfStock ? 'Out of Stock' : (window.ICSale.onSale(p) ? '-'+window.ICSale.pct(p)+'%' : 'Sale');
+            html+=`<a href="/product/${p.id}" class="product-card${outOfStock?' oos':''}">
+                <div class="sale-badge">${saleLabel}</div>
                 <div class="product-image-wrapper">
                     ${wishBtn}
                     <img class="product-image default-img" src="${img}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
                     <img class="product-image hover-img" src="${hov}" alt="${escapeHtml(p.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x600/eee/aaa?text=No+Image'">
+                    ${qvBtn}
                 </div>
                 <div class="product-info">
                     <div class="product-title">${escapeHtml(p.title)}</div>

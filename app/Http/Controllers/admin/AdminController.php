@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
+use App\Models\Setting;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -76,9 +77,11 @@ public function createProduct()
         'product_code' => 'required|unique:products',
         'title' => 'required',
         'price' => 'required|numeric',
+        'sale_price' => 'nullable|numeric|min:0|lt:price',
         'category' => 'required',
         'image_default' => 'required|image',
         'image_hover' => 'nullable|image',
+        'stock_quantity' => 'nullable|integer|min:0',
     ]);
 
     $defaultPath = null;
@@ -108,9 +111,11 @@ public function createProduct()
         'product_code' => $request->product_code,
         'title' => $request->title,
         'price' => $request->price,
+        'sale_price' => $request->filled('sale_price') ? $request->sale_price : null,
         'category' => $request->category,
         'description' => $request->description,
         'is_featured' => $request->has('is_featured'),
+        'stock_quantity' => $request->stock_quantity !== null && $request->stock_quantity !== '' ? $request->stock_quantity : null,
     ]);
 
     DB::table('product_image_pairs')->insert([
@@ -162,9 +167,11 @@ public function updateProduct(Request $request, $id)
         'product_code' => 'required|unique:products,product_code,' . $id,
         'title' => 'required',
         'price' => 'required|numeric',
+        'sale_price' => 'nullable|numeric|min:0|lt:price',
         'category' => 'required',
         'image_default' => 'nullable|image',
         'image_hover' => 'nullable|image',
+        'stock_quantity' => 'nullable|integer|min:0',
     ]);
 
     $imagePair = DB::table('product_image_pairs')
@@ -194,9 +201,11 @@ public function updateProduct(Request $request, $id)
             'product_code' => $request->product_code,
             'title' => $request->title,
             'price' => $request->price,
+            'sale_price' => $request->filled('sale_price') ? $request->sale_price : null,
             'category' => $request->category,
             'description' => $request->description,
             'is_featured' => $request->has('is_featured'),
+            'stock_quantity' => $request->stock_quantity !== null && $request->stock_quantity !== '' ? $request->stock_quantity : null,
         ]);
 
     DB::table('product_image_pairs')
@@ -312,11 +321,24 @@ public function updateOrderStatus(Request $request, $id)
     }
 
     $newStatus = $request->order_status;
+    $isNewlyCancelled = $newStatus === 'cancelled' && $order->order_status !== 'cancelled';
 
-    DB::table('orders')->where('id', $id)->update([
-        'order_status' => $newStatus,
-        'updated_at'   => now(),
-    ]);
+    DB::transaction(function () use ($id, $newStatus, $isNewlyCancelled) {
+        DB::table('orders')->where('id', $id)->update([
+            'order_status' => $newStatus,
+            'updated_at'   => now(),
+        ]);
+
+        if ($isNewlyCancelled) {
+            // Give back the stock this order reserved at checkout. Untracked
+            // products (stock_quantity = NULL) are a no-op here since SQL
+            // arithmetic on NULL stays NULL — matches how the decrement on
+            // checkout skips them too.
+            foreach (DB::table('order_items')->where('order_id', $id)->get() as $item) {
+                DB::table('products')->where('id', $item->product_id)->increment('stock_quantity', $item->quantity);
+            }
+        }
+    });
 
     if ($order->order_status !== $newStatus) {
         $this->sendOrderStatusEmail($order, $newStatus);
@@ -441,7 +463,46 @@ public function reports()
     );
 }
 
+public function settings()
+{
+    $settings = Setting::pluck('value', 'key');
+    return view('admin.settings.index', compact('settings'));
+}
 
+public function updateSettings(Request $request)
+{
+    $request->validate([
+        'store_email'             => 'nullable|email|max:255',
+        'store_phone_primary'     => 'nullable|string|max:50',
+        'store_phone_secondary'   => 'nullable|string|max:50',
+        'store_address'           => 'nullable|string|max:500',
+        'order_notification_email' => 'nullable|email|max:255',
+        'facebook_url'            => 'nullable|url|max:500',
+        'instagram_url'           => 'nullable|url|max:500',
+        'youtube_url'             => 'nullable|url|max:500',
+        'tiktok_url'              => 'nullable|url|max:500',
+        'announcement_text'       => 'nullable|string|max:500',
+    ]);
+
+    foreach ($request->only([
+        'store_email', 'store_phone_primary', 'store_phone_secondary', 'store_address',
+        'order_notification_email', 'facebook_url', 'instagram_url', 'youtube_url',
+        'tiktok_url', 'announcement_text',
+    ]) as $key => $value) {
+        Setting::set($key, $value);
+    }
+
+    return redirect('/admin/settings')->with('success', 'Settings updated.');
+}
+
+public function pancakeLogs()
+{
+    $logs = DB::table('pancake_webhook_logs')->orderByDesc('id')->limit(100)->get();
+    $webhookUrl = url('/webhooks/pancake');
+    $webhookHeader = config('services.pancake.webhook_header');
+
+    return view('admin.pancake.index', compact('logs', 'webhookUrl', 'webhookHeader'));
+}
 
 
 }

@@ -16,14 +16,20 @@
     $gallery = array_values(array_unique($gallery));
     if (empty($gallery)) $gallery = [null];
 
-    $priceLabel = ($product->price && (float) $product->price > 0)
-        ? '₱' . number_format((float) $product->price, 0)
-        : 'Price upon request';
+    $hasPrice = $product->price && (float) $product->price > 0;
+
+    // Sale pricing (catalog products only). When a sale_price is set and genuinely
+    // lower than the regular price, that's the price charged and displayed.
+    $salePrice = ($detailBase ?? 'product') === 'product' ? ($product->sale_price ?? null) : null;
+    $onSale = $hasPrice && $salePrice !== null && (float) $salePrice > 0 && (float) $salePrice < (float) $product->price;
+    $effectivePrice = $onSale ? (float) $salePrice : (float) $product->price;
+    $salePct = $onSale ? (int) round((1 - (float) $salePrice / (float) $product->price) * 100) : 0;
+
+    $priceLabel = $hasPrice ? '₱' . number_format($effectivePrice, 0) : 'Price upon request';
 
     $cat = $product->category ?? '';
     $catUrl = \Illuminate\Support\Str::contains(strtolower($cat), 'access') ? url('/accessories') : url('/apparel');
     $subject = rawurlencode('Inquiry: ' . ($product->title ?? 'Product') . ($product->product_code ? ' (' . $product->product_code . ')' : ''));
-    $hasPrice = $product->price && (float) $product->price > 0;
 
     $inquireOnly = $inquireOnly ?? false;   // collab/limited items: inquiry instead of cart
     $detailBase = $detailBase ?? 'product';  // base path for related-item links
@@ -37,6 +43,10 @@
     $reviewCount = $detailBase === 'product' ? ($reviewCount ?? 0) : 0;
     $avgRating = $detailBase === 'product' ? ($avgRating ?? null) : null;
     $userReview = $detailBase === 'product' ? ($userReview ?? null) : null;
+
+    // Stock tracking only applies to catalog products (collaboration items have no stock field).
+    $stockQty = $detailBase === 'product' ? ($product->stock_quantity ?? null) : null;
+    $outOfStock = $stockQty !== null && (int) $stockQty <= 0;
 @endphp
 
 @push('meta')
@@ -61,7 +71,7 @@
         '@type' => 'Offer',
         'url' => url('/product/'.$product->id),
         'priceCurrency' => 'PHP',
-        'price' => $hasPrice ? number_format((float)$product->price, 2, '.', '') : '0',
+        'price' => $hasPrice ? number_format($effectivePrice, 2, '.', '') : '0',
         'availability' => 'https://schema.org/InStock',
         'seller' => ['@type' => 'Organization', 'name' => 'Imprint Customs']
     ]
@@ -109,6 +119,15 @@
     .pd-cat{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:12px}
     .pd-title{font-size:2.2rem;font-weight:800;line-height:1.15;letter-spacing:-.01em;margin-bottom:14px}
     .pd-price{font-size:1.5rem;font-weight:800;color:#111;margin-bottom:24px}
+    .pd-price-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+    .pd-price-row .pd-price{margin-bottom:0;color:#dc2626}
+    .pd-price-orig{font-size:1.05rem;font-weight:500;color:#aaa;text-decoration:line-through}
+    .pd-save-badge{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:.78rem;font-weight:800;padding:3px 12px;border-radius:20px}
+    .pd-stock-msg{font-size:.85rem;font-weight:700;margin-top:-14px;margin-bottom:24px}
+    .pd-stock-out{color:#b91c1c}
+    .pd-stock-low{color:#c2410c}
+    .btn-primary:disabled{background:#ddd;color:#888;border-color:#ddd;cursor:not-allowed}
+    .btn-primary:disabled:hover{background:#ddd;color:#888;transform:none}
     .pd-desc{font-size:1rem;line-height:1.8;color:#444;margin-bottom:28px}
     .pd-meta{font-size:.85rem;color:#777;border-top:1px solid var(--line);padding-top:18px;margin-bottom:28px}
     .pd-meta b{color:#333}
@@ -132,6 +151,24 @@
     .pd-main.zoomed{cursor:zoom-out}
     .pd-main.zoomed img{transform:scale(2)}
 
+    /* gallery nav arrows */
+    .pd-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.9);border:none;display:flex;align-items:center;justify-content:center;font-size:18px;color:#333;cursor:pointer;z-index:5;opacity:0;transition:opacity .2s,background .2s,transform .15s;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+    .pd-main:hover .pd-nav{opacity:1}
+    .pd-nav:hover{background:#fff;transform:translateY(-50%) scale(1.08)}
+    .pd-nav.prev{left:12px}
+    .pd-nav.next{right:12px}
+    .pd-counter{position:absolute;bottom:12px;right:12px;background:rgba(10,10,10,.72);color:#fff;font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:20px;z-index:5;letter-spacing:.5px}
+    @media(max-width:850px){.pd-nav{opacity:1;width:36px;height:36px}}
+
+    /* inline size guide table */
+    .pd-size-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:12px 0 10px}
+    .pd-size-table th{background:#111;color:#fff;padding:7px 10px;font-size:.68rem;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
+    .pd-size-table td{padding:7px 10px;text-align:center;border-bottom:1px solid var(--line);color:#444}
+    .pd-size-table td:first-child{font-weight:700;color:#111;background:#f8f8f8}
+    .pd-size-table tr:last-child td{border-bottom:none}
+    .pd-size-note{font-size:.8rem;color:#888;margin:0}
+    .pd-size-note a{color:var(--gold);font-weight:600;text-decoration:none}
+
     /* info tabs */
     .pd-tabs{margin-top:28px;border-top:1px solid var(--line);padding-top:4px}
     .pd-tab-head{display:flex;justify-content:space-between;align-items:center;padding:14px 0;cursor:pointer;font-size:.9rem;font-weight:700;color:#333;border-bottom:1px solid var(--line)}
@@ -147,15 +184,19 @@
     .pd-share a{width:34px;height:34px;border-radius:50%;background:var(--bg-soft);display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px;transition:background .2s,transform .2s;color:#555}
     .pd-share a:hover{background:#e8e4dd;transform:scale(1.1)}
 
-    /* sticky mobile bar */
-    .pd-sticky-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px;z-index:800;box-shadow:0 -4px 16px rgba(0,0,0,.08);align-items:center;gap:14px}
+    /* sticky add-to-cart bar (shown on all viewports once the main buy button scrolls out of view) */
+    .pd-sticky-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 20px;z-index:800;box-shadow:0 -4px 16px rgba(0,0,0,.08);align-items:center;gap:16px;animation:pdStickyUp .25s ease}
+    @keyframes pdStickyUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    .pd-sticky-inner{width:100%;max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px}
+    .pd-sticky-bar .sticky-thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#fafaf8}
     .pd-sticky-bar .sticky-info{flex:1;min-width:0}
-    .pd-sticky-bar .sticky-title{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pd-sticky-bar .sticky-title{font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .pd-sticky-bar .sticky-price{font-size:.9rem;font-weight:800;color:var(--gold)}
-    .pd-sticky-bar .btn-primary{padding:12px 24px;font-size:13px;white-space:nowrap}
+    .pd-sticky-bar .btn-primary{padding:12px 28px;font-size:13px;white-space:nowrap}
     @media(max-width:850px){
-        .pd-sticky-bar{display:flex}
         .pd-wrap{margin-bottom:80px}
+        .pd-sticky-bar .sticky-thumb{display:none}
+        .pd-sticky-bar .btn-primary{padding:12px 22px}
     }
 
     /* related */
@@ -228,6 +269,11 @@
             <div class="pd-main">
                 <img id="pdMainImg" src="{{ $imgUrl($gallery[0]) }}" alt="{{ $product->alt_text ?? $product->title }}"
                      onerror="this.onerror=null;this.src='https://placehold.co/800x800/eee/aaa?text=No+Image'">
+                @if(count($gallery) > 1)
+                    <button type="button" class="pd-nav prev" id="pdPrev" aria-label="Previous image">‹</button>
+                    <button type="button" class="pd-nav next" id="pdNext" aria-label="Next image">›</button>
+                    <div class="pd-counter"><span id="pdCounterCur">1</span> / {{ count($gallery) }}</div>
+                @endif
             </div>
             @if(count($gallery) > 1)
                 <div class="pd-thumbs">
@@ -254,7 +300,21 @@
                     @endif
                 </a>
             @endif
-            <div class="pd-price">{{ $priceLabel }}</div>
+            @if($onSale)
+                <div class="pd-price-row">
+                    <div class="pd-price">₱{{ number_format($effectivePrice, 0) }}</div>
+                    <span class="pd-price-orig">₱{{ number_format((float) $product->price, 0) }}</span>
+                    <span class="pd-save-badge">Save {{ $salePct }}%</span>
+                </div>
+            @else
+                <div class="pd-price">{{ $priceLabel }}</div>
+            @endif
+
+            @if($outOfStock)
+                <div class="pd-stock-msg pd-stock-out">Out of Stock</div>
+            @elseif($stockQty !== null && $stockQty <= 5)
+                <div class="pd-stock-msg pd-stock-low">Only {{ $stockQty }} left in stock!</div>
+            @endif
 
             @if(!empty($product->description))
                 <div class="pd-desc">{{ $product->description }}</div>
@@ -267,16 +327,20 @@
 
             @if($hasPrice && !$inquireOnly)
                 <div class="pd-buy">
-                    <div class="qty-stepper">
-                        <button type="button" id="qtyMinus" aria-label="Decrease">−</button>
-                        <input type="number" id="pdQty" value="1" min="1" inputmode="numeric">
-                        <button type="button" id="qtyPlus" aria-label="Increase">+</button>
-                    </div>
-                    <button class="btn-primary" id="addToCartBtn"
-                            data-id="{{ $product->id }}"
-                            data-title="{{ $product->title }}"
-                            data-price="{{ $product->price }}"
-                            data-image="{{ $imgUrl($gallery[0]) }}">Add to Cart</button>
+                    @if($outOfStock)
+                        <button class="btn-primary" disabled>Out of Stock</button>
+                    @else
+                        <div class="qty-stepper">
+                            <button type="button" id="qtyMinus" aria-label="Decrease">−</button>
+                            <input type="number" id="pdQty" value="1" min="1" @if($stockQty !== null) max="{{ $stockQty }}" @endif inputmode="numeric">
+                            <button type="button" id="qtyPlus" aria-label="Increase">+</button>
+                        </div>
+                        <button class="btn-primary" id="addToCartBtn"
+                                data-id="{{ $product->id }}"
+                                data-title="{{ $product->title }}"
+                                data-price="{{ $effectivePrice }}"
+                                data-image="{{ $imgUrl($gallery[0]) }}">Add to Cart</button>
+                    @endif
                 </div>
             @endif
 
@@ -313,8 +377,18 @@
                 <div class="pd-tab-item">
                     <div class="pd-tab-head">Size Guide <span class="pd-tab-tog">+</span></div>
                     <div class="pd-tab-body">
-                        <p style="margin:10px 0 6px">Refer to our <a href="{{ url('/sizechart') }}" style="color:var(--gold);font-weight:600">Size Chart page</a> for detailed measurements across all garment types.</p>
-                        <p style="margin:0">Tip: Measure a garment you already own and compare to our chart for the best fit.</p>
+                        <table class="pd-size-table">
+                            <thead><tr><th>Size</th><th>Width (in)</th><th>Length (in)</th></tr></thead>
+                            <tbody>
+                                <tr><td>XS</td><td>18</td><td>25.5</td></tr>
+                                <tr><td>S</td><td>19</td><td>26.5</td></tr>
+                                <tr><td>M</td><td>20</td><td>27.5</td></tr>
+                                <tr><td>L</td><td>21.5</td><td>28.5</td></tr>
+                                <tr><td>XL</td><td>22</td><td>29</td></tr>
+                                <tr><td>2XL</td><td>23</td><td>29.5</td></tr>
+                            </tbody>
+                        </table>
+                        <p class="pd-size-note">Standard cotton tee measurements (garment laid flat). For jerseys, longsleeves, hoodies &amp; more, see the full <a href="{{ url('/sizechart') }}">Size Chart</a>.</p>
                     </div>
                 </div>
                 <div class="pd-tab-item">
@@ -398,15 +472,22 @@
 
 @if($hasPrice && !$inquireOnly)
 <div class="pd-sticky-bar" id="pdStickyBar">
-    <div class="sticky-info">
-        <div class="sticky-title">{{ $product->title }}</div>
-        <div class="sticky-price">{{ $priceLabel }}</div>
+    <div class="pd-sticky-inner">
+        <img class="sticky-thumb" src="{{ $imgUrl($gallery[0]) }}" alt="" onerror="this.style.display='none'">
+        <div class="sticky-info">
+            <div class="sticky-title">{{ $product->title }}</div>
+            <div class="sticky-price">{{ $priceLabel }}</div>
+        </div>
+        @if($outOfStock)
+            <button class="btn-primary" disabled>Out of Stock</button>
+        @else
+            <button class="btn-primary" id="stickyAddBtn"
+                    data-id="{{ $product->id }}"
+                    data-title="{{ $product->title }}"
+                    data-price="{{ $effectivePrice }}"
+                    data-image="{{ $imgUrl($gallery[0]) }}">Add to Cart</button>
+        @endif
     </div>
-    <button class="btn-primary" id="stickyAddBtn"
-            data-id="{{ $product->id }}"
-            data-title="{{ $product->title }}"
-            data-price="{{ $product->price }}"
-            data-image="{{ $imgUrl($gallery[0]) }}">Add to Cart</button>
 </div>
 @endif
 
@@ -461,15 +542,33 @@
     const main = document.getElementById('pdMainImg');
     const mainWrap = main ? main.closest('.pd-main') : null;
 
-    // Thumbnail gallery
-    document.querySelectorAll('.pd-thumb').forEach(t => {
-        t.addEventListener('click', () => {
-            document.querySelectorAll('.pd-thumb').forEach(x => x.classList.remove('active'));
-            t.classList.add('active');
-            main.src = t.getAttribute('data-full');
-            if (mainWrap) mainWrap.classList.remove('zoomed');
+    // Thumbnail + arrow gallery (index-based so thumbs, arrows and keyboard stay in sync)
+    const thumbs = Array.from(document.querySelectorAll('.pd-thumb'));
+    const counterEl = document.getElementById('pdCounterCur');
+    let galleryIdx = 0;
+    function showImage(i){
+        if (!thumbs.length) return;
+        galleryIdx = (i + thumbs.length) % thumbs.length; // wrap around
+        const t = thumbs[galleryIdx];
+        main.src = t.getAttribute('data-full');
+        thumbs.forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        if (counterEl) counterEl.textContent = galleryIdx + 1;
+        if (mainWrap) mainWrap.classList.remove('zoomed');
+    }
+    thumbs.forEach((t, i) => t.addEventListener('click', () => showImage(i)));
+
+    const prevBtn = document.getElementById('pdPrev');
+    const nextBtn = document.getElementById('pdNext');
+    if (prevBtn) prevBtn.addEventListener('click', e => { e.stopPropagation(); showImage(galleryIdx - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', e => { e.stopPropagation(); showImage(galleryIdx + 1); });
+    if (thumbs.length > 1) {
+        document.addEventListener('keydown', e => {
+            if (e.target.matches('input, textarea')) return;
+            if (e.key === 'ArrowLeft') showImage(galleryIdx - 1);
+            else if (e.key === 'ArrowRight') showImage(galleryIdx + 1);
         });
-    });
+    }
 
     // Image zoom on click
     if (mainWrap) {
@@ -493,9 +592,11 @@
     const plus = document.getElementById('qtyPlus');
     const addBtn = document.getElementById('addToCartBtn');
     if (qtyInput && minus && plus) {
-        minus.addEventListener('click', () => { qtyInput.value = Math.max(1, (parseInt(qtyInput.value)||1) - 1); });
-        plus.addEventListener('click', () => { qtyInput.value = (parseInt(qtyInput.value)||1) + 1; });
-        qtyInput.addEventListener('change', () => { qtyInput.value = Math.max(1, parseInt(qtyInput.value)||1); });
+        const maxQty = qtyInput.getAttribute('max') ? parseInt(qtyInput.getAttribute('max')) : Infinity;
+        const clamp = v => Math.min(maxQty, Math.max(1, v));
+        minus.addEventListener('click', () => { qtyInput.value = clamp((parseInt(qtyInput.value)||1) - 1); });
+        plus.addEventListener('click', () => { qtyInput.value = clamp((parseInt(qtyInput.value)||1) + 1); });
+        qtyInput.addEventListener('change', () => { qtyInput.value = clamp(parseInt(qtyInput.value)||1); });
     }
     if (addBtn && window.ICCart) {
         addBtn.addEventListener('click', () => {

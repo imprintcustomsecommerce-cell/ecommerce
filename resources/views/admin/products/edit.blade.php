@@ -57,6 +57,16 @@
         </div>
 
         <div class="form-group">
+            <label>Sale Price <small>(optional — leave blank if not on sale; must be lower than Price)</small></label>
+            <input type="number" step="0.01" min="0" name="sale_price" value="{{ $product->sale_price }}" placeholder="e.g. 999">
+        </div>
+
+        <div class="form-group">
+            <label>Stock Quantity <small>(leave blank for unlimited / not tracked)</small></label>
+            <input type="number" min="0" step="1" name="stock_quantity" value="{{ $product->stock_quantity }}" placeholder="e.g. 20">
+        </div>
+
+        <div class="form-group">
             <label>Description</label>
             <textarea name="description" rows="6">{{ $product->description }}</textarea>
         </div>

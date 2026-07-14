@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'pancake' => [
+        'webhook_header' => env('PANCAKE_WEBHOOK_HEADER', 'X-Pancake-Secret'),
+        'webhook_secret' => env('PANCAKE_WEBHOOK_SECRET'),
+    ],
+
+    'paymongo' => [
+        'secret_key' => env('PAYMONGO_SECRET_KEY'),
+        'webhook_secret' => env('PAYMONGO_WEBHOOK_SECRET'),
+    ],
+
 ];
