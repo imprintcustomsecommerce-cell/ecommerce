@@ -173,12 +173,6 @@
             margin-top: 4px;
         }
 
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
         .admin-avatar {
             width: 38px;
             height: 38px;
@@ -190,12 +184,6 @@
             justify-content: center;
             font-size: 0.8rem;
             font-weight: 700;
-        }
-
-        .admin-name {
-            font-weight: 600;
-            color: #111827;
-            font-size: 0.9rem;
         }
 
         .logout-btn {
@@ -287,17 +275,6 @@
                 padding: 16px;
             }
 
-            .top-bar {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 14px;
-            }
-
-            .user-info {
-                width: 100%;
-                justify-content: space-between;
-            }
-
             .content {
                 padding: 18px;
             }
@@ -325,6 +302,11 @@
                 <a href="{{ url('/admin/products') }}" class="nav-item {{ request()->is('admin/products*') ? 'active' : '' }}">
                     <span class="icon">👕</span>
                     <span>Products</span>
+                </a>
+
+                <a href="{{ url('/admin/riders') }}" class="nav-item {{ request()->is('admin/riders*') ? 'active' : '' }}">
+                    <span class="icon">🏍️</span>
+                    <span>Riders Wall</span>
                 </a>
 
                 <a href="{{ url('/admin/collaborations') }}" class="nav-item {{ request()->is('admin/collaborations*') ? 'active' : '' }}">

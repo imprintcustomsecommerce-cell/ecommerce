@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
@@ -234,6 +235,113 @@ public function deleteProduct($id)
     return redirect()
         ->back()
         ->with('success', 'Product deleted successfully');
+}
+
+/* ---------------- Riders wall (community photos) ---------------- */
+
+public function riders()
+{
+    $riders = DB::table('rider_photos')
+        ->orderBy('display_order')
+        ->orderByDesc('id')
+        ->get();
+
+    return view('admin.riders.index', compact('riders'));
+}
+
+public function storeRider(Request $request)
+{
+    $request->validate([
+        'photo'         => 'required|image|max:20480',
+        'rider_name'    => 'nullable|string|max:120',
+        'social_handle' => 'nullable|string|max:120',
+        'caption'       => 'nullable|string|max:255',
+        'jersey'        => 'nullable|string|max:120',
+        'display_order' => 'nullable|integer|min:0',
+    ]);
+
+    $name = 'rider_' . time() . '_' . Str::random(5) . '.webp';
+    $this->saveResizedWebp($request->file('photo')->getPathname(), public_path($name));
+
+    DB::table('rider_photos')->insert([
+        'image_path'    => $name,
+        'rider_name'    => $request->rider_name,
+        'social_handle' => $request->social_handle ? ltrim($request->social_handle, '@') : null,
+        'caption'       => $request->caption,
+        'jersey'        => $request->jersey,
+        'display_order' => $request->display_order ?? 0,
+        'active'        => true,
+        'created_at'    => now(),
+        'updated_at'    => now(),
+    ]);
+
+    return redirect()->back()->with('success', 'Rider photo added.');
+}
+
+public function toggleRider($id)
+{
+    $rider = DB::table('rider_photos')->where('id', $id)->first();
+    if (!$rider) {
+        return redirect()->back()->with('error', 'Photo not found.');
+    }
+
+    DB::table('rider_photos')->where('id', $id)->update([
+        'active'     => !$rider->active,
+        'updated_at' => now(),
+    ]);
+
+    return redirect()->back()->with('success', 'Photo ' . ($rider->active ? 'hidden' : 'shown') . '.');
+}
+
+public function deleteRider($id)
+{
+    $rider = DB::table('rider_photos')->where('id', $id)->first();
+    if ($rider) {
+        // Only remove uploads this feature created — never touch product artwork.
+        if (Str::startsWith($rider->image_path, 'rider_') && is_file(public_path($rider->image_path))) {
+            @unlink(public_path($rider->image_path));
+        }
+        DB::table('rider_photos')->where('id', $id)->delete();
+    }
+
+    return redirect()->back()->with('success', 'Rider photo deleted.');
+}
+
+/**
+ * Downscale an uploaded photo and write it out as WebP, so the riders wall
+ * never ends up serving multi-megabyte originals.
+ */
+private function saveResizedWebp(string $sourcePath, string $destPath, int $maxDim = 1400, int $quality = 82): void
+{
+    [$w, $h, $type] = getimagesize($sourcePath);
+
+    $src = match ($type) {
+        IMAGETYPE_JPEG => imagecreatefromjpeg($sourcePath),
+        IMAGETYPE_PNG  => imagecreatefrompng($sourcePath),
+        IMAGETYPE_WEBP => imagecreatefromwebp($sourcePath),
+        IMAGETYPE_GIF  => imagecreatefromgif($sourcePath),
+        default        => null,
+    };
+
+    if (!$src) {
+        return;
+    }
+
+    imagepalettetotruecolor($src);
+    $scale = min(1, $maxDim / max($w, $h));
+    $nw = max(1, (int) round($w * $scale));
+    $nh = max(1, (int) round($h * $scale));
+
+    $dst = imagecreatetruecolor($nw, $nh);
+    imagealphablending($dst, false);
+    imagesavealpha($dst, true);
+    imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+    imagealphablending($dst, true);
+    imagesavealpha($dst, true);
+    imagewebp($dst, $destPath, $quality);
+
+    imagedestroy($src);
+    imagedestroy($dst);
 }
 
 public function storeCollaboration(Request $request)

@@ -3,6 +3,9 @@
 <html lang="en">
 <head>
 <link rel="icon" type="image/png" href="{{ asset('logoic.png') }}">
+{{-- Hero art is the largest paint on the page — fetch it early so it isn't the LCP bottleneck --}}
+<link rel="preload" as="image" href="{{ asset('hero/hero-road.webp') }}" media="(min-width: 901px)">
+<link rel="preload" as="image" href="{{ asset('hero/hero-dirt.webp') }}" media="(max-width: 900px)">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -479,26 +482,32 @@ body {
 .no-results { text-align: center; padding: 40px; color: #999; }
 
 /* ================= HERO SECTION ================= */
+/* Full-bleed rider hero */
 .hero-split {
     width: 100%;
-    background: linear-gradient(135deg, #fefaf5 0%, #f5f0ea 100%);
+    min-height: min(88vh, 780px);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0;
     position: relative;
     overflow: hidden;
+    background: #08090c url('/hero/hero-road.webp') no-repeat;
+    background-size: cover;
+    background-position: 62% center;
 }
+/* Dark scrim so the headline stays readable over the photo */
 .hero-split::before {
     content: '';
     position: absolute;
-    top: -50%;
-    right: -20%;
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(circle, var(--gold-light) 0%, transparent 70%);
-    border-radius: 50%;
+    inset: 0;
+    background: linear-gradient(90deg,
+        rgba(6,7,10,.94) 0%,
+        rgba(6,7,10,.80) 38%,
+        rgba(6,7,10,.34) 68%,
+        rgba(6,7,10,.10) 100%);
     pointer-events: none;
+    z-index: 1;
 }
 .hero-container {
     max-width: 1440px;
@@ -509,10 +518,13 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 40px;
+    position: relative;
+    z-index: 2;
 }
 .hero-content {
     flex: 1;
-    padding: 80px 40px 80px 60px;
+    max-width: 680px;
+    padding: 96px 40px 96px 60px;
     background: transparent;
     text-align: left;
 }
@@ -520,11 +532,13 @@ body {
     font-size: 12px;
     letter-spacing: 2px;
     text-transform: uppercase;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--gold);
     margin-bottom: 24px;
     display: inline-block;
-    background: var(--gold-light);
+    background: rgba(165,124,76,.16);
+    border: 1px solid rgba(165,124,76,.45);
+    backdrop-filter: blur(4px);
     padding: 8px 16px;
     border-radius: 40px;
     animation: fadeInUp 0.6s ease-out;
@@ -534,8 +548,9 @@ body {
     font-weight: 800;
     line-height: 1.08;
     letter-spacing: -0.03em;
-    color: #0a0a0a;
+    color: #fff;
     margin-bottom: 24px;
+    text-shadow: 0 2px 24px rgba(0,0,0,.45);
     animation: fadeInUp 0.6s ease-out 0.1s both;
 }
 .hero-title span {
@@ -547,20 +562,21 @@ body {
 .hero-title span::after {
     content: '';
     position: absolute;
-    bottom: 4px;
+    bottom: 2px;
     left: 0;
     width: 100%;
-    height: 6px;
-    background: var(--gold-light);
+    height: 5px;
+    background: var(--gold);
     border-radius: 3px;
-    z-index: -1;
+    opacity: .55;
 }
 .hero-description {
     font-size: 1.15rem;
     line-height: 1.6;
-    color: #3a3a3a;
+    color: #d6d3cf;
     margin-bottom: 40px;
     max-width: 90%;
+    text-shadow: 0 1px 12px rgba(0,0,0,.5);
     animation: fadeInUp 0.6s ease-out 0.2s both;
 }
 .cta-group {
@@ -624,26 +640,27 @@ body {
     background: var(--gold-light);
     transform: translateY(-2px);
 }
-.hero-media {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 40px 40px 20px;
-    background: transparent;
-    animation: fadeInRight 0.8s ease-out 0.2s both;
+/* Hero CTAs sit on a dark photo, so they need their own treatment */
+.hero-content .btn-primary {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #fff;
 }
-.hero-media img {
-    width: 100%;
-    max-width: 100%;
-    height: auto;
-    object-fit: contain;
-    display: block;
-    border-radius: var(--radius-lg);
-    filter: drop-shadow(0 30px 40px rgba(0,0,0,0.1));
-    transition: transform 0.5s ease;
+.hero-content .btn-primary:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--black);
 }
-.hero-media img:hover { transform: scale(1.02) translateY(-4px); }
+.hero-content .btn-outline {
+    color: #fff;
+    border-color: rgba(255,255,255,.45);
+    backdrop-filter: blur(4px);
+}
+.hero-content .btn-outline:hover {
+    border-color: #fff;
+    color: #fff;
+    background: rgba(255,255,255,.12);
+}
 
 /* Trust badges */
 .trust-badge {
@@ -659,13 +676,13 @@ body {
     gap: 10px;
     font-size: 13px;
     font-weight: 500;
-    color: #3a3a3a;
+    color: #e8e5e1;
     letter-spacing: 0.3px;
     padding: 8px 14px;
-    background: rgba(255,255,255,0.8);
+    background: rgba(255,255,255,0.10);
     border-radius: 40px;
-    border: 1px solid rgba(0,0,0,0.05);
-    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(6px);
 }
 .trust-item span:first-child { font-size: 18px; }
 
@@ -916,22 +933,103 @@ body {
 .loading-spinner { text-align: center; padding: 60px; font-size: 1rem; color: #888; }
 .empty-message { text-align: center; padding: 60px; color: #888; font-size: 1rem; }
 
-/* ================= FEATURED BANNER ================= */
-.featured {
-    width: 100%;
-    margin: 60px 0;
-    text-align: center;
+/* ================= DROPS CAROUSEL ================= */
+.drops {
+    max-width: 1440px;
+    margin: 80px auto;
+    padding: 0 40px;
+    position: relative;
+}
+.drops-head { text-align: center; margin-bottom: 32px; }
+.drops-head h2 {
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+}
+.drops-head p { color: var(--muted); font-size: 0.98rem; }
+
+.drops-viewport { overflow: hidden; border-radius: var(--radius-md); }
+.drops-track {
+    display: flex;
+    gap: 18px;
+    transition: transform .55s cubic-bezier(.2,.9,.4,1.05);
+    will-change: transform;
+}
+.drop-slide {
+    flex: 0 0 calc((100% - 36px) / 3); /* 3 across on desktop */
+    border-radius: var(--radius-md);
     overflow: hidden;
+    background: var(--bg-soft);
+    position: relative;
+    aspect-ratio: 1 / 1;
 }
-.featured img {
-    width: 100%;
-    max-height: 900px;
-    max-width: 100%;
-    height: auto;
+.drop-slide img {
+    position: absolute;
+    inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
     display: block;
-    transition: transform 0.5s ease;
+    transition: opacity .45s ease, transform .6s ease;
 }
-.featured img:hover { transform: scale(1.01); }
+/* Real product shot sits on top; the chibi artwork fades in underneath it on hover. */
+.drop-photo { opacity: 1; z-index: 2; }
+.drop-chibi { opacity: 0; z-index: 1; }
+.drop-slide.has-chibi:hover .drop-photo { opacity: 0; }
+.drop-slide.has-chibi:hover .drop-chibi { opacity: 1; }
+.drop-slide:hover img { transform: scale(1.04); }
+
+/* Little hint that there's a second image to see */
+.drop-slide.has-chibi::after {
+    content: '✦';
+    position: absolute;
+    top: 10px; right: 12px;
+    z-index: 3;
+    font-size: 13px;
+    color: var(--gold);
+    background: rgba(10,10,10,.55);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    opacity: .85;
+    transition: opacity .3s, transform .3s;
+}
+.drop-slide.has-chibi:hover::after { opacity: 0; transform: scale(.6); }
+
+.drops-nav {
+    position: absolute;
+    top: 50%;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.94);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #222;
+    cursor: pointer; z-index: 3;
+    transition: background .2s, transform .15s, opacity .2s;
+}
+.drops-nav:hover { background: #fff; transform: translateY(-50%) scale(1.08); }
+.drops-nav.prev { left: 8px; transform: translateY(-50%); }
+.drops-nav.next { right: 8px; transform: translateY(-50%); }
+.drops-nav:disabled { opacity: .35; cursor: default; }
+
+.drops-dots { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
+.drops-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #d8d4cf; border: none; padding: 0; cursor: pointer;
+    transition: width .25s, background .25s;
+}
+.drops-dot.active { width: 26px; border-radius: 5px; background: var(--gold); }
+
+@media (max-width: 900px) {
+    .drop-slide { flex: 0 0 calc((100% - 18px) / 2); } /* 2 across */
+}
+@media (max-width: 560px) {
+    .drops { padding: 0 20px; }
+    .drop-slide { flex: 0 0 100%; }
+    .drops-nav { width: 38px; height: 38px; font-size: 17px; }
+}
 
 /* ================= WHAT WE OFFER ================= */
 .offer-section {
@@ -1224,12 +1322,27 @@ body {
     .services-list { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
-    .hero-container { flex-direction: column-reverse; gap: 20px; padding: 20px; }
-    .hero-content { padding: 30px 20px 50px 20px; text-align: center; }
-    .hero-description { max-width: 100%; margin-left: auto; margin-right: auto; }
-    .cta-group { justify-content: center; }
-    .hero-media { padding: 20px 20px 0 20px; }
-    .trust-badge { justify-content: center; }
+    /* Portrait rider shot crops far better on narrow screens than the wide action frame */
+    .hero-split {
+        background-image: url('/hero/hero-dirt.webp');
+        background-position: 50% 18%;
+        min-height: min(84vh, 640px);
+        align-items: flex-end;
+    }
+    .hero-split::before {
+        background: linear-gradient(180deg,
+            rgba(6,7,10,.45) 0%,
+            rgba(6,7,10,.62) 45%,
+            rgba(6,7,10,.93) 100%);
+    }
+    .hero-container { gap: 20px; padding: 12px; }
+    .hero-content { max-width: 100%; padding: 24px 20px 36px 20px; text-align: center; }
+    .hero-description { max-width: 100%; margin: 0 auto 26px; font-size: 1rem; }
+    .hero-badge { margin-bottom: 16px; }
+    .hero-title { margin-bottom: 16px; }
+    .cta-group { justify-content: center; gap: 12px; }
+    .trust-badge { justify-content: center; margin-top: 24px; gap: 10px; }
+    .trust-item { font-size: 12px; padding: 6px 12px; }
     .featured-products-section, .collaboration-section { padding: 0 24px; }
     .nav { display: none; }
     .burger { display: block; }
@@ -1503,9 +1616,6 @@ body {
                 <div class="trust-item"><span>&#128142;</span> <span>Custom Designs</span></div>
             </div>
         </div>
-        <div class="hero-media">
-            <img src="{{ asset('home.png') }}" alt="Imprint Customs Signature Collection" onerror="this.src='https://placehold.co/800x900/eee/222?text=IC+Collection';" loading="eager">
-        </div>
     </div>
 </section>
 
@@ -1559,9 +1669,52 @@ body {
     </div>
 </section>
 
-<!-- Featured Banner -->
-<section class="featured reveal">
-    <img src="{{ asset('featured.png') }}" alt="Featured Collection" loading="lazy" onerror="this.src='https://placehold.co/1200x400/eee/111?text=Featured+Collection';">
+<!-- Drops carousel -->
+@php
+    // Each drop shows the real product shot, swapping to its chibi artwork on hover.
+    // 'chibi' => false for drops that don't have an illustrated version yet.
+    $drops = [
+        ['slug' => 'larrie',  'name' => 'Larrie',  'chibi' => true],
+        ['slug' => 'mateo',   'name' => 'Mateo',   'chibi' => true],
+        ['slug' => 'sachiko', 'name' => 'Sachiko', 'chibi' => true],
+        ['slug' => 'jian',    'name' => 'Jian',    'chibi' => true],
+        ['slug' => 'norse',   'name' => 'Norse',   'chibi' => true],
+        ['slug' => 'umbra',   'name' => 'Umbra',   'chibi' => true],
+        ['slug' => 'tiago',   'name' => 'Tiago',   'chibi' => true],
+        ['slug' => 'winnie',  'name' => 'Winnie',  'chibi' => true],
+        ['slug' => 'iris',    'name' => 'Iris',    'chibi' => true],
+        ['slug' => 'ixia',    'name' => 'Ixia',    'chibi' => true],
+        ['slug' => 'sierra',  'name' => 'Sierra',  'chibi' => false],
+        ['slug' => 'lumen',   'name' => 'Lumen',   'chibi' => false],
+    ];
+@endphp
+<section class="drops reveal" id="dropsSection" aria-roledescription="carousel" aria-label="Latest drops">
+    <div class="drops-head">
+        <h2>Latest Drops</h2>
+        <p>Fresh designs, straight off the press &mdash; hover to see the artwork</p>
+    </div>
+
+    <button class="drops-nav prev" id="dropsPrev" aria-label="Previous drops">&#8249;</button>
+    <div class="drops-viewport" id="dropsViewport">
+        <div class="drops-track" id="dropsTrack">
+            @foreach($drops as $d)
+                <a class="drop-slide{{ $d['chibi'] ? ' has-chibi' : '' }}" href="{{ url('/apparel') }}"
+                   aria-label="{{ $d['name'] }} — shop apparel">
+                    <img class="drop-photo" src="{{ asset('ads/'.$d['slug'].'-photo.webp') }}"
+                         alt="{{ $d['name'] }} by Imprint Customs" loading="lazy"
+                         onerror="this.closest('.drop-slide').remove()">
+                    @if($d['chibi'])
+                        <img class="drop-chibi" src="{{ asset('ads/'.$d['slug'].'.webp') }}"
+                             alt="" aria-hidden="true" loading="lazy"
+                             onerror="this.remove(); this.closest?.('.drop-slide')?.classList.remove('has-chibi')">
+                    @endif
+                </a>
+            @endforeach
+        </div>
+    </div>
+    <button class="drops-nav next" id="dropsNext" aria-label="More drops">&#8250;</button>
+
+    <div class="drops-dots" id="dropsDots"></div>
 </section>
 
 <!-- What We Offer -->
@@ -2113,5 +2266,80 @@ document.addEventListener("DOMContentLoaded", () => {
 }
 @endverbatim
 </script>
+<script>
+/* ---------- DROPS CAROUSEL ---------- */
+(function(){
+    const track = document.getElementById('dropsTrack');
+    const viewport = document.getElementById('dropsViewport');
+    const prev = document.getElementById('dropsPrev');
+    const next = document.getElementById('dropsNext');
+    const dotsWrap = document.getElementById('dropsDots');
+    if (!track || !viewport) return;
+
+    const slides = () => Array.from(track.querySelectorAll('.drop-slide'));
+    let page = 0;
+
+    // How many slides fit per view, derived from real widths so it always
+    // matches whatever the CSS breakpoints decided.
+    function perView(){
+        const s = slides()[0];
+        if (!s) return 1;
+        const slideW = s.getBoundingClientRect().width;
+        const gap = parseFloat(getComputedStyle(track).gap) || 0;
+        return Math.max(1, Math.round(viewport.getBoundingClientRect().width / (slideW + gap)));
+    }
+    function pageCount(){ return Math.max(1, Math.ceil(slides().length / perView())); }
+
+    function go(p, animate = true){
+        const pages = pageCount();
+        page = (p + pages) % pages; // wrap both directions
+        const s = slides()[0];
+        if (!s) return;
+        const gap = parseFloat(getComputedStyle(track).gap) || 0;
+        const step = (s.getBoundingClientRect().width + gap) * perView();
+        track.style.transition = animate ? '' : 'none';
+        track.style.transform = `translateX(-${page * step}px)`;
+        if (!animate) requestAnimationFrame(() => track.style.transition = '');
+        paintDots();
+    }
+
+    function paintDots(){
+        const pages = pageCount();
+        if (dotsWrap.children.length !== pages) {
+            dotsWrap.innerHTML = '';
+            for (let i = 0; i < pages; i++) {
+                const b = document.createElement('button');
+                b.className = 'drops-dot';
+                b.type = 'button';
+                b.setAttribute('aria-label', `Go to slide group ${i + 1}`);
+                b.addEventListener('click', () => { go(i); restart(); });
+                dotsWrap.appendChild(b);
+            }
+        }
+        Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle('active', i === page));
+    }
+
+    prev.addEventListener('click', () => { go(page - 1); restart(); });
+    next.addEventListener('click', () => { go(page + 1); restart(); });
+
+    // Auto-advance, but never fight the user: pause on hover/focus/offscreen.
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = null;
+    function start(){ if (!calm && !timer) timer = setInterval(() => go(page + 1), 4500); }
+    function stop(){ clearInterval(timer); timer = null; }
+    function restart(){ stop(); start(); }
+
+    ['mouseenter','focusin','touchstart'].forEach(e => viewport.addEventListener(e, stop, {passive:true}));
+    ['mouseleave','focusout'].forEach(e => viewport.addEventListener(e, start));
+    document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+
+    let rt;
+    window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => go(0, false), 150); }, {passive:true});
+
+    paintDots();
+    start();
+})();
+</script>
+@include('partials.cursor')
 </body>
 </html>

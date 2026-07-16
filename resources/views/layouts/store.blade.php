@@ -268,7 +268,7 @@
     $isAccessories = request()->is('accessories*');
     $isCustomized = request()->is('customized*');
     $isCollab = request()->is('collaboration*');
-    $isMore = request()->is('faqs*') || request()->is('sizechart*') || request()->is('locations*') || request()->is('sale*') || request()->is('about*');
+    $isMore = request()->is('faqs*') || request()->is('sizechart*') || request()->is('locations*') || request()->is('sale*') || request()->is('riders*') || request()->is('about*');
 @endphp
 
 <header class="ic-header" role="banner">
@@ -322,6 +322,7 @@
                     <a href="{{ url('/sizechart') }}">Size Chart</a>
                     <a href="{{ url('/locations') }}">Locations</a>
                     <a href="{{ url('/sale') }}">Sale</a>
+                    <a href="{{ url('/riders') }}">Riders</a>
                     <a href="{{ url('/about') }}">About Us</a>
                     <a href="https://www.facebook.com/imprintcafeph" target="_blank">Imprint Café</a>
                 </div>
@@ -402,6 +403,7 @@
                 <a href="{{ url('/sizechart') }}">Size Chart</a>
                 <a href="{{ url('/locations') }}">Locations</a>
                 <a href="{{ url('/sale') }}">Sale</a>
+                <a href="{{ url('/riders') }}">Riders</a>
                 <a href="{{ url('/about') }}">About Us</a>
                 <a href="https://www.facebook.com/imprintcafeph" target="_blank">Imprint Café</a>
             </div>
@@ -494,6 +496,7 @@
                 <a href="{{ url('/faqs') }}">FAQs</a>
                 <a href="{{ url('/sizechart') }}">Size Chart</a>
                 <a href="{{ url('/locations') }}">Locations</a>
+                <a href="{{ url('/riders') }}">Riders</a>
                 <a href="{{ url('/about') }}">About Us</a>
             </div>
             <div class="ic-footer-col">
@@ -793,6 +796,7 @@ window.ICSale = {
 })();
 </script>
 @stack('scripts')
+@include('partials.cursor')
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 </body>
 </html>

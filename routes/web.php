@@ -54,6 +54,15 @@ Route::post('/customize/quote', [DesignRequestController::class, 'store'])
 Route::get('/collaboration', fn() => view('collaboration'))->name('collaboration');
 Route::get('/collaboration/{id}', [CollaborationController::class, 'show'])->whereNumber('id')->name('collaboration.show');
 Route::get('/about', fn() => view('about'))->name('about');
+Route::get('/riders', function () {
+    $riders = DB::table('rider_photos')
+        ->where('active', true)
+        ->orderBy('display_order')
+        ->orderByDesc('id')
+        ->get();
+
+    return view('riders', compact('riders'));
+})->name('riders');
 
 // ============ Cart & Checkout ============
 Route::get('/cart', [OrderController::class, 'cart'])->name('cart');
@@ -127,6 +136,12 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     Route::get('/admin/collaborations', [AdminController::class, 'collaborations']);
     Route::get('/admin/collaborations/create', [AdminController::class, 'createCollaboration']);
     Route::post('/admin/collaborations/store', [AdminController::class, 'storeCollaboration']);
+
+    // Riders wall
+    Route::get('/admin/riders', [AdminController::class, 'riders']);
+    Route::post('/admin/riders/store', [AdminController::class, 'storeRider']);
+    Route::post('/admin/riders/{id}/toggle', [AdminController::class, 'toggleRider']);
+    Route::delete('/admin/riders/{id}', [AdminController::class, 'deleteRider']);
 
     // Orders & Reports
     Route::get('/admin/orders', [AdminController::class, 'orders']);
