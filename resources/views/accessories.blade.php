@@ -152,7 +152,7 @@
                     ? `<button type="button" class="add-cart-btn" disabled>Out of Stock</button>`
                     : (product.price ? `<button type="button" class="add-cart-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${effPrice}" data-image="${defaultImg}" onclick="event.preventDefault();">Add to Cart</button>` : '');
                 const isWished = window.ICWishlist && window.ICWishlist.has(product.id);
-                const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${effPrice||''}" data-image="${defaultImg}">${isWished?'❤️':'🤍'}</button>`;
+                const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${effPrice||''}" data-image="${defaultImg}" aria-label="${isWished?'Remove from wishlist':'Add to wishlist'}"><svg class="ic-i"><use href="${isWished?'#ic-heart-filled':'#ic-heart'}"></use></svg></button>`;
                 const qvBtn = `<button type="button" class="qv-btn" data-id="${product.id}" data-title="${escapeHtml(product.title)}" data-price="${effPrice||''}" data-image="${defaultImg}" data-hover="${hoverImg}" data-category="${escapeHtml(product.category||'Accessories')}" data-desc="${escapeHtml(product.description||'')}" data-stock="${product.stock_quantity??''}">Quick View</button>`;
                 html+=`<a href="/product/${product.id}" class="product-card${outOfStock?' oos':''}">
                     <div class="product-image-wrapper">

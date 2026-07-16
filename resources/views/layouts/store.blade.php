@@ -66,9 +66,11 @@
         .dropdown-menu a::after{content:"›";font-size:18px;font-weight:400;color:var(--gold);opacity:0;transform:translateX(-6px);transition:opacity .18s,transform .18s}
         .dropdown-menu a:hover::after{opacity:1;transform:translateX(0)}
 
-        .ic-icons{display:flex;gap:20px;font-size:18px;color:#fff;flex-shrink:0;align-items:center}
-        .ic-icons>span,.ic-icons>a{cursor:pointer;transition:opacity .2s;color:#fff;text-decoration:none;line-height:1}
-        .ic-icons>span:hover,.ic-icons>a:hover{opacity:.7}
+        /* ===== ICONS ===== */
+        .ic-i{width:20px;height:20px;display:block;pointer-events:none}
+        .ic-icons{display:flex;gap:22px;color:#fff;flex-shrink:0;align-items:center}
+        .ic-icons>span,.ic-icons>a{cursor:pointer;transition:color .2s,transform .15s;color:#fff;text-decoration:none;line-height:0;display:inline-flex}
+        .ic-icons>span:hover,.ic-icons>a:hover{color:var(--gold);transform:translateY(-1px)}
         .ic-cart-link{position:relative;display:inline-flex}
         .cart-badge{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;padding:0 4px;background:var(--gold);color:#fff;border-radius:9px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
         .burger{display:none;font-size:28px;color:#fff;cursor:pointer;user-select:none;line-height:1;padding:0 4px}
@@ -142,9 +144,10 @@
         .ic-footer-col a:hover{color:#fff}
         .ic-footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:28px;flex-wrap:wrap;gap:12px}
         .ic-footer-bottom p{font-size:.8rem;color:#666}
-        .ic-footer-socials{display:flex;gap:16px}
-        .ic-footer-socials a{color:#666;text-decoration:none;font-size:18px;transition:color .2s}
-        .ic-footer-socials a:hover{color:#fff}
+        .ic-footer-socials{display:flex;gap:14px}
+        .ic-footer-socials a{color:#777;text-decoration:none;line-height:0;display:inline-flex;padding:8px;border-radius:50%;background:rgba(255,255,255,.05);transition:color .2s,background .2s,transform .15s}
+        .ic-footer-socials a:hover{color:#fff;background:var(--gold);transform:translateY(-2px)}
+        .ic-footer-socials .ic-i{width:17px;height:17px}
 
         /* ===== ADD TO CART BUTTON (global) ===== */
         .add-cart-btn{margin-top:12px;width:100%;padding:10px;background:#0a0a0a;color:#fff;border:none;border-radius:30px;font-size:.75rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;transition:background .2s,transform .15s;font-family:var(--font)}
@@ -167,8 +170,10 @@
         .wishlist-btn{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;z-index:4;opacity:0;transform:scale(.8);transition:opacity .2s,transform .2s,background .2s;box-shadow:0 2px 8px rgba(0,0,0,.1)}
         .product-card:hover .wishlist-btn,.wishlist-btn.active{opacity:1;transform:scale(1)}
         @media(max-width:900px){.wishlist-btn{opacity:1;transform:scale(1)}}
+        .wishlist-btn{color:#333}
+        .wishlist-btn .ic-i{width:16px;height:16px}
         .wishlist-btn.active{color:#e53e3e;background:#fff}
-        .wishlist-btn:hover{background:#fff;transform:scale(1.1)}
+        .wishlist-btn:hover{background:#fff;transform:scale(1.1);color:#e53e3e}
 
         /* ===== FLOATING CHAT ===== */
         .fab-chat{position:fixed;bottom:24px;right:24px;width:56px;height:56px;border-radius:50%;background:#0084FF;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,132,255,.4);z-index:900;transition:transform .2s,box-shadow .2s;text-decoration:none}
@@ -261,6 +266,7 @@
     @stack('styles')
 </head>
 <body>
+@include('partials.icons')
 <a href="#main-content" class="skip-link">Skip to content</a>
 
 @php
@@ -330,10 +336,21 @@
         </nav>
         <div class="burger" id="icBurger">☰</div>
         <div class="ic-icons">
-            <span id="icSearchIcon" title="Search">🔍</span>
-            <a href="{{ url('/wishlist') }}" style="color:#fff;text-decoration:none;font-size:18px;" title="Wishlist">🤍</a>
-            <a href="{{ auth()->check() ? route('account') : route('login') }}" style="color:#fff;text-decoration:none;font-size:18px;" title="{{ auth()->check() ? 'My Account' : 'Account / Login' }}">👤</a>
-            <a href="{{ url('/cart') }}" class="ic-cart-link" title="Cart">🛒<span class="cart-badge" id="cartBadge" style="display:none">0</span></a>
+            <span id="icSearchIcon" title="Search" role="button" tabindex="0" aria-label="Search">
+                <svg class="ic-i"><use href="#ic-search"></use></svg>
+            </span>
+            <a href="{{ url('/wishlist') }}" title="Wishlist" aria-label="Wishlist">
+                <svg class="ic-i"><use href="#ic-heart"></use></svg>
+            </a>
+            <a href="{{ auth()->check() ? route('account') : route('login') }}"
+               title="{{ auth()->check() ? 'My Account' : 'Account / Login' }}"
+               aria-label="{{ auth()->check() ? 'My Account' : 'Account / Login' }}">
+                <svg class="ic-i"><use href="#ic-user"></use></svg>
+            </a>
+            <a href="{{ url('/cart') }}" class="ic-cart-link" title="Cart" aria-label="Cart">
+                <svg class="ic-i"><use href="#ic-bag"></use></svg>
+                <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+            </a>
         </div>
     </div>
 </header>
@@ -421,7 +438,7 @@
             <input type="text" id="icSearchInput" placeholder="Search for jerseys, shirts, accessories..." autocomplete="off">
         </div>
         <div id="icSearchResults" class="search-results">
-            <div class="no-results">🔍 Start typing to search products...</div>
+            <div class="no-results"><svg class="ic-i" style="display:inline-block;vertical-align:-3px;opacity:.5"><use href="#ic-search"></use></svg> Start typing to search products...</div>
         </div>
     </div>
 </div>
@@ -510,10 +527,18 @@
         <div class="ic-footer-bottom">
             <p>© {{ date('Y') }} Imprint Customs. All rights reserved.</p>
             <div class="ic-footer-socials">
-                <a href="https://www.facebook.com/imprintcustomsph" target="_blank" title="Facebook">📘</a>
-                <a href="https://www.instagram.com/imprintcustomsph" target="_blank" title="Instagram">📷</a>
-                <a href="https://www.youtube.com/@imprintcustoms" target="_blank" title="YouTube">▶️</a>
-                <a href="https://www.tiktok.com/@imprintcustoms" target="_blank" title="TikTok">🎵</a>
+                <a href="https://www.facebook.com/imprintcustomsph" target="_blank" rel="noopener" title="Facebook" aria-label="Imprint Customs on Facebook">
+                    <svg class="ic-i"><use href="#ic-facebook"></use></svg>
+                </a>
+                <a href="https://www.instagram.com/imprintcustomsph" target="_blank" rel="noopener" title="Instagram" aria-label="Imprint Customs on Instagram">
+                    <svg class="ic-i"><use href="#ic-instagram"></use></svg>
+                </a>
+                <a href="https://www.youtube.com/@imprintcustoms" target="_blank" rel="noopener" title="YouTube" aria-label="Imprint Customs on YouTube">
+                    <svg class="ic-i"><use href="#ic-youtube"></use></svg>
+                </a>
+                <a href="https://www.tiktok.com/@imprintcustoms" target="_blank" rel="noopener" title="TikTok" aria-label="Imprint Customs on TikTok">
+                    <svg class="ic-i"><use href="#ic-tiktok"></use></svg>
+                </a>
             </div>
         </div>
     </div>
@@ -616,7 +641,7 @@ window.ICSale = {
         try { const r = await fetch('/api/products'); allProducts = (await r.json()) || []; } catch(e){ allProducts = []; }
     }
     function search(q){
-        if (!q.trim()){ results.innerHTML='<div class="no-results">🔍 Start typing to search products...</div>'; return; }
+        if (!q.trim()){ results.innerHTML='<div class="no-results"><svg class="ic-i" style="display:inline-block;vertical-align:-3px;opacity:.5"><use href="#ic-search"></use></svg> Start typing to search products...</div>'; return; }
         const t = q.toLowerCase().trim();
         const f = allProducts.filter(p => (p.title||'').toLowerCase().includes(t) || (p.category_name||p.category||'').toLowerCase().includes(t) || (p.description||'').toLowerCase().includes(t));
         if (!f.length){ results.innerHTML = `<div class="no-results">😞 No products found for "${esc(q)}"</div>`; return; }
@@ -632,7 +657,7 @@ window.ICSale = {
     const searchIcon = document.getElementById('icSearchIcon');
     const closeSearch = document.getElementById('icCloseSearch');
     function openSearch(){ modal.classList.add('active'); document.body.style.overflow='hidden'; input.focus(); if(!allProducts.length) fetchProducts(); }
-    function shutSearch(){ modal.classList.remove('active'); document.body.style.overflow=''; input.value=''; results.innerHTML='<div class="no-results">🔍 Start typing to search products...</div>'; }
+    function shutSearch(){ modal.classList.remove('active'); document.body.style.overflow=''; input.value=''; results.innerHTML='<div class="no-results"><svg class="ic-i" style="display:inline-block;vertical-align:-3px;opacity:.5"><use href="#ic-search"></use></svg> Start typing to search products...</div>'; }
     if (searchIcon) searchIcon.addEventListener('click', openSearch);
     if (closeSearch) closeSearch.addEventListener('click', shutSearch);
     if (modal) modal.addEventListener('click', e => { if (e.target === modal) shutSearch(); });
@@ -696,7 +721,10 @@ window.ICSale = {
         e.preventDefault(); e.stopPropagation();
         const added = window.ICWishlist.toggle({id:btn.dataset.id, title:btn.dataset.title, price:btn.dataset.price, image:btn.dataset.image});
         btn.classList.toggle('active', added);
-        btn.textContent = added ? '❤️' : '🤍';
+        // Swap the sprite reference rather than the element, so the button keeps focus/ARIA.
+        const use = btn.querySelector('use');
+        if (use) use.setAttribute('href', added ? '#ic-heart-filled' : '#ic-heart');
+        btn.setAttribute('aria-label', added ? 'Remove from wishlist' : 'Add to wishlist');
         window.showCartToast(added ? 'Added to wishlist' : 'Removed from wishlist');
     });
 

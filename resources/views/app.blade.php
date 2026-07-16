@@ -237,10 +237,18 @@ body {
 }
 
 /* Icons */
+.ic-i { width: 20px; height: 20px; display: block; pointer-events: none; }
+.icons > span, .icons > a {
+    color: #fff;
+    text-decoration: none;
+    line-height: 0;
+    display: inline-flex;
+    transition: color .2s, transform .15s;
+}
+.icons > span:hover, .icons > a:hover { color: var(--gold); transform: translateY(-1px); }
 .icons {
     display: flex;
-    gap: 20px;
-    font-size: 18px;
+    gap: 22px;
     color: #fff;
     cursor: pointer;
     flex-shrink: 0;
@@ -1279,11 +1287,17 @@ body {
 .footer-bottom p { font-size: 0.8rem; color: #666; }
 .footer-socials { display: flex; gap: 16px; }
 .footer-socials a {
-    color: #666;
+    color: #777;
     text-decoration: none;
-    font-size: 18px;
-    transition: color 0.2s, transform 0.2s;
+    line-height: 0;
+    display: inline-flex;
+    padding: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    transition: color 0.2s, background 0.2s, transform 0.2s;
 }
+.footer-socials a:hover { color: #fff; background: var(--gold); transform: translateY(-2px); }
+.footer-socials .ic-i { width: 17px; height: 17px; }
 .footer-socials a:hover { color: #fff; transform: translateY(-2px); }
 
 /* ================= BACK TO TOP ================= */
@@ -1434,6 +1448,7 @@ body {
 </style>
 </head>
 <body>
+@include('partials.icons')
 
 <!-- Announcement Bar -->
 <div class="announcement-bar" id="announcementBar">
@@ -1498,9 +1513,10 @@ body {
         </nav>
         <div class="burger" id="burger">&#9776;</div>
         <div class="icons">
-            <span id="searchIcon">&#128269;</span>
-            <a href="{{ url('/login') }}" title="Account / Login" style="color:#fff;text-decoration:none">&#128100;</a>
-            <a href="{{ url('/cart') }}" class="cart-link" title="Cart" style="color:#fff;text-decoration:none;position:relative;display:inline-flex">&#128722;<span class="cart-badge" id="cartBadge" style="display:none">0</span></a>
+            <span id="searchIcon" role="button" tabindex="0" aria-label="Search"><svg class="ic-i"><use href="#ic-search"></use></svg></span>
+            <a href="{{ url('/wishlist') }}" title="Wishlist" aria-label="Wishlist"><svg class="ic-i"><use href="#ic-heart"></use></svg></a>
+            <a href="{{ url('/login') }}" title="Account / Login" aria-label="Account / Login"><svg class="ic-i"><use href="#ic-user"></use></svg></a>
+            <a href="{{ url('/cart') }}" class="cart-link" title="Cart" aria-label="Cart"><svg class="ic-i"><use href="#ic-bag"></use></svg><span class="cart-badge" id="cartBadge" style="display:none">0</span></a>
         </div>
     </div>
 </header>
@@ -1825,10 +1841,10 @@ body {
         <div class="footer-bottom">
             <p>&copy; {{ date('Y') }} Imprint Customs. All rights reserved.</p>
             <div class="footer-socials">
-                <a href="https://www.facebook.com/imprintcustomsph" target="_blank" title="Facebook">&#128216;</a>
-                <a href="https://www.instagram.com/imprintcustomsph" target="_blank" title="Instagram">&#128247;</a>
-                <a href="https://www.youtube.com/@@imprintcustoms" target="_blank" title="YouTube">&#9654;&#65039;</a>
-                <a href="https://www.tiktok.com/@@imprintcustoms" target="_blank" title="TikTok">&#127925;</a>
+                <a href="https://www.facebook.com/imprintcustomsph" target="_blank" rel="noopener" title="Facebook" aria-label="Imprint Customs on Facebook"><svg class="ic-i"><use href="#ic-facebook"></use></svg></a>
+                <a href="https://www.instagram.com/imprintcustomsph" target="_blank" rel="noopener" title="Instagram" aria-label="Imprint Customs on Instagram"><svg class="ic-i"><use href="#ic-instagram"></use></svg></a>
+                <a href="https://www.youtube.com/@@imprintcustoms" target="_blank" rel="noopener" title="YouTube" aria-label="Imprint Customs on YouTube"><svg class="ic-i"><use href="#ic-youtube"></use></svg></a>
+                <a href="https://www.tiktok.com/@@imprintcustoms" target="_blank" rel="noopener" title="TikTok" aria-label="Imprint Customs on TikTok"><svg class="ic-i"><use href="#ic-tiktok"></use></svg></a>
             </div>
         </div>
     </div>

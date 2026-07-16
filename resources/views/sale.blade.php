@@ -153,7 +153,7 @@ async function loadSaleProducts(){
                 ? `<button type="button" class="add-cart-btn" disabled>Out of Stock</button>`
                 : (p.price ? `<button type="button" class="add-cart-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price}" data-image="${img}" onclick="event.preventDefault();">Add to Cart</button>` : '');
             const isWished = window.ICWishlist && window.ICWishlist.has(p.id);
-            const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price||''}" data-image="${img}">${isWished?'❤️':'🤍'}</button>`;
+            const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price||''}" data-image="${img}" aria-label="${isWished?'Remove from wishlist':'Add to wishlist'}"><svg class="ic-i"><use href="${isWished?'#ic-heart-filled':'#ic-heart'}"></use></svg></button>`;
             const qvBtn = `<button type="button" class="qv-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.sale_price||p.price||''}" data-image="${img}" data-hover="${hov}" data-category="${escapeHtml(p.category||'Collection')}" data-desc="${escapeHtml(p.description||'')}" data-stock="${p.stock_quantity??''}">Quick View</button>`;
             const saleLabel = outOfStock ? 'Out of Stock' : (window.ICSale.onSale(p) ? '-'+window.ICSale.pct(p)+'%' : 'Sale');
             html+=`<a href="/product/${p.id}" class="product-card${outOfStock?' oos':''}">

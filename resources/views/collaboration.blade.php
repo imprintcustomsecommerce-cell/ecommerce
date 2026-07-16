@@ -138,7 +138,7 @@ function renderProducts(products, gridId){
         if(hov&&!hov.startsWith('http')&&!hov.startsWith('/'))hov='/'+hov;
         const cartBtn = p.price ? `<button type="button" class="add-cart-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.price}" data-image="${img}" onclick="event.preventDefault();">Add to Cart</button>` : '';
         const isWished = window.ICWishlist && window.ICWishlist.has(p.id);
-        const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.price||''}" data-image="${img}">${isWished?'❤️':'🤍'}</button>`;
+        const wishBtn = `<button type="button" class="wishlist-btn${isWished?' active':''}" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.price||''}" data-image="${img}" aria-label="${isWished?'Remove from wishlist':'Add to wishlist'}"><svg class="ic-i"><use href="${isWished?'#ic-heart-filled':'#ic-heart'}"></use></svg></button>`;
         const qvBtn = `<button type="button" class="qv-btn" data-id="${p.id}" data-title="${escapeHtml(p.title)}" data-price="${p.price||''}" data-image="${img}" data-hover="${hov}" data-category="${escapeHtml(p.category||'Collaboration')}" data-desc="${escapeHtml(p.description||'')}" data-stock="${p.stock_quantity??''}" data-url="/collaboration/${p.id}">Quick View</button>`;
         return `<a href="/collaboration/${p.id}" class="product-card">
             <div class="product-image-wrapper">
