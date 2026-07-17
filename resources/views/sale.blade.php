@@ -2,6 +2,8 @@
 
 @section('title', 'Sale — Imprint Customs')
 
+@section('metaDescription', 'Imprint Customs sale — limited markdowns on premium riding jerseys, tees and apparel while stocks last.')
+
 @push('styles')
 <style>
     .sale-hero{background:linear-gradient(135deg,#1a0000,#4a0a00);padding:80px 24px;text-align:center;color:#fff;position:relative;overflow:hidden}

@@ -2,6 +2,8 @@
 
 @section('title', 'About Us — Imprint Customs')
 
+@section('metaDescription', 'The Imprint Customs story — a motorcycle & lifestyle apparel brand from Antipolo, PH, custom-printing since 2013.')
+
 @push('styles')
 <style>
     /* HERO */

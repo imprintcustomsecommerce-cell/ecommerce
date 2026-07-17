@@ -14,8 +14,13 @@
     .ci-price{color:#777;font-size:.88rem}
     .ci-controls{display:flex;align-items:center;gap:16px}
     .ci-line{font-weight:700;min-width:90px;text-align:right}
-    .ci-remove{background:none;border:none;color:#c00;cursor:pointer;font-size:13px;margin-top:6px;padding:0}
+    .ci-actions{display:flex;gap:14px;align-items:center;margin-top:8px}
+    .ci-remove{background:none;border:none;color:#c00;cursor:pointer;font-size:13px;padding:0}
     .ci-remove:hover{text-decoration:underline}
+    .ci-save{background:none;border:none;color:#666;cursor:pointer;font-size:13px;padding:0;display:inline-flex;align-items:center;gap:5px}
+    .ci-save:hover{color:var(--gold)}
+    .ci-save .ic-i{width:14px;height:14px}
+    .ci-sep{color:#ddd}
 
     .qty-stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
     .qty-stepper button{width:34px;height:38px;border:none;background:#fafaf8;font-size:18px;cursor:pointer;color:#333}
@@ -131,7 +136,11 @@
                 <div>
                     <a href="/product/${esc(i.id)}" style="text-decoration:none;color:inherit"><div class="ci-title">${esc(i.title)}</div></a>
                     <div class="ci-price">${C.peso(i.price)} each</div>
-                    <button class="ci-remove" data-remove="${esc(i.id)}">Remove</button>
+                    <div class="ci-actions">
+                        <button class="ci-save" data-save="${esc(i.id)}"><svg class="ic-i"><use href="#ic-heart"></use></svg> Save for later</button>
+                        <span class="ci-sep">·</span>
+                        <button class="ci-remove" data-remove="${esc(i.id)}">Remove</button>
+                    </div>
                 </div>
                 <div class="ci-controls">
                     <div class="qty-stepper">
@@ -148,15 +157,29 @@
     }
 
     itemsEl.addEventListener('click', e => {
-        const dec = e.target.getAttribute('data-dec');
-        const inc = e.target.getAttribute('data-inc');
-        const rem = e.target.getAttribute('data-remove');
+        // Buttons contain an SVG, so read the id from the nearest control that carries it.
+        const btn = e.target.closest('[data-dec],[data-inc],[data-remove],[data-save]');
+        if (!btn) return;
+        const dec = btn.getAttribute('data-dec');
+        const inc = btn.getAttribute('data-inc');
+        const rem = btn.getAttribute('data-remove');
+        const sav = btn.getAttribute('data-save');
         if (dec){ const it=C.get().find(i=>String(i.id)===dec); C.setQty(dec,(it?it.qty:1)-1); render(); }
         else if (inc){ const it=C.get().find(i=>String(i.id)===inc); C.setQty(inc,(it?it.qty:1)+1); render(); }
         else if (rem){
-            const row = e.target.closest('.cart-item');
+            const row = btn.closest('.cart-item');
             row.classList.add('removing');
             setTimeout(()=>{ C.remove(rem); render(); renderRelated(); }, 300);
+        }
+        else if (sav){
+            const it = C.get().find(i=>String(i.id)===sav);
+            if (it && window.ICWishlist && !window.ICWishlist.has(it.id)) {
+                window.ICWishlist.toggle({id:it.id, title:it.title, price:it.price, image:it.image});
+            }
+            if (window.showCartToast) window.showCartToast('Saved to wishlist');
+            const row = btn.closest('.cart-item');
+            row.classList.add('removing');
+            setTimeout(()=>{ C.remove(sav); render(); renderRelated(); }, 300);
         }
     });
     itemsEl.addEventListener('change', e => {

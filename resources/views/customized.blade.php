@@ -2,9 +2,13 @@
 
 @section('title', 'Customized Merch — Imprint Customs')
 
+{{-- Has its own complete OG block below — skip the layout's generic defaults. --}}
+@section('customMeta')@endsection
+
 @push('meta')
 <meta name="description" content="Custom and personalized merchandise for teams, brands, and groups — full sublimation, embroidery, screen print, DTF, and more. From design to delivery, made in Antipolo, Philippines.">
 <meta name="robots" content="index,follow">
+<link rel="canonical" href="{{ url('/customized') }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Imprint Customs">
 <meta property="og:title" content="Customized Merch — Imprint Customs">

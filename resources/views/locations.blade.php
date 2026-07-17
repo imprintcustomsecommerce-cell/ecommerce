@@ -2,9 +2,9 @@
 
 @section('title', 'Locations — Imprint Customs')
 
+@section('metaDescription', 'Find Imprint Customs store locations, authorized dealers, and retailers across the Philippines. Visit our flagship store in Antipolo City.')
+
 @push('meta')
-<meta name="description" content="Find Imprint Customs store locations, authorized dealers, and retailers across the Philippines. Visit our flagship store in Antipolo City.">
-<link rel="canonical" href="{{ url('/locations') }}">
 @verbatim
 <script type="application/ld+json">
 {

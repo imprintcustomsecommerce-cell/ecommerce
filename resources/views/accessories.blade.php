@@ -2,6 +2,8 @@
 
 @section('title', 'Accessories — Imprint Customs')
 
+@section('metaDescription', 'Imprint Customs accessories — caps, bags, headwear and gear to complete the look.')
+
 @push('styles')
 <style>
     /* ===== FILTERS ===== */

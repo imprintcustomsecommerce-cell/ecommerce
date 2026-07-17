@@ -2,6 +2,10 @@
 
 @section('title', ($product->title ?? 'Product') . ' — Imprint Customs')
 
+{{-- This page pushes its own product-specific OG/JSON-LD below, so skip the
+     layout's generic social tags to avoid duplicates. --}}
+@section('customMeta')@endsection
+
 @php
     $imgUrl = function ($x) {
         if (!$x) return 'https://placehold.co/800x800/eee/aaa?text=No+Image';
@@ -50,11 +54,19 @@
 @endphp
 
 @push('meta')
-<meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($product->description ?? ($product->title.' — custom merch by Imprint Customs')), 150) }}">
+@php $ogDesc = \Illuminate\Support\Str::limit(strip_tags($product->description ?? ($product->title.' — custom merch by Imprint Customs')), 150); @endphp
+@php $ogImg = \Illuminate\Support\Str::startsWith($gallery[0] ?? '', ['http','/']) ? ($gallery[0] ?? '') : asset($gallery[0] ?? 'logoic.png'); @endphp
+<meta name="description" content="{{ $ogDesc }}">
+<meta property="og:site_name" content="Imprint Customs">
 <meta property="og:type" content="product">
 <meta property="og:title" content="{{ $product->title }} — Imprint Customs">
-<meta property="og:image" content="{{ \Illuminate\Support\Str::startsWith($gallery[0] ?? '', ['http','/']) ? ($gallery[0] ?? '') : asset($gallery[0] ?? 'logoic.png') }}">
+<meta property="og:description" content="{{ $ogDesc }}">
+<meta property="og:image" content="{{ $ogImg }}">
 <meta property="og:url" content="{{ url('/product/'.$product->id) }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $product->title }} — Imprint Customs">
+<meta name="twitter:description" content="{{ $ogDesc }}">
+<meta name="twitter:image" content="{{ $ogImg }}">
 <link rel="canonical" href="{{ url('/product/'.$product->id) }}">
 @verbatim
 <script type="application/ld+json">

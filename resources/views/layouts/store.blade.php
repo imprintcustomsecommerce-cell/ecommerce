@@ -10,6 +10,22 @@
     <link rel="manifest" href="{{ asset('manifest.json') }}">
     <title>@yield('title', 'Imprint Customs')</title>
     @stack('meta')
+    {{-- Default social/SEO tags. Pages with their own (e.g. product pages) opt
+         out by defining a `customMeta` section, so there's no duplication. --}}
+    @unless (View::hasSection('customMeta'))
+        <meta name="description" content="@yield('metaDescription', 'Imprint Customs — premium motorcycle &amp; lifestyle apparel, custom merch and exclusive collaborations. Antipolo, PH · since 2013.')">
+        <link rel="canonical" href="{{ url()->current() }}">
+        <meta property="og:site_name" content="Imprint Customs">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="@yield('title', 'Imprint Customs')">
+        <meta property="og:description" content="@yield('metaDescription', 'Premium motorcycle &amp; lifestyle apparel, custom merch and exclusive collaborations — since 2013.')">
+        <meta property="og:image" content="@yield('ogImage', asset('hero/hero-road.webp'))">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="@yield('title', 'Imprint Customs')">
+        <meta name="twitter:description" content="@yield('metaDescription', 'Premium motorcycle &amp; lifestyle apparel, custom merch and exclusive collaborations — since 2013.')">
+        <meta name="twitter:image" content="@yield('ogImage', asset('hero/hero-road.webp'))">
+    @endunless
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="dns-prefetch" href="https://placehold.co">
@@ -68,11 +84,17 @@
 
         /* ===== ICONS ===== */
         .ic-i{width:20px;height:20px;display:block;pointer-events:none}
-        .ic-icons{display:flex;gap:22px;color:#fff;flex-shrink:0;align-items:center}
-        .ic-icons>span,.ic-icons>a{cursor:pointer;transition:color .2s,transform .15s;color:#fff;text-decoration:none;line-height:0;display:inline-flex}
+        .ic-icons{display:flex;gap:6px;color:#fff;flex-shrink:0;align-items:center}
+        /* Padding (not margin) so the whole 44px square is tappable — WCAG 2.5.5 / Apple HIG minimum */
+        .ic-icons>span,.ic-icons>a{
+            cursor:pointer;transition:color .2s,transform .15s;color:#fff;text-decoration:none;
+            display:inline-flex;align-items:center;justify-content:center;
+            width:44px;height:44px;line-height:0;-webkit-tap-highlight-color:transparent;
+        }
         .ic-icons>span:hover,.ic-icons>a:hover{color:var(--gold);transform:translateY(-1px)}
         .ic-cart-link{position:relative;display:inline-flex}
-        .cart-badge{position:absolute;top:-8px;right:-10px;min-width:17px;height:17px;padding:0 4px;background:var(--gold);color:#fff;border-radius:9px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
+        /* Anchored to the icon, not the 44px tap box, so it hugs the bag */
+        .cart-badge{position:absolute;top:5px;right:4px;min-width:17px;height:17px;padding:0 4px;background:var(--gold);color:#fff;border-radius:9px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;pointer-events:none}
         .burger{display:none;font-size:28px;color:#fff;cursor:pointer;user-select:none;line-height:1;padding:0 4px}
 
         /* ===== DRAWER ===== */
@@ -231,6 +253,25 @@
             .qv-media{aspect-ratio:4/3}
             .qv-body{padding:22px 20px}
             .qv-title{font-size:1.25rem}
+        }
+
+        /* ===== TOUCH TAP TARGETS =====
+           Fingers need ~44px; these controls are sized for a mouse on desktop,
+           so give them room on coarse pointers only (no visual change on desktop). */
+        @media (pointer: coarse) {
+            .add-cart-btn{min-height:44px}
+            .qv-btn{min-height:44px}
+            .wishlist-btn{width:42px;height:42px}
+            .qv-close,.qv-stepper button{min-width:44px;min-height:44px}
+            .qv-thumb{width:52px;height:52px}
+            .pd-nav,.rw-nav{width:44px;height:44px}
+            .filter-btn,.tab-btn,.ctab{min-height:44px}
+            .sort-select{min-height:44px}
+            .pd-thumb{width:56px;height:56px}
+            /* Cart & product-detail quantity steppers */
+            .qty-stepper button{min-width:44px;min-height:44px}
+            .qty-stepper input{min-height:44px}
+            .ci-remove,.ci-save{min-height:34px;padding:6px 0}
         }
 
         /* ===== SCROLL PROGRESS ===== */

@@ -309,6 +309,11 @@
                     <span>Riders Wall</span>
                 </a>
 
+                <a href="{{ url('/admin/subscribers') }}" class="nav-item {{ request()->is('admin/subscribers*') ? 'active' : '' }}">
+                    <span class="icon">✉️</span>
+                    <span>Subscribers</span>
+                </a>
+
                 <a href="{{ url('/admin/collaborations') }}" class="nav-item {{ request()->is('admin/collaborations*') ? 'active' : '' }}">
                     <span class="icon">🤝</span>
                     <span>Collaborations</span>

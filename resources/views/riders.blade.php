@@ -2,9 +2,7 @@
 
 @section('title', 'Riders — Imprint Customs')
 
-@push('meta')
-<meta name="description" content="The Imprint Customs riders wall — real riders in real gear. Tag @imprintcustoms to get featured.">
-@endpush
+@section('metaDescription', 'The Imprint Customs riders wall — real riders in real gear. Tag @imprintcustoms to get featured.')
 
 @push('styles')
 <style>

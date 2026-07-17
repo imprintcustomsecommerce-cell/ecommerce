@@ -11,11 +11,17 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <meta name="description" content="Imprint Customs — Premium motorcycle & lifestyle apparel, custom merch, and exclusive collaborations. Based in Antipolo, PH since 2013.">
 <meta name="keywords" content="custom apparel, motorcycle clothing, streetwear Philippines, sublimation printing, custom jersey, Imprint Customs">
+<meta property="og:site_name" content="Imprint Customs">
 <meta property="og:title" content="Imprint Customs - Premium Apparel & Custom Merch">
 <meta property="og:description" content="Premium motorcycle & lifestyle apparel, streetwear essentials, and custom-made merchandise since 2013.">
-<meta property="og:image" content="{{ asset('logoic.png') }}">
+<meta property="og:image" content="{{ asset('hero/hero-road.webp') }}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="{{ url('/') }}">
+<link rel="canonical" href="{{ url('/') }}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Imprint Customs - Premium Apparel & Custom Merch">
+<meta name="twitter:description" content="Premium motorcycle & lifestyle apparel, streetwear essentials, and custom-made merchandise since 2013.">
+<meta name="twitter:image" content="{{ asset('hero/hero-road.webp') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -238,17 +244,24 @@ body {
 
 /* Icons */
 .ic-i { width: 20px; height: 20px; display: block; pointer-events: none; }
+/* 44px tap box (WCAG 2.5.5 / Apple HIG) — the icon itself stays 20px */
 .icons > span, .icons > a {
     color: #fff;
     text-decoration: none;
     line-height: 0;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    position: relative;
+    -webkit-tap-highlight-color: transparent;
     transition: color .2s, transform .15s;
 }
 .icons > span:hover, .icons > a:hover { color: var(--gold); transform: translateY(-1px); }
 .icons {
     display: flex;
-    gap: 22px;
+    gap: 6px;
     color: #fff;
     cursor: pointer;
     flex-shrink: 0;
@@ -266,8 +279,9 @@ body {
 }
 .cart-badge {
     position: absolute;
-    top: -8px;
-    right: -10px;
+    top: 5px;
+    right: 4px;
+    pointer-events: none;
     min-width: 17px;
     height: 17px;
     padding: 0 4px;
@@ -855,6 +869,46 @@ body {
     margin-bottom: 14px;
 }
 .collab-header p { color: var(--muted); font-size: 1.05rem; }
+
+/* Featured collaboration banner */
+.collab-feature {
+    max-width: 1200px;
+    margin: 0 auto 48px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    background: #f4f2ee;
+}
+.collab-feature-media { position: relative; min-height: 320px; background: #f4f2ee; }
+.collab-feature-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.collab-feature-body {
+    background: var(--panel);
+    color: #fff;
+    padding: 48px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.collab-feature-tag {
+    align-self: flex-start;
+    font-size: .68rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 700;
+    color: var(--gold);
+    border: 1px solid rgba(165,124,76,.5);
+    background: rgba(165,124,76,.12);
+    padding: 6px 14px; border-radius: 40px; margin-bottom: 20px;
+}
+.collab-feature-body h3 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 800; line-height: 1.12; letter-spacing: -.02em; margin-bottom: 14px; }
+.collab-feature-body h3 span { color: var(--gold); }
+.collab-feature-body p { color: #b9b4ad; font-size: .96rem; line-height: 1.65; margin-bottom: 26px; max-width: 42ch; }
+.collab-feature-body .btn-gold { align-self: flex-start; }
+
+@media (max-width: 820px) {
+    .collab-feature { grid-template-columns: 1fr; margin-bottom: 36px; }
+    .collab-feature-media { min-height: 260px; aspect-ratio: 16/10; }
+    .collab-feature-body { padding: 32px 26px; }
+}
 .collab-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -941,6 +995,15 @@ body {
 .loading-spinner { text-align: center; padding: 60px; font-size: 1rem; color: #888; }
 .empty-message { text-align: center; padding: 60px; color: #888; font-size: 1rem; }
 
+/* Touch tap targets — coarse pointers only, so desktop is unchanged */
+@media (pointer: coarse) {
+    .add-cart-btn { min-height: 44px; }
+    .qv-btn { min-height: 44px; }
+    .drops-nav { width: 44px; height: 44px; }
+    .qv-close, .qv-stepper button { min-width: 44px; min-height: 44px; }
+    .qv-thumb { width: 52px; height: 52px; }
+}
+
 /* ================= DROPS CAROUSEL ================= */
 .drops {
     max-width: 1440px;
@@ -1022,13 +1085,23 @@ body {
 .drops-nav.next { right: 8px; transform: translateY(-50%); }
 .drops-nav:disabled { opacity: .35; cursor: default; }
 
-.drops-dots { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
+.drops-dots { display: flex; justify-content: center; gap: 2px; margin-top: 14px; }
+/* The visible dot is small, but the button carries a 44px-tall hit area around it */
 .drops-dot {
+    width: 24px; height: 44px;
+    background: none; border: none; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+}
+.drops-dot::before {
+    content: '';
     width: 8px; height: 8px; border-radius: 50%;
-    background: #d8d4cf; border: none; padding: 0; cursor: pointer;
+    background: #d8d4cf;
     transition: width .25s, background .25s;
 }
-.drops-dot.active { width: 26px; border-radius: 5px; background: var(--gold); }
+.drops-dot.active::before { width: 26px; border-radius: 5px; background: var(--gold); }
+.drops-dot:hover::before { background: #b9b3ab; }
+.drops-dot.active:hover::before { background: var(--gold); }
 
 @media (max-width: 900px) {
     .drop-slide { flex: 0 0 calc((100% - 18px) / 2); } /* 2 across */
@@ -1036,7 +1109,9 @@ body {
 @media (max-width: 560px) {
     .drops { padding: 0 20px; }
     .drop-slide { flex: 0 0 100%; }
-    .drops-nav { width: 38px; height: 38px; font-size: 17px; }
+    /* Keep arrows at the 44px touch minimum here — small screens are where
+       they're tapped, not clicked, so shrinking them would be backwards. */
+    .drops-nav { width: 44px; height: 44px; font-size: 18px; }
 }
 
 /* ================= WHAT WE OFFER ================= */
@@ -1174,6 +1249,9 @@ body {
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 .newsletter-form input::placeholder { color: #666; }
+.newsletter-note { min-height: 20px; margin-top: 14px; font-size: .88rem; font-weight: 600; }
+.newsletter-note.ok { color: #86efac; }
+.newsletter-note.err { color: #fca5a5; }
 .newsletter-form input:focus {
     border-color: var(--gold);
     box-shadow: 0 0 0 3px rgba(165,124,76,0.2);
@@ -1677,6 +1755,20 @@ body {
         <h2>Exclusive Collaborations</h2>
         <p>Limited edition drops from iconic partnerships</p>
     </div>
+
+    <div class="collab-feature">
+        <div class="collab-feature-media">
+            <img src="{{ asset('hero/collab-boa.webp') }}" alt="Boys of Aerox x Imprint Customs collaboration jackets" loading="lazy"
+                 onerror="this.closest('.collab-feature').style.display='none'">
+        </div>
+        <div class="collab-feature-body">
+            <span class="collab-feature-tag">Latest Collab</span>
+            <h3>Boys of Aerox <span>&times;</span> Imprint Customs</h3>
+            <p>The official BOA windbreaker &mdash; "Bad Boys with a Good Heart." A limited run made with the Boys of Aerox community, printed and built in-house.</p>
+            <a href="{{ url('/collaboration') }}" class="btn-gold">Explore the Collab &rarr;</a>
+        </div>
+    </div>
+
     <div id="collaborationsContainer">
         <div class="loading-spinner">Loading collaborations...</div>
     </div>
@@ -1763,10 +1855,13 @@ body {
     <div class="newsletter-container">
         <h2>Stay in the Loop</h2>
         <p>Get early access to drops, exclusive deals, and community updates.</p>
-        <form class="newsletter-form" id="newsletterForm" onsubmit="return false;">
-            <input type="email" placeholder="Enter your email" required>
+        <form class="newsletter-form" id="newsletterForm">
+            <input type="email" name="email" placeholder="Enter your email" autocomplete="email" required>
+            <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true"
+                   style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
             <button type="submit">Subscribe</button>
         </form>
+        <p class="newsletter-note" id="newsletterNote" role="status" aria-live="polite"></p>
     </div>
 </section>
 
@@ -2240,15 +2335,51 @@ document.addEventListener("DOMContentLoaded", () => {
     backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
     // Newsletter form
-    document.getElementById('newsletterForm').addEventListener('submit', function(e) {
+    document.getElementById('newsletterForm').addEventListener('submit', async function(e) {
         e.preventDefault();
-        const input = this.querySelector('input');
+        const input = this.querySelector('input[name="email"]');
         const btn = this.querySelector('button');
-        if (input.value) {
-            btn.textContent = 'Subscribed!';
-            btn.style.background = '#166534';
-            input.value = '';
-            setTimeout(() => { btn.textContent = 'Subscribe'; btn.style.background = ''; }, 3000);
+        const note = document.getElementById('newsletterNote');
+        if (!input.value) return;
+
+        btn.disabled = true;
+        const original = btn.textContent;
+        btn.textContent = 'Subscribing…';
+        note.textContent = '';
+        note.className = 'newsletter-note';
+
+        try {
+            const res = await fetch('{{ route('subscribe') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({ email: input.value, company: this.querySelector('input[name="company"]').value })
+            });
+            const d = await res.json().catch(() => ({}));
+
+            if (res.ok && d.ok) {
+                btn.textContent = 'Subscribed ✓';
+                btn.style.background = '#166534';
+                note.textContent = d.message || 'Thanks for subscribing!';
+                note.classList.add('ok');
+                input.value = '';
+                setTimeout(() => { btn.textContent = original; btn.style.background = ''; btn.disabled = false; }, 3000);
+            } else if (res.status === 429) {
+                note.textContent = 'Too many attempts — please wait a minute.';
+                note.classList.add('err');
+                btn.textContent = original; btn.disabled = false;
+            } else {
+                note.textContent = (d.errors && d.errors.email) ? d.errors.email[0] : 'Please enter a valid email.';
+                note.classList.add('err');
+                btn.textContent = original; btn.disabled = false;
+            }
+        } catch (err) {
+            note.textContent = 'Network error — please try again.';
+            note.classList.add('err');
+            btn.textContent = original; btn.disabled = false;
         }
     });
 });

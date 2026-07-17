@@ -2,6 +2,8 @@
 
 @section('title', 'Collaboration — Imprint Customs')
 
+@section('metaDescription', 'Exclusive Imprint Customs collaborations — limited-edition drops with Boys of Aerox, Makina, Secret Fresh and more.')
+
 @push('styles')
 <style>
     .collab-hero{background:linear-gradient(135deg,#0a0a0a,#1a1a1a);color:#fff;padding:80px 24px;text-align:center;position:relative;overflow:hidden}

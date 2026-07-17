@@ -2,6 +2,8 @@
 
 @section('title', 'Apparel Collection — Imprint Customs')
 
+@section('metaDescription', 'Shop the full Imprint Customs apparel line — riding jerseys, tees, hoodies and more. Premium moto & lifestyle wear, made in Antipolo since 2013.')
+
 @push('styles')
 <style>
     .filter-bar{max-width:1400px;margin:40px auto 0;padding:0 40px 24px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;border-bottom:1px solid #eee}

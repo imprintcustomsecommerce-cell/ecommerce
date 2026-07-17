@@ -64,6 +64,36 @@ Route::get('/riders', function () {
     return view('riders', compact('riders'));
 })->name('riders');
 
+// ============ Newsletter ============
+Route::post('/subscribe', function (\Illuminate\Http\Request $request) {
+    // Honeypot — bots fill hidden fields; pretend success and drop it.
+    if ($request->filled('company')) {
+        return response()->json(['ok' => true, 'message' => 'Thanks for subscribing!']);
+    }
+
+    $data = $request->validate([
+        'email' => 'required|email:rfc|max:255',
+    ]);
+
+    $email = strtolower(trim($data['email']));
+    $db = \Illuminate\Support\Facades\DB::table('subscribers');
+
+    if ($existing = $db->where('email', $email)->first()) {
+        // Re-subscribing is a no-op success; re-activate if they'd opted out,
+        // but keep the original signup date.
+        if (!$existing->active) {
+            $db->where('id', $existing->id)->update(['active' => true, 'updated_at' => now()]);
+        }
+    } else {
+        $db->insert([
+            'email' => $email, 'source' => 'homepage', 'active' => true,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    return response()->json(['ok' => true, 'message' => 'Thanks for subscribing!']);
+})->middleware('throttle:5,1')->name('subscribe');
+
 // ============ Cart & Checkout ============
 Route::get('/cart', [OrderController::class, 'cart'])->name('cart');
 Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
@@ -136,6 +166,10 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     Route::get('/admin/collaborations', [AdminController::class, 'collaborations']);
     Route::get('/admin/collaborations/create', [AdminController::class, 'createCollaboration']);
     Route::post('/admin/collaborations/store', [AdminController::class, 'storeCollaboration']);
+
+    // Newsletter subscribers
+    Route::get('/admin/subscribers', [AdminController::class, 'subscribers']);
+    Route::get('/admin/subscribers/export', [AdminController::class, 'exportSubscribers']);
 
     // Riders wall
     Route::get('/admin/riders', [AdminController::class, 'riders']);

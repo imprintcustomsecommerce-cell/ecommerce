@@ -237,6 +237,38 @@ public function deleteProduct($id)
         ->with('success', 'Product deleted successfully');
 }
 
+/* ---------------- Newsletter subscribers ---------------- */
+
+public function subscribers()
+{
+    $subscribers = DB::table('subscribers')
+        ->orderByDesc('created_at')
+        ->paginate(50);
+
+    $total = DB::table('subscribers')->where('active', true)->count();
+
+    return view('admin.subscribers.index', compact('subscribers', 'total'));
+}
+
+public function exportSubscribers()
+{
+    $rows = DB::table('subscribers')
+        ->where('active', true)
+        ->orderBy('created_at')
+        ->get(['email', 'source', 'created_at']);
+
+    $filename = 'imprint-subscribers-' . date('Y-m-d') . '.csv';
+
+    return response()->streamDownload(function () use ($rows) {
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['Email', 'Source', 'Subscribed At']);
+        foreach ($rows as $r) {
+            fputcsv($out, [$r->email, $r->source, $r->created_at]);
+        }
+        fclose($out);
+    }, $filename, ['Content-Type' => 'text/csv']);
+}
+
 /* ---------------- Riders wall (community photos) ---------------- */
 
 public function riders()
