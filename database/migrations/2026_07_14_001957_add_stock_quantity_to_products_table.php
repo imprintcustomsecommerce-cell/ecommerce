@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // A clean database already gets this column from create_products_table.
+        if (Schema::hasColumn('products', 'stock_quantity')) {
+            return;
+        }
+
         Schema::table('products', function (Blueprint $table) {
             // NULL = stock not tracked for this product (always orderable, matches
             // current behavior for every pre-existing product). A number means

@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // A clean database already gets this column from create_products_table.
+        if (Schema::hasColumn('products', 'sale_price')) {
+            return;
+        }
+
         Schema::table('products', function (Blueprint $table) {
             // Discounted price. When set (and lower than `price`), the product is
             // "on sale": `price` is shown struck through and `sale_price` is charged.
