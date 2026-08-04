@@ -66,13 +66,8 @@ if not exist ".env" (
     echo  [3/6] Config     .env already present
 )
 
-findstr /b /c:"APP_KEY=base64:" ".env" >nul 2>&1
-if errorlevel 1 (
-    echo               generating application key
-    "%PHP%" artisan key:generate --force --no-interaction >nul
-    if errorlevel 1 goto :fail
-)
-
+REM Composer has to run before anything calls artisan — artisan is the first
+REM thing that needs vendor/autoload.php, and without it every command dies.
 if not exist "vendor\autoload.php" (
     echo  [4/6] PHP deps   installing ^(this is the slow one^)
     call :composer_install
@@ -82,6 +77,16 @@ if not exist "vendor\autoload.php" (
     )
 ) else (
     echo  [4/6] PHP deps   already installed
+)
+
+findstr /b /c:"APP_KEY=base64:" ".env" >nul 2>&1
+if errorlevel 1 (
+    echo               generating application key
+    "%PHP%" artisan key:generate --force --no-interaction
+    if errorlevel 1 (
+        echo  [X] Could not generate the application key.
+        goto :fail
+    )
 )
 
 if not exist "node_modules" (

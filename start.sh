@@ -79,18 +79,20 @@ else
     step "[3/6] Config     .env already present"
 fi
 
-if ! grep -q '^APP_KEY=base64:' .env; then
-    say "          generating application key"
-    "$PHP" artisan key:generate --force --no-interaction >/dev/null || fail "Could not generate the application key."
-fi
-
 # ------------------------------------------------------------------ deps
+# Composer has to run before anything calls artisan — artisan is the first
+# thing that needs vendor/autoload.php, and without it every command dies.
 if [ ! -f vendor/autoload.php ]; then
     step "[4/6] PHP deps   installing (this is the slow one)"
     run_composer install --no-interaction --prefer-dist --no-progress \
         || fail "composer install failed. Scroll up for the reason."
 else
     step "[4/6] PHP deps   already installed"
+fi
+
+if ! grep -q '^APP_KEY=base64:' .env; then
+    say "          generating application key"
+    "$PHP" artisan key:generate --force --no-interaction || fail "Could not generate the application key."
 fi
 
 if [ ! -d node_modules ]; then

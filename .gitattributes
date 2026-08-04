@@ -1,5 +1,11 @@
 * text=auto eol=lf
 
+# cmd.exe is unreliable with LF-only batch files — goto and multi-line blocks
+# can misbehave — so start.bat must keep CRLF wherever it is checked out.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+
 *.blade.php diff=html
 *.css diff=css
 *.html diff=html
@@ -7,4 +13,5 @@
 *.php diff=php
 
 CHANGELOG.md export-ignore
-README.md export-ignore
+# README.md is deliberately NOT export-ignored: it carries the run instructions,
+# and export-ignore would strip it out of GitHub's "Download ZIP" archive.
